@@ -93,6 +93,16 @@ describe('AreaChart', () => {
       />,
     );
     expect(container.innerHTML).not.toContain('NaN');
+    // A flat line has a zero-height bounding box, so its gradient and glow must use user space.
+    const gradient = container.querySelector('linearGradient[id^="area-stroke"]')!;
+    expect(gradient.getAttribute('gradientUnits')).toBe('userSpaceOnUse');
+    expect(gradient.getAttribute('x1')).toBe('16');
+    expect(gradient.getAttribute('x2')).toBe('464');
+    const filter = container.querySelector('filter')!;
+    expect(filter.getAttribute('filterUnits')).toBe('userSpaceOnUse');
+    expect(filter.getAttribute('width')).toBe('480');
+    expect(filter.getAttribute('height')).toBe('200');
+    expect(container.querySelector('.area-chart__line')).toBeTruthy();
   });
 
   it('uses unique ids across instances', () => {

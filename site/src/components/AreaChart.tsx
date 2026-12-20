@@ -60,12 +60,12 @@ export function AreaChart({ series, label }: AreaChartProps) {
             <stop offset="0%" style={{ stopColor: 'var(--magenta)', stopOpacity: 0.5 }} />
             <stop offset="100%" style={{ stopColor: 'var(--violet)', stopOpacity: 0 }} />
           </linearGradient>
-          <linearGradient id={strokeId} x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id={strokeId} gradientUnits="userSpaceOnUse" x1={PAD.left} y1="0" x2={W - PAD.right} y2="0">
             <stop offset="0%" style={{ stopColor: 'var(--violet)' }} />
             <stop offset="55%" style={{ stopColor: 'var(--magenta)' }} />
             <stop offset="100%" style={{ stopColor: 'var(--pink)' }} />
           </linearGradient>
-          <filter id={glowId} x="-10%" y="-30%" width="120%" height="160%">
+          <filter id={glowId} filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
             <feGaussianBlur stdDeviation="3" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
