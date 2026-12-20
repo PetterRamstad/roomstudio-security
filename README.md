@@ -28,9 +28,20 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
+On Windows (PowerShell or cmd), create and activate the virtual environment with:
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+```
+
+Then run the same two `pip install` commands and `pytest`.
+
+Install RoomStudio's requirements first and this repository's second, as two separate commands. RoomStudio pins an older pytest, and the second install replaces it with the version this suite needs.
+
 If you cloned without `--recursive`, run `git submodule update --init`.
 
-Tests use a temporary database and artifact directory, so nothing is written into the RoomStudio checkout.
+Tests use a temporary database, artifact directory and bytecode cache, so nothing is written into the RoomStudio checkout.
 
 ## Design
 
