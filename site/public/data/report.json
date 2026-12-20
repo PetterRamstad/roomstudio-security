@@ -1,0 +1,682 @@
+{
+  "schema": 1,
+  "generated": {
+    "at": "2026-12-20T16:02:12Z",
+    "repo_commit": "d3be507",
+    "roomstudio_commit": "e819a6d"
+  },
+  "summary": {
+    "findings": {
+      "total": 1,
+      "open": 1,
+      "withheld": 0,
+      "fixed": 0,
+      "accepted": 0,
+      "by_severity": {
+        "critical": 0,
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "tests": null,
+    "hypotheses": {
+      "total": 20,
+      "untested": 20,
+      "confirmed": 0,
+      "refuted": 0
+    },
+    "threat_model": {
+      "elements": 17,
+      "dataflows": 22,
+      "boundaries": 5,
+      "threats": 490
+    }
+  },
+  "findings": [
+    {
+      "id": "RS-001",
+      "severity": "high",
+      "status": "open",
+      "found": "2026-12-19",
+      "fixed_in": null,
+      "advisory": null,
+      "title": "Known-vulnerable Python dependencies",
+      "summary_md": "RoomStudio's requirements resolve four Python packages to versions that have published security advisories (Starlette arrives indirectly through FastAPI). A scan on 19 December 2026 found 65 unique advisories: 56 in Pillow (image handling), 7 in Starlette (the web framework underneath FastAPI), and one each in python-dotenv and pytest. A frontend scan also found one moderate advisory in a development-only tool. Which advisories can actually be reached through RoomStudio's code has not been established yet; that triage is phase 3 work, so the severity above reflects exposure, not a proven exploit.",
+      "body_md": "## Summary\n\nRoomStudio's requirements resolve four Python packages to versions that have published security advisories (Starlette arrives indirectly through FastAPI). A scan on 19 December 2026 found 65 unique advisories: 56 in Pillow (image handling), 7 in Starlette (the web framework underneath FastAPI), and one each in python-dotenv and pytest. A frontend scan also found one moderate advisory in a development-only tool. Which advisories can actually be reached through RoomStudio's code has not been established yet; that triage is phase 3 work, so the severity above reflects exposure, not a proven exploit.\n\n## Impact\n\nPillow is the image library, and RoomStudio decodes the photos that users upload with it: `ingest_room` in `backend/services/room_store.py` (line 243 at `e819a6d`) passes the uploaded bytes to Pillow's `Image.open` and `verify()` before it checks that the format is PNG, JPEG or WebP. Pillow's advisories are therefore the most significant in this set. Depending on the advisory, a crafted image could crash the service, exhaust memory or read or write outside a memory buffer; a small number of the advisories (for example PYSEC-2026-2252, PSD files) mention arbitrary code execution. The Starlette advisories include denial-of-service issues (for example around Range header handling and multipart parsing), which could apply if RoomStudio uses those code paths. The python-dotenv advisory needs local access to the host, and the pytest advisory affects test runs only. Until the phase 3 triage is done, the whole set should be treated as potentially reachable.\n\n## Affected component\n\n`backend/requirements.txt` in RoomStudio, observed at commit `e819a6d`.\n\n| Package | Resolved version | Unique advisories | Minimum patched version (per pip-audit) |\n|---|---|---|---|\n| Pillow | 11.1.0 | 56 | 13.0.0 |\n| Starlette | 0.45.3 (transitive via FastAPI 0.115.8) | 7 | 1.3.1 |\n| python-dotenv | 1.0.1 | 1 | 1.2.2 |\n| pytest | 8.3.4 | 1 | 9.0.3 |\n\npip-audit reports 90 raw entries because several advisories are listed under more than one identifier (PYSEC, GHSA and CVE aliases). Counting each advisory once gives 65.\n\n`pytest` is also listed in the runtime requirements file. That is a hygiene issue, not a vulnerability in production code: a test tool does not belong in the runtime install, and listing it there puts an unneeded package, and its advisories, on the server.\n\nThe frontend lockfile (`package-lock.json`) has one moderate advisory, a regular-expression denial of service in `semver` 6.3.1 (GHSA-rfgr-cjwv-66j6). It is a development-only dependency, so it does not ship to users.\n\n## Reproduction\n\nRun the tests that assert the patched state. While the finding is open they are recorded as expected failures:\n\n- `tests/supply_chain/test_rs001_dependencies.py::test_runtime_dependency_is_patched[pillow-13.0.0]`\n- `tests/supply_chain/test_rs001_dependencies.py::test_runtime_dependency_is_patched[starlette-1.3.1]`\n- `tests/supply_chain/test_rs001_dependencies.py::test_runtime_dependency_is_patched[python-dotenv-1.2.2]`\n- `tests/supply_chain/test_rs001_dependencies.py::test_pytest_not_in_runtime_requirements`\n\nFrom the root of this repository, with RoomStudio's requirements installed first (see the README):\n\n```bash\npython -m pytest tests/supply_chain -rxX\n```\n\nTo see the raw scanner output, run `pip-audit -r backend/requirements.txt` in the RoomStudio checkout, and `npm audit --package-lock-only` for the frontend.\n\nThe advisory IDs known today are listed in [`findings/RS-001.pip-audit-ignore.txt`](RS-001.pip-audit-ignore.txt). CI passes them to `pip-audit --ignore-vuln`, so any advisory that is not on that list fails the build until it is triaged.\n\n## Fix\n\nRaise the dependencies to at least these versions:\n\n- Pillow `>= 13.0.0`\n- Starlette `>= 1.3.1`. Starlette is not pinned directly in the requirements file, so FastAPI must be upgraded to a release that allows it.\n- python-dotenv `>= 1.2.2`\n- Remove `pytest` from `backend/requirements.txt` and keep it in a separate development requirements file.\n- Update `semver` in the frontend lockfile (`npm audit fix` offers a fix).\n\nThe fix is made in the RoomStudio repository in phase 5. After the upgrade, RoomStudio's own test suite should be re-run, because a Starlette major-version jump can change behaviour. Adding pip-audit to CI would catch this class of problem earlier.\n\n## Timeline\n\n- Found: 2026-12-19\n- Recorded: 2026-12-20 (public advisories, no private report needed)\n- Fixed: not yet\n\n## References\n\n- Python Packaging Authority. (n.d.). *pip-audit* [Computer software]. https://github.com/pypa/pip-audit\n- Python Packaging Authority. (n.d.). *Python Packaging Advisory Database*. https://github.com/pypa/advisory-database\n- GitHub. (n.d.). *node-semver has Regular Expression Denial of Service (ReDoS) in range parsing* (GHSA-rfgr-cjwv-66j6). GitHub Advisory Database. https://github.com/advisories/GHSA-rfgr-cjwv-66j6\n- MITRE. (n.d.). *CWE-1395: Dependency on vulnerable third-party component*. Common Weakness Enumeration. https://cwe.mitre.org/data/definitions/1395.html\n- OWASP Foundation. (2023). *API8:2023 Security misconfiguration*. OWASP API Security Top 10. https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/",
+      "cvss": null,
+      "cwe": 1395,
+      "asvs": [
+        "V15"
+      ],
+      "api": [
+        "API8:2023"
+      ],
+      "tests": [
+        {
+          "nodeid": "tests/supply_chain/test_rs001_dependencies.py::test_runtime_dependency_is_patched[pillow-13.0.0]",
+          "outcome": "xfailed"
+        },
+        {
+          "nodeid": "tests/supply_chain/test_rs001_dependencies.py::test_runtime_dependency_is_patched[starlette-1.3.1]",
+          "outcome": "xfailed"
+        },
+        {
+          "nodeid": "tests/supply_chain/test_rs001_dependencies.py::test_runtime_dependency_is_patched[python-dotenv-1.2.2]",
+          "outcome": "xfailed"
+        },
+        {
+          "nodeid": "tests/supply_chain/test_rs001_dependencies.py::test_pytest_not_in_runtime_requirements",
+          "outcome": "xfailed"
+        }
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H-01",
+      "title": "Local mode behind Tailscale Serve lets every remote user in without a token",
+      "priority": "critical",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V8",
+        "V13"
+      ],
+      "api": [
+        "API2",
+        "API8"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "AA01"
+        },
+        {
+          "element": "RoomStudio API",
+          "sid": "RS01"
+        }
+      ]
+    },
+    {
+      "id": "H-02",
+      "title": "One shared bearer token: no per-user identity, expiry, revocation or audit trail",
+      "priority": "high",
+      "stride": [
+        "S",
+        "R"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V6",
+        "V16"
+      ],
+      "api": [
+        "API2"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "AA03"
+        },
+        {
+          "element": "RoomStudio API",
+          "sid": "RS06"
+        }
+      ]
+    },
+    {
+      "id": "H-03",
+      "title": "Every authenticated user can read every room",
+      "priority": "high",
+      "stride": [
+        "I",
+        "E"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V8"
+      ],
+      "api": [
+        "API1"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "RS11"
+        },
+        {
+          "element": "RoomStudio API",
+          "sid": "AC01"
+        }
+      ]
+    },
+    {
+      "id": "H-04",
+      "title": "Request size limit can be bypassed with chunked transfer encoding",
+      "priority": "high",
+      "stride": [
+        "D"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V4"
+      ],
+      "api": [
+        "API4"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "DO02"
+        }
+      ]
+    },
+    {
+      "id": "H-05",
+      "title": "Image parsing is vulnerable to decompression bombs and known Pillow CVEs",
+      "priority": "high",
+      "stride": [
+        "D",
+        "E"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V5"
+      ],
+      "api": [
+        "API4"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "Image decoding (Pillow)",
+          "sid": "DO02"
+        },
+        {
+          "element": "RoomStudio API",
+          "sid": "AC06"
+        }
+      ]
+    },
+    {
+      "id": "H-06",
+      "title": "No rate limiting: one user can queue unlimited SwarmUI jobs and exhaust the GPU",
+      "priority": "high",
+      "stride": [
+        "D"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V2"
+      ],
+      "api": [
+        "API4",
+        "API6"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "DO01"
+        },
+        {
+          "element": "SwarmUI",
+          "sid": "DO01"
+        }
+      ]
+    },
+    {
+      "id": "H-07",
+      "title": "DNS rebinding lets a malicious site talk to the local API as same-origin",
+      "priority": "medium",
+      "stride": [
+        "S",
+        "E"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V3",
+        "V13"
+      ],
+      "api": [],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "RS02"
+        }
+      ]
+    },
+    {
+      "id": "H-08",
+      "title": "Uploaded photos keep EXIF metadata (GPS location) and are served back unchanged",
+      "priority": "medium",
+      "stride": [
+        "I"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V14",
+        "V5"
+      ],
+      "api": [],
+      "other": [],
+      "threats": [
+        {
+          "element": "Artifact store",
+          "sid": "RS03"
+        }
+      ]
+    },
+    {
+      "id": "H-09",
+      "title": "Information disclosure: local paths, exception text in 500 errors, /docs and /openapi.json in remote mode",
+      "priority": "medium",
+      "stride": [
+        "I"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V13",
+        "V16"
+      ],
+      "api": [
+        "API8"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "INP18"
+        },
+        {
+          "element": "RoomStudio API",
+          "sid": "DS03"
+        }
+      ]
+    },
+    {
+      "id": "H-10",
+      "title": "No security headers on API or frontend (CSP, X-Content-Type-Options, frame-ancestors, Referrer-Policy)",
+      "priority": "medium",
+      "stride": [
+        "T",
+        "I"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V3"
+      ],
+      "api": [],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "RS10"
+        },
+        {
+          "element": "Frontend server (Vite)",
+          "sid": "RS10"
+        }
+      ]
+    },
+    {
+      "id": "H-11",
+      "title": "Declared MIME type is trusted; content is not checked against magic bytes",
+      "priority": "medium",
+      "stride": [
+        "T"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V5"
+      ],
+      "api": [],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "INP17"
+        },
+        {
+          "element": "RoomStudio API",
+          "sid": "AC06"
+        }
+      ]
+    },
+    {
+      "id": "H-12",
+      "title": "Unsafe consumption of SwarmUI: unbounded image downloads; the status check follows redirects",
+      "priority": "medium",
+      "stride": [
+        "D",
+        "T"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V4"
+      ],
+      "api": [
+        "API10"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "SwarmUI returns images to API",
+          "sid": "RS12"
+        },
+        {
+          "element": "RoomStudio API",
+          "sid": "DO02"
+        }
+      ]
+    },
+    {
+      "id": "H-13",
+      "title": "Agent workflow can run without approval, be approved twice, replayed, or run on another user's plan",
+      "priority": "medium",
+      "stride": [
+        "T",
+        "E"
+      ],
+      "status": "untested",
+      "asvs": [],
+      "api": [
+        "API5"
+      ],
+      "other": [
+        "ASI02:2026 Tool Misuse and Exploitation"
+      ],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "RS04"
+        }
+      ]
+    },
+    {
+      "id": "H-14",
+      "title": "Argument injection into the InSpatio subprocess through user-controlled values",
+      "priority": "medium",
+      "stride": [
+        "T",
+        "E"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V1"
+      ],
+      "api": [],
+      "other": [],
+      "threats": [
+        {
+          "element": "InSpatio worker",
+          "sid": "INP41"
+        },
+        {
+          "element": "InSpatio worker",
+          "sid": "INP31"
+        }
+      ]
+    },
+    {
+      "id": "H-15",
+      "title": "Path traversal or odd IDs in path parameters reach the file system",
+      "priority": "low",
+      "stride": [
+        "I",
+        "T"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V5"
+      ],
+      "api": [
+        "API1"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "HA01"
+        },
+        {
+          "element": "RoomStudio API",
+          "sid": "INP11"
+        }
+      ]
+    },
+    {
+      "id": "H-16",
+      "title": "torch.hub.load runs hubconf.py from a local checkout; weights are not hash-pinned",
+      "priority": "medium",
+      "stride": [
+        "T",
+        "E"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V15"
+      ],
+      "api": [],
+      "other": [],
+      "threats": [
+        {
+          "element": "DINOv3 vision",
+          "sid": "RS05"
+        },
+        {
+          "element": "Model weights and checkouts",
+          "sid": "RS05"
+        }
+      ]
+    },
+    {
+      "id": "H-17",
+      "title": "The Vite dev server gets exposed through the tunnel instead of a production build",
+      "priority": "medium",
+      "stride": [
+        "I"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V13"
+      ],
+      "api": [
+        "API8"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "Frontend server (Vite)",
+          "sid": "RS08"
+        }
+      ]
+    },
+    {
+      "id": "H-18",
+      "title": "No security event logging (failed auth, rejected uploads, rate-limit hits)",
+      "priority": "medium",
+      "stride": [
+        "R"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V16"
+      ],
+      "api": [],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "RS06"
+        }
+      ]
+    },
+    {
+      "id": "H-19",
+      "title": "CI uses actions pinned by tag, not commit SHA; no Dependabot",
+      "priority": "low",
+      "stride": [
+        "T"
+      ],
+      "status": "untested",
+      "asvs": [],
+      "api": [],
+      "other": [
+        "OpenSSF Scorecard: Pinned-Dependencies"
+      ],
+      "threats": [
+        {
+          "element": "GitHub and CI",
+          "sid": "RS07"
+        }
+      ]
+    },
+    {
+      "id": "H-20",
+      "title": "SQL is built safely everywhere",
+      "priority": "low",
+      "stride": [
+        "T"
+      ],
+      "status": "untested",
+      "asvs": [
+        "V1"
+      ],
+      "api": [
+        "API8"
+      ],
+      "other": [],
+      "threats": [
+        {
+          "element": "RoomStudio API",
+          "sid": "RS09"
+        }
+      ]
+    }
+  ],
+  "pipeline": [
+    {
+      "id": "pytest",
+      "name": "Exploit and regression tests",
+      "category": "tests",
+      "status": "unavailable",
+      "summary": "No data: the JUnit report was not found or could not be read.",
+      "counts": {},
+      "gate": "blocking",
+      "details_url": "https://github.com/PetterRamstad/roomstudio-security/actions"
+    },
+    {
+      "id": "pip-audit",
+      "name": "Python dependency audit",
+      "category": "dependencies",
+      "status": "unavailable",
+      "summary": "No data: the pip-audit report was not found or could not be read.",
+      "counts": {},
+      "gate": "blocking",
+      "details_url": "https://github.com/PetterRamstad/roomstudio-security/actions"
+    },
+    {
+      "id": "npm-audit",
+      "name": "npm dependency audit",
+      "category": "dependencies",
+      "status": "unavailable",
+      "summary": "No data: the npm audit report was not found or could not be read.",
+      "counts": {},
+      "gate": "blocking",
+      "details_url": "https://github.com/PetterRamstad/roomstudio-security/actions"
+    },
+    {
+      "id": "bandit",
+      "name": "Bandit (Python SAST)",
+      "category": "sast",
+      "status": "unavailable",
+      "summary": "No data: the SARIF report was not found or could not be read.",
+      "counts": {},
+      "gate": "report-only",
+      "details_url": "https://github.com/PetterRamstad/roomstudio-security/actions"
+    },
+    {
+      "id": "semgrep",
+      "name": "Semgrep (SAST)",
+      "category": "sast",
+      "status": "unavailable",
+      "summary": "No data: the SARIF report was not found or could not be read.",
+      "counts": {},
+      "gate": "report-only",
+      "details_url": "https://github.com/PetterRamstad/roomstudio-security/actions"
+    },
+    {
+      "id": "codeql",
+      "name": "CodeQL (SAST)",
+      "category": "sast",
+      "status": "unavailable",
+      "summary": "No data: this check leaves no report file and no workflow status was recorded.",
+      "counts": {},
+      "gate": "report-only",
+      "details_url": "https://github.com/PetterRamstad/roomstudio-security/actions"
+    },
+    {
+      "id": "gitleaks",
+      "name": "Gitleaks (secret scan)",
+      "category": "secrets",
+      "status": "unavailable",
+      "summary": "No data: this check leaves no report file and no workflow status was recorded.",
+      "counts": {},
+      "gate": "blocking",
+      "details_url": "https://github.com/PetterRamstad/roomstudio-security/actions"
+    },
+    {
+      "id": "threat-model",
+      "name": "Threat model",
+      "category": "design",
+      "status": "pass",
+      "summary": "17 elements, 22 data flows, 5 trust boundaries, 490 generated threats.",
+      "counts": {
+        "elements": 17,
+        "dataflows": 22,
+        "boundaries": 5,
+        "threats": 490
+      },
+      "gate": "blocking",
+      "details_url": "https://github.com/PetterRamstad/roomstudio-security/tree/main/threat-model"
+    },
+    {
+      "id": "scorecard",
+      "name": "OpenSSF Scorecard",
+      "category": "supply-chain",
+      "status": "unavailable",
+      "summary": "No data: the Scorecard report was not found or could not be read.",
+      "counts": {},
+      "gate": "report-only",
+      "details_url": "https://github.com/PetterRamstad/roomstudio-security/actions"
+    }
+  ],
+  "dependencies": {
+    "python": null,
+    "npm": null,
+    "status": "unavailable"
+  },
+  "scorecard": {
+    "status": "unavailable",
+    "score": null,
+    "checks": []
+  },
+  "timeline": [
+    {
+      "date": "2026-12-19",
+      "event": "found",
+      "finding": "RS-001"
+    }
+  ]
+}

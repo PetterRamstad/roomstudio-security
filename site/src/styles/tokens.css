@@ -1,0 +1,114 @@
+/*
+ * Design tokens for the RoomStudio Security dashboard (dark only).
+ *
+ * Contrast ratios (WCAG 2.1), computed with scripts/contrast.mjs:
+ *   Reference surface "panel" = white at 7% over #141033 = #242141.
+ *   "glow" = the same panel over a 10% magenta glow = #3b254c (worst case).
+ *
+ *   colour        hex      panel   glow    use
+ *   text-1        #f4f1ff  13.79   12.14   body and headings          (needs 4.5)
+ *   text-2        #c4bee6   8.66    7.62   secondary text             (needs 4.5)
+ *   text-3        #a39dcc   6.03    5.31   captions, labels           (needs 4.5)
+ *   violet-text   #b79bff   6.68    5.88   links, small accent text   (needs 4.5)
+ *   pink          #f472b6   5.79    5.10   accent text                (needs 4.5)
+ *   magenta       #ff3ea5   4.74    4.17   accent text on panel only; on glow it is large text or UI only (3)
+ *   violet        #8b5cf6   3.62    3.19   borders, strokes, graphics only (needs 3), never body text
+ *   cyan          #22d3ee   8.49    7.47   sparing highlight
+ *   critical      #ff7b96   6.23    5.48   severity text and icons    (needs 4.5)
+ *   high          #ff9f5a   7.57    6.66   severity text and icons
+ *   medium        #ffd166  10.64    9.37   severity text and icons
+ *   low           #5eead4  10.37    9.13   severity text and icons
+ *   info          #a5b4fc   7.70    6.77   severity text and icons
+ *   pass          #4ade80   8.80    7.75   status text and icons
+ *   #0b0820 text on magenta fill (primary buttons): 6.06
+ *
+ * Severity is never colour alone: each badge also has a text label and a distinct icon shape.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Background: deep indigo to navy */
+  --bg-0: #0b0820;
+  --bg-1: #141033;
+  --bg-gradient: linear-gradient(160deg, #0b0820 0%, #100b2b 45%, #141033 100%);
+
+  /* Accents */
+  --magenta: #ff3ea5;
+  --violet: #8b5cf6;
+  --pink: #f472b6;
+  --cyan: #22d3ee;
+  --accent-gradient: linear-gradient(120deg, #ff3ea5 0%, #8b5cf6 55%, #f472b6 100%);
+
+  /* Text */
+  --text-1: #f4f1ff;
+  --text-2: #c4bee6;
+  --text-3: #a39dcc;
+  --link: #b79bff;
+
+  /* Severity and status */
+  --sev-critical: #ff7b96;
+  --sev-high: #ff9f5a;
+  --sev-medium: #ffd166;
+  --sev-low: #5eead4;
+  --sev-info: #a5b4fc;
+  --status-pass: #4ade80;
+  --status-fail: #ff7b96;
+  --status-unavailable: #a39dcc;
+
+  /* Glass panel recipe */
+  --panel-bg: rgba(255, 255, 255, 0.07);
+  --panel-border: rgba(255, 255, 255, 0.14);
+  --panel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --panel-shadow: 0 12px 40px rgba(5, 3, 20, 0.45);
+  --panel-blur: blur(24px) saturate(185%);
+  /* Opaque stand-in when backdrop-filter is unsupported; same luminance as the reference panel. */
+  --panel-fallback: #242141;
+
+  /* Radii */
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --radius-pill: 999px;
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  /* Typography */
+  --font-text: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+  --text-hero: clamp(2rem, 5vw, 3.5rem);
+  --leading-tight: 1.15;
+  --leading-body: 1.6;
+
+  --content-width: 1180px;
+  --focus-ring: 0 0 0 3px rgba(34, 211, 238, 0.85);
+}
+
+/* The one reusable glass panel. Components add structure, not colour. */
+.glass {
+  background: var(--panel-fallback);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--panel-highlight), var(--panel-shadow);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--panel-bg);
+    -webkit-backdrop-filter: var(--panel-blur);
+    backdrop-filter: var(--panel-blur);
+  }
+}
