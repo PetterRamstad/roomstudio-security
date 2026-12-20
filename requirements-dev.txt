@@ -1,0 +1,5 @@
+pytest==9.2.0
+PyYAML==6.0.5
+packaging==26.4
+bandit[sarif]==1.9.4
+pip-audit==2.10.1

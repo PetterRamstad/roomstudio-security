@@ -1,0 +1,11 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+pythonpath = [".", "roomstudio"]
+markers = [
+    "finding(id): links a test to findings/<id>.md",
+]
+filterwarnings = [
+    # anyio's pytest plugin (a RoomStudio dependency) imports the renamed CallSpec2 alias.
+    "ignore:_pytest.python.CallSpec2 has been renamed:pytest.PytestRemovedIn10Warning",
+]
