@@ -1,0 +1,272 @@
+{
+  "boundaries": [
+    {
+      "name": "Internet",
+      "parent": ""
+    },
+    {
+      "name": "Owner PC",
+      "parent": ""
+    },
+    {
+      "name": "Owner browser",
+      "parent": "Owner PC"
+    },
+    {
+      "name": "Tailnet",
+      "parent": ""
+    }
+  ],
+  "dataflows": [
+    {
+      "classification": "SENSITIVE",
+      "data": [
+        "Room photos"
+      ],
+      "encrypted": false,
+      "name": "API calls DINOv3 vision",
+      "protocol": "In-process call",
+      "sink": "DINOv3 vision",
+      "source": "RoomStudio API"
+    },
+    {
+      "classification": "RESTRICTED",
+      "data": [
+        "API requests and responses"
+      ],
+      "encrypted": false,
+      "name": "API reads and writes SQLite",
+      "protocol": "SQLite",
+      "sink": "SQLite database",
+      "source": "RoomStudio API"
+    },
+    {
+      "classification": "SENSITIVE",
+      "data": [
+        "Generation requests and images"
+      ],
+      "encrypted": false,
+      "name": "API sends generation requests to SwarmUI",
+      "protocol": "HTTP",
+      "sink": "SwarmUI",
+      "source": "RoomStudio API"
+    },
+    {
+      "classification": "SENSITIVE",
+      "data": [
+        "Spatial job files"
+      ],
+      "encrypted": false,
+      "name": "API starts InSpatio worker",
+      "protocol": "Subprocess",
+      "sink": "InSpatio worker",
+      "source": "RoomStudio API"
+    },
+    {
+      "classification": "SENSITIVE",
+      "data": [
+        "Room photos"
+      ],
+      "encrypted": false,
+      "name": "API stores and serves artifacts",
+      "protocol": "File I/O",
+      "sink": "Artifact store",
+      "source": "RoomStudio API"
+    },
+    {
+      "classification": "RESTRICTED",
+      "data": [
+        "Model code and weights"
+      ],
+      "encrypted": false,
+      "name": "DINOv3 vision reads model weights",
+      "protocol": "File I/O",
+      "sink": "Model weights and checkouts",
+      "source": "DINOv3 vision"
+    },
+    {
+      "classification": "PUBLIC",
+      "data": [
+        "Dependency packages"
+      ],
+      "encrypted": true,
+      "name": "Dependency install from package registries",
+      "protocol": "HTTPS",
+      "sink": "Owner",
+      "source": "Package registries (PyPI, npm)"
+    },
+    {
+      "classification": "SECRET",
+      "data": [
+        "API requests and responses",
+        "API token",
+        "Room photos"
+      ],
+      "encrypted": false,
+      "name": "Frontend calls API",
+      "protocol": "HTTP",
+      "sink": "RoomStudio API",
+      "source": "RoomStudio frontend"
+    },
+    {
+      "classification": "SECRET",
+      "data": [
+        "API requests and responses",
+        "API token"
+      ],
+      "encrypted": true,
+      "name": "Internet attacker probes exposed service",
+      "protocol": "HTTPS",
+      "sink": "Tailscale Serve",
+      "source": "Internet attacker"
+    },
+    {
+      "classification": "SECRET",
+      "data": [
+        "API requests and responses",
+        "API token",
+        "Room photos"
+      ],
+      "encrypted": true,
+      "name": "Invited user requests over tailnet",
+      "protocol": "HTTPS",
+      "sink": "Tailscale Serve",
+      "source": "Invited user"
+    },
+    {
+      "classification": "UNKNOWN",
+      "data": [
+        "Cross-origin request"
+      ],
+      "encrypted": false,
+      "name": "Malicious website cross-origin request",
+      "protocol": "HTTP",
+      "sink": "RoomStudio API",
+      "source": "Malicious website"
+    },
+    {
+      "classification": "PUBLIC",
+      "data": [
+        "Source code and workflow runs"
+      ],
+      "encrypted": true,
+      "name": "Owner pushes to GitHub and CI",
+      "protocol": "HTTPS",
+      "sink": "GitHub and CI",
+      "source": "Owner"
+    },
+    {
+      "classification": "SENSITIVE",
+      "data": [
+        "API requests and responses",
+        "Room photos"
+      ],
+      "encrypted": true,
+      "name": "Owner uses the frontend",
+      "protocol": "HTTPS",
+      "sink": "RoomStudio frontend",
+      "source": "Owner"
+    },
+    {
+      "classification": "SENSITIVE",
+      "data": [
+        "Generation requests and images"
+      ],
+      "encrypted": false,
+      "name": "SwarmUI returns images to API",
+      "protocol": "HTTP",
+      "sink": "RoomStudio API",
+      "source": "SwarmUI"
+    },
+    {
+      "classification": "SECRET",
+      "data": [
+        "API requests and responses",
+        "API token",
+        "Room photos"
+      ],
+      "encrypted": false,
+      "name": "Tailscale Serve proxies to loopback",
+      "protocol": "HTTP",
+      "sink": "RoomStudio API",
+      "source": "Tailscale Serve"
+    }
+  ],
+  "elements": [
+    {
+      "boundary": "Owner PC",
+      "name": "Artifact store",
+      "type": "Datastore"
+    },
+    {
+      "boundary": "Owner PC",
+      "name": "DINOv3 vision",
+      "type": "Process"
+    },
+    {
+      "boundary": "Internet",
+      "name": "GitHub and CI",
+      "type": "ExternalEntity"
+    },
+    {
+      "boundary": "Owner PC",
+      "name": "InSpatio worker",
+      "type": "Process"
+    },
+    {
+      "boundary": "Internet",
+      "name": "Internet attacker",
+      "type": "Actor"
+    },
+    {
+      "boundary": "Tailnet",
+      "name": "Invited user",
+      "type": "Actor"
+    },
+    {
+      "boundary": "Internet",
+      "name": "Malicious website",
+      "type": "Actor"
+    },
+    {
+      "boundary": "Owner PC",
+      "name": "Model weights and checkouts",
+      "type": "Datastore"
+    },
+    {
+      "boundary": "Owner PC",
+      "name": "Owner",
+      "type": "Actor"
+    },
+    {
+      "boundary": "Internet",
+      "name": "Package registries (PyPI, npm)",
+      "type": "ExternalEntity"
+    },
+    {
+      "boundary": "Owner PC",
+      "name": "RoomStudio API",
+      "type": "Server"
+    },
+    {
+      "boundary": "Owner browser",
+      "name": "RoomStudio frontend",
+      "type": "Process"
+    },
+    {
+      "boundary": "Owner PC",
+      "name": "SQLite database",
+      "type": "Datastore"
+    },
+    {
+      "boundary": "Owner PC",
+      "name": "SwarmUI",
+      "type": "Server"
+    },
+    {
+      "boundary": "Owner PC",
+      "name": "Tailscale Serve",
+      "type": "Server"
+    }
+  ]
+}
