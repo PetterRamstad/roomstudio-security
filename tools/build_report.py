@@ -54,6 +54,7 @@ class ReportInputs:
     finding_tests: Path | None = None
     junit: Path | None = None
     pip_audit: Path | None = None
+    pip_audit_ignore: Path | None = None
     npm_audit: Path | None = None
     bandit: Path | None = None
     semgrep: Path | None = None
@@ -74,6 +75,7 @@ class ReportInputs:
             finding_tests=reports / "finding-tests.json",
             junit=reports / "junit.xml",
             pip_audit=reports / "roomstudio-pip-audit.json",
+            pip_audit_ignore=repo_root / "findings" / "RS-001.pip-audit-ignore.txt",
             npm_audit=reports / "roomstudio-npm-audit.json",
             bandit=reports / "bandit.sarif",
             semgrep=reports / "semgrep.sarif",
@@ -102,6 +104,7 @@ def _read_pip_audit(path):
     if not isinstance(data, dict) or not isinstance(data.get("dependencies"), list):
         return None
     rows = []
+    advisories: dict[tuple[str, str], set[str]] = {}
     for dep in data["dependencies"]:
         if not isinstance(dep, dict) or not isinstance(dep.get("name"), str):
             return None
@@ -111,6 +114,10 @@ def _read_pip_audit(path):
         ids = {v["id"] for v in vulns if isinstance(v, dict) and isinstance(v.get("id"), str)}
         if not ids:
             continue
+        for v in vulns:
+            if isinstance(v, dict) and isinstance(v.get("id"), str):
+                aliases = {a for a in (v.get("aliases") or []) if isinstance(a, str)}
+                advisories.setdefault((dep["name"], v["id"]), set()).update(aliases)
         version = str(dep.get("version", ""))
         rows.append(
             {
@@ -121,7 +128,23 @@ def _read_pip_audit(path):
             }
         )
     rows.sort(key=lambda r: (-r["advisories"], r["package"]))
-    return rows
+    return rows, {key: frozenset(a) for key, a in advisories.items()}
+
+
+def _read_ignore_ids(path) -> set[str] | None:
+    """Parse the RS-001 ignore list like deps.yml: drop CR, drop # comments, first token per line."""
+    if path is None:
+        return None
+    try:
+        text = Path(path).read_bytes().decode("utf-8-sig")
+    except OSError:
+        return None
+    ids = set()
+    for line in text.replace("\r", "").split("\n"):
+        tokens = line.split("#", 1)[0].split()
+        if tokens:
+            ids.add(tokens[0])
+    return ids
 
 
 def _minimum_patched(installed: str, vulns: list) -> str | None:
@@ -382,7 +405,7 @@ def _workflow_entry(pid, name, category, gate, statuses):
     return _entry(pid, name, category, gate, status, f"The last workflow run {word}.")
 
 
-def _pipeline(inputs: ReportInputs, tests, python, npm, threat_model, scorecard):
+def _pipeline(inputs: ReportInputs, tests, python_read, npm, threat_model, scorecard):
     statuses = _read_workflow_status(inputs.workflow_status)
     out = []
 
@@ -396,25 +419,39 @@ def _pipeline(inputs: ReportInputs, tests, python, npm, threat_model, scorecard)
             f"{tests['passed']} passed, {tests['failed']} failed, {tests['xfailed']} expected failures, "
             f"{tests['skipped']} skipped, {tests['errors']} errors.", dict(tests)))
 
-    if python is None:
+    if python_read is None:
         out.append(_unavailable("pip-audit", "Python dependency audit", "dependencies", "blocking",
                                 "the pip-audit report was not found or could not be read"))
     else:
-        total = sum(r["advisories"] for r in python)
+        rows, advisories = python_read
+        ignored = _read_ignore_ids(inputs.pip_audit_ignore) or set()
+        # pip-audit --ignore-vuln matches an advisory by its id or any alias.
+        untriaged = sum(1 for (_, aid), aliases in advisories.items() if not ({aid} | aliases) & ignored)
+        total = len(advisories)
+        known = total - untriaged
+        if total == 0:
+            summary = "No known advisories."
+        else:
+            summary = (f"{_plural(total, 'unique advisory')} in {_plural(len(rows), 'package')}: "
+                       f"{known} tracked under RS-001, {untriaged} untriaged.")
         out.append(_entry(
-            "pip-audit", "Python dependency audit", "dependencies", "blocking", "fail" if total else "pass",
-            f"{_plural(total, 'unique advisory')} in {_plural(len(python), 'package')}." if total
-            else "No known advisories.", {"packages": len(python), "advisories": total}))
+            "pip-audit", "Python dependency audit", "dependencies", "blocking",
+            "fail" if untriaged else "pass", summary,
+            {"packages": len(rows), "advisories": total, "known": known, "untriaged": untriaged}))
 
     if npm is None:
         out.append(_unavailable("npm-audit", "npm dependency audit", "dependencies", "blocking",
                                 "the npm audit report was not found or could not be read"))
     else:
         total = sum(npm.values())
+        bad = npm["high"] + npm["critical"]
+        if total:
+            summary = f"{_plural(total, 'advisory')}: {bad} high or critical, {total - bad} lower severity."
+        else:
+            summary = "No known advisories."
         out.append(_entry(
-            "npm-audit", "npm dependency audit", "dependencies", "blocking", "fail" if total else "pass",
-            f"{_plural(total, 'advisory')} ({npm['high'] + npm['critical']} high or critical)." if total
-            else "No known advisories.", {**npm, "total": total}))
+            "npm-audit", "npm dependency audit", "dependencies", "blocking", "fail" if bad else "pass",
+            summary, {**npm, "total": total}))
 
     out.append(_sarif_entry("bandit", "Bandit (Python SAST)", "report-only", inputs.bandit))
     out.append(_sarif_entry("semgrep", "Semgrep (SAST)", "report-only", inputs.semgrep))
@@ -451,7 +488,8 @@ def build_report(inputs: ReportInputs) -> dict:
     findings, timeline = _finding_entries(inputs)
     hypotheses = _hypothesis_entries(inputs.hypotheses)
     tests = _read_junit(inputs.junit)
-    python = _read_pip_audit(inputs.pip_audit)
+    python_read = _read_pip_audit(inputs.pip_audit)
+    python = python_read[0] if python_read else None
     npm = _read_npm_audit(inputs.npm_audit)
     threat_model = _read_threat_model(inputs.model, inputs.threat_findings)
     scorecard = _read_scorecard(inputs.scorecard)
@@ -480,7 +518,7 @@ def build_report(inputs: ReportInputs) -> dict:
         },
         "findings": findings,
         "hypotheses": hypotheses,
-        "pipeline": _pipeline(inputs, tests, python, npm, threat_model, scorecard),
+        "pipeline": _pipeline(inputs, tests, python_read, npm, threat_model, scorecard),
         "dependencies": {
             "python": python,
             "npm": {"by_severity": npm} if npm is not None else None,

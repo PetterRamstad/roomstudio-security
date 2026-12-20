@@ -69,7 +69,8 @@ def test_python_advisories_count_unique_ids_per_package():
     }
     assert r["dependencies"]["status"] == "ok"
     p = pipe(r, "pip-audit")
-    assert p["status"] == "fail" and p["counts"]["advisories"] == 4 and p["counts"]["packages"] == 2
+    assert p["counts"] == {"packages": 2, "advisories": 4, "known": 0, "untriaged": 4}
+    assert p["status"] == "fail"  # no ignore list given: everything is untriaged
     n = pipe(r, "npm-audit")
     assert n["status"] == "fail" and n["counts"]["high"] == 2
 
@@ -271,3 +272,32 @@ def test_cli_writes_report_and_copies_dfd(tmp_path, monkeypatch):
 def test_copy_assets_creates_directories(tmp_path):
     copy_assets(tmp_path / "pub")
     assert (tmp_path / "pub" / "threat-model" / "dfd.svg").is_file()
+
+
+def test_pip_audit_all_triaged_passes_and_matches_aliases():
+    # PYSEC-2026-1 is matched through its alias CVE-2026-0001 (as pip-audit --ignore-vuln does)
+    r = build_report(full_inputs(pip_audit_ignore=FX / "ignore-all.txt"))
+    p = pipe(r, "pip-audit")
+    assert p["status"] == "pass"
+    assert p["counts"] == {"packages": 2, "advisories": 4, "known": 4, "untriaged": 0}
+    assert "4 tracked under RS-001, 0 untriaged" in p["summary"]
+
+
+def test_pip_audit_one_untriaged_fails():
+    r = build_report(full_inputs(pip_audit_ignore=FX / "ignore-partial.txt"))
+    p = pipe(r, "pip-audit")
+    assert p["status"] == "fail"
+    assert p["counts"]["known"] == 3 and p["counts"]["untriaged"] == 1
+
+
+def test_pip_audit_missing_ignore_file_means_all_untriaged(tmp_path):
+    r = build_report(full_inputs(pip_audit_ignore=tmp_path / "nope.txt"))
+    assert pipe(r, "pip-audit")["counts"]["untriaged"] == 4
+    assert pipe(r, "pip-audit")["status"] == "fail"
+
+
+def test_npm_moderate_only_passes():
+    r = build_report(full_inputs(npm_audit=FX / "npm-audit-moderate.json"))
+    n = pipe(r, "npm-audit")
+    assert n["status"] == "pass" and n["counts"]["moderate"] == 1 and n["counts"]["total"] == 1
+    assert "0 high or critical, 1 lower severity" in n["summary"]
