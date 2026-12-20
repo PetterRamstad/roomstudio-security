@@ -146,3 +146,11 @@ def test_unclosed_front_matter_is_an_error(tmp_path):
     p.write_text("---\nid: RS-001\ntitle: t\n\n## Summary\n", encoding="utf-8")
     with pytest.raises(FindingError, match="front matter is not closed"):
         parse_finding(p)
+
+
+def test_optional_fixed_date(tmp_path):
+    f = parse_finding(write(tmp_path, "RS-001.md", {**VALID, "status": "fixed", "fixed_in": "abc1234", "fixed": "2026-12-20"}))
+    assert f.fixed == date(2026, 12, 20)
+    assert parse_finding(write(tmp_path, "RS-001.md", VALID)).fixed is None
+    with pytest.raises(FindingError, match="'fixed'"):
+        parse_finding(write(tmp_path, "RS-001.md", {**VALID, "fixed": "soon"}))

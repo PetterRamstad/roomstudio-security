@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites><testsuite name="pytest" errors="1" failures="1" skipped="2" tests="6">
+<testcase classname="tests.a" name="test_pass"/>
+<testcase classname="tests.a" name="test_pass_two"/>
+<testcase classname="tests.a" name="test_fail"><failure message="boom">trace</failure></testcase>
+<testcase classname="tests.a" name="test_error"><error message="setup">trace</error></testcase>
+<testcase classname="tests.a" name="test_xfail"><skipped type="pytest.xfail" message="known">x</skipped></testcase>
+<testcase classname="tests.a" name="test_skip"><skipped type="pytest.skip" message="why">x</skipped></testcase>
+</testsuite></testsuites>

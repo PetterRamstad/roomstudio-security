@@ -35,6 +35,7 @@ class Finding:
     fixed_in: str | None
     advisory: str | None
     body: str
+    fixed: datetime.date | None = None
 
 
 def _split_front_matter(path: Path, text: str) -> tuple[str, str]:
@@ -47,7 +48,7 @@ def _split_front_matter(path: Path, text: str) -> tuple[str, str]:
     raise FindingError(f"{path.name}: front matter is not closed with ---")
 
 
-def _as_date(path: Path, value: object) -> datetime.date:
+def _as_date(path: Path, value: object, field: str = "found") -> datetime.date:
     if isinstance(value, datetime.datetime):
         return value.date()
     if isinstance(value, datetime.date):
@@ -57,7 +58,7 @@ def _as_date(path: Path, value: object) -> datetime.date:
             return datetime.date.fromisoformat(value.strip())
         except ValueError:
             pass
-    raise FindingError(f"{path.name}: field 'found' must be a YYYY-MM-DD date, got {value!r}")
+    raise FindingError(f"{path.name}: field '{field}' must be a YYYY-MM-DD date, got {value!r}")
 
 
 def _as_str_tuple(path: Path, field: str, value: object) -> tuple[str, ...]:
@@ -146,6 +147,7 @@ def parse_finding(path: Path) -> Finding:
         fixed_in=fixed_in,
         advisory=_optional_str(path, "advisory", data.get("advisory")),
         body=body,
+        fixed=_as_date(path, data["fixed"], "fixed") if data.get("fixed") is not None else None,
     )
 
 
