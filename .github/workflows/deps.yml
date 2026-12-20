@@ -39,19 +39,36 @@ jobs:
       - name: Create reports directory
         run: mkdir -p reports
 
+      # Report-only steps run first so their JSON is written even when a
+      # blocking step below fails. The JSON feeds the dashboard.
+      - name: Audit RoomStudio Python dependencies (full JSON report)
+        run: pip-audit -r roomstudio/backend/requirements.txt -f json -o reports/roomstudio-pip-audit.json || true
+
+      # npm audit exits non-zero when it finds anything; this step only records.
+      - name: Audit RoomStudio npm dependencies (full JSON report)
+        working-directory: roomstudio
+        run: npm audit --package-lock-only --json > ../reports/roomstudio-npm-audit.json || true
+
       # Blocking: this repository's own tooling must be free of known CVEs.
       - name: Audit this repository's dev dependencies
         run: pip-audit -r requirements-dev.txt --strict
 
-      # Report only: RoomStudio's known-vulnerable pins are tracked as RS-001,
-      # and the RS-001 tests are the gate. The JSON feeds the dashboard.
-      - name: Audit RoomStudio Python dependencies (report only)
-        run: pip-audit -r roomstudio/backend/requirements.txt -f json -o reports/roomstudio-pip-audit.json || true
+      # Blocking: RoomStudio's known-vulnerable pins are triaged under RS-001
+      # and listed in findings/RS-001.pip-audit-ignore.txt. Any advisory that
+      # is not on that list fails the build.
+      - name: Audit RoomStudio Python dependencies against the RS-001 allowlist
+        run: |
+          args=()
+          while read -r id; do
+            args+=(--ignore-vuln "$id")
+          done < <(sed -e 's/\r$//' -e 's/#.*//' findings/RS-001.pip-audit-ignore.txt | awk 'NF { print $1 }')
+          echo "Ignoring $(( ${#args[@]} / 2 )) advisory IDs listed under RS-001"
+          pip-audit -r roomstudio/backend/requirements.txt "${args[@]}"
 
-      # Report only: npm audit exits non-zero when it finds anything.
-      - name: Audit RoomStudio npm dependencies (report only)
+      # Blocking: high or critical npm advisories fail the build (spec 5.3).
+      - name: Audit RoomStudio npm dependencies (high and critical)
         working-directory: roomstudio
-        run: npm audit --package-lock-only --json > ../reports/roomstudio-npm-audit.json || true
+        run: npm audit --package-lock-only --audit-level=high
 
       - name: Upload dependency audit reports
         if: ${{ always() }}
