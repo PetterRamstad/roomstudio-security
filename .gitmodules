@@ -1,0 +1,3 @@
+[submodule "roomstudio"]
+	path = roomstudio
+	url = https://github.com/PetterRamstad/RoomStudio
