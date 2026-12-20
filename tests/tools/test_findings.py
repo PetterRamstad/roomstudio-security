@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 import yaml
 
-from tools.findings import FindingError, load_findings, parse_finding
+from tools.findings import ID_RE, SHA_RE, FindingError, load_findings, parse_finding
 
 VALID = {
     "id": "RS-001",
@@ -104,3 +104,45 @@ def test_load_findings_skips_template(tmp_path):
     write(tmp_path, "RS-001.md", VALID)
     (tmp_path / "TEMPLATE.md").write_text("x")
     assert list(load_findings(tmp_path)) == ["RS-001"]
+
+
+def test_rejects_id_with_trailing_newline(tmp_path):
+    with pytest.raises(FindingError, match="must match RS-NNN"):
+        parse_finding(write(tmp_path, "RS-001.md", {**VALID, "id": "RS-001\n"}))
+
+
+def test_id_and_sha_patterns_are_exported():
+    assert ID_RE.fullmatch("RS-001")
+    assert not ID_RE.fullmatch("RS-001\n")
+    assert not ID_RE.fullmatch("RS-0001")
+    assert SHA_RE.fullmatch("abc1234") and SHA_RE.fullmatch("A" * 40)
+    assert not SHA_RE.fullmatch("abc123") and not SHA_RE.fullmatch("a" * 41)
+
+
+@pytest.mark.parametrize("raw", ["1234567", "0123456"])
+def test_numeric_fixed_in_asks_to_quote(tmp_path, raw):
+    p = tmp_path / "RS-001.md"
+    p.write_text(
+        "---\nid: RS-001\ntitle: t\nseverity: low\nstatus: fixed\nfound: 2026-12-19\n"
+        f"fixed_in: {raw}\n---\nx\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(FindingError, match="quote it"):
+        parse_finding(p)
+
+
+def test_quoted_numeric_fixed_in_is_accepted(tmp_path):
+    p = tmp_path / "RS-001.md"
+    p.write_text(
+        "---\nid: RS-001\ntitle: t\nseverity: low\nstatus: fixed\nfound: 2026-12-19\n"
+        'fixed_in: "0123456"\n---\nx\n',
+        encoding="utf-8",
+    )
+    assert parse_finding(p).fixed_in == "0123456"
+
+
+def test_unclosed_front_matter_is_an_error(tmp_path):
+    p = tmp_path / "RS-001.md"
+    p.write_text("---\nid: RS-001\ntitle: t\n\n## Summary\n", encoding="utf-8")
+    with pytest.raises(FindingError, match="front matter is not closed"):
+        parse_finding(p)

@@ -9,7 +9,7 @@ found: 2026-01-01         # YYYY-MM-DD
 # cvss: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
 # asvs: ["V5.1.1"]        # OWASP ASVS requirements
 # api: ["API1:2023"]      # OWASP API Security Top 10 entries
-# fixed_in: abc1234       # commit SHA (7 to 40 hex); required when status is fixed
+# fixed_in: "abc1234"     # commit SHA (7 to 40 hex), quoted; required when status is fixed
 # advisory: https://github.com/PetterRamstad/RoomStudio/security/advisories/GHSA-xxxx-xxxx-xxxx
 ---
 

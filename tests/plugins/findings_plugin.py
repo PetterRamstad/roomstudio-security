@@ -17,14 +17,12 @@ the proof workflow.
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 import pytest
 
-from tools.findings import Finding, FindingError, load_findings
+from tools.findings import ID_RE, Finding, FindingError, load_findings
 
-_ID_RE = re.compile(r"^RS-\d{3}$")
 _XFAIL_STATUSES = ("open", "withheld")
 
 
@@ -54,7 +52,7 @@ def _marker_id(item: pytest.Item, marker: pytest.Mark) -> str:
             f"{item.nodeid}: finding marker needs exactly one argument, e.g. finding('RS-001')"
         )
     fid = marker.args[0]
-    if not isinstance(fid, str) or not _ID_RE.match(fid):
+    if not isinstance(fid, str) or not ID_RE.fullmatch(fid):
         raise pytest.UsageError(f"{item.nodeid}: finding id {fid!r} does not match RS-NNN")
     return fid
 

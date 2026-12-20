@@ -11,8 +11,9 @@ import yaml
 
 SEVERITIES = ("critical", "high", "medium", "low", "info")
 STATUSES = ("open", "withheld", "fixed", "accepted")
-_ID_RE = re.compile(r"^RS-\d{3}$")
-_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+# Use with .fullmatch(): "^...$" with .match() would accept a trailing newline.
+ID_RE = re.compile(r"RS-[0-9]{3}")
+SHA_RE = re.compile(r"[0-9a-fA-F]{7,40}")
 _REQUIRED = ("id", "title", "severity", "status", "found")
 
 
@@ -91,7 +92,7 @@ def parse_finding(path: Path) -> Finding:
             raise FindingError(f"{path.name}: missing required field '{field}'")
 
     fid = data["id"]
-    if not isinstance(fid, str) or not _ID_RE.match(fid):
+    if not isinstance(fid, str) or not ID_RE.fullmatch(fid):
         raise FindingError(f"{path.name}: field 'id' must match RS-NNN, got {fid!r}")
     if fid != path.stem:
         raise FindingError(f"{path.name}: id {fid} does not match file name {path.stem}")
@@ -116,10 +117,16 @@ def parse_finding(path: Path) -> Finding:
     if cvss is not None and not cvss.startswith("CVSS:4.0/"):
         raise FindingError(f"{path.name}: field 'cvss' must start with CVSS:4.0/, got {cvss!r}")
 
-    fixed_in = _optional_str(path, "fixed_in", data.get("fixed_in"))
+    raw_fixed_in = data.get("fixed_in")
+    if isinstance(raw_fixed_in, (int, float)) and not isinstance(raw_fixed_in, bool):
+        raise FindingError(
+            f"{path.name}: field 'fixed_in' must be a string, got the number {raw_fixed_in!r}; "
+            "quote it (YAML reads all-digit or leading-zero SHAs as numbers)"
+        )
+    fixed_in = _optional_str(path, "fixed_in", raw_fixed_in)
     if fixed_in is not None:
         fixed_in = fixed_in.strip()
-        if not _SHA_RE.match(fixed_in):
+        if not SHA_RE.fullmatch(fixed_in):
             raise FindingError(
                 f"{path.name}: field 'fixed_in' must be 7 to 40 hex characters, got {fixed_in!r}"
             )
