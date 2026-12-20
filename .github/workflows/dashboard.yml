@@ -236,10 +236,13 @@ jobs:
       # Performance is asserted per group (#/ alone, and every other route), each at the
       # group's lowest measured median rounded down to 0.05, minus 0.10 of headroom for
       # SwiftShader variance, never below 0.40. Medians of 5 runs.
-      # Measured locally on 2026-12-21 (median of 5, with adaptive quality): #/ 0.56,
-      # lowest other route 0.57, so both groups assert 0.45 (0.55 - 0.10).
-      # Recalibrate both from manifest.json in the site-reports artifact of the first
-      # run on main, since GitHub's runners measure differently from the build sandbox.
+      # Measured locally on 2026-12-21 (median of 5, with adaptive quality and the pause
+      # button): #/ 0.55, lowest other route 0.55 (#/findings/RS-001), so both groups
+      # assert 0.45 (0.55 - 0.10).
+      # Recalibrate both from manifest.json in the site-reports artifact of the first CI
+      # run (this pull request), since GitHub's runners measure differently from the build
+      # sandbox. Until then the pull request can go red on performance alone, before main
+      # has ever run this job.
       - name: Run Lighthouse CI
         env:
           CHROME_PATH: /usr/bin/google-chrome
