@@ -36,12 +36,15 @@ Repeat each item for `PetterRamstad/roomstudio-security` and `PetterRamstad/Room
     - `semgrep`
     - `gitleaks`
   - Click Create.
+- [ ] **Leave CodeQL default setup off.**
+  Repository > Settings > Advanced Security > Code scanning > CodeQL analysis. Leave default setup off: this repo uses the advanced setup in `.github/workflows/sast.yml`, and turning default setup on makes the required `codeql` checks fail.
 - [ ] **Enable GitHub Pages for the dashboard (phase 2).**
   Repository > Settings > Pages > Build and deployment > Source > GitHub Actions.
-- [ ] **Confirm Actions may create nothing it should not.**
+- [ ] **Keep the default workflow token read-only.**
   Repository > Settings > Actions > General > Workflow permissions > Read repository contents and packages permissions. Leave "Allow GitHub Actions to create and approve pull requests" unticked. Every workflow in this repo declares its own permissions, so the default can stay read-only.
 
 ## Notes
 
 - Scorecard (`scorecard.yml`) runs only on `main`, so its check is not in the required list.
+- SARIF uploads to code scanning (`codeql`, `bandit`, `semgrep`) fail on pull requests from forks, because the workflow token there cannot write security events. This is a single-owner repository, so that is accepted.
 - `bandit` and `semgrep` are report-only in phase 0 and always succeed unless the tool itself fails. They are required so that a broken scanner cannot go unnoticed.
