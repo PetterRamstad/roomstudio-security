@@ -69,13 +69,17 @@ def test_accepted_finding_runs_normally(pytester):
 
 def test_unknown_finding_id_is_usage_error(pytester):
     make_project(pytester, status="open", marker_id="RS-999", test_body="assert True")
-    assert pytester.runpytest().ret == pytest.ExitCode.USAGE_ERROR
+    r = pytester.runpytest()
+    assert r.ret == pytest.ExitCode.USAGE_ERROR
+    r.stderr.fnmatch_lines(["*test_x.py::test_x: no findings/RS-999.md in findings_dir*"])
 
 
 def test_malformed_finding_id_is_usage_error(pytester):
-    for bad in ("rs-001", "RS-1", ""):
+    for bad in ("rs-001", "RS-1", "", "RS-001\n"):
         make_project(pytester, status="open", marker_id=bad, test_body="assert True")
-        assert pytester.runpytest().ret == pytest.ExitCode.USAGE_ERROR
+        r = pytester.runpytest()
+        assert r.ret == pytest.ExitCode.USAGE_ERROR
+        r.stderr.fnmatch_lines(["*finding id * does not match RS-NNN*"])
 
 
 def test_marker_without_argument_is_usage_error(pytester):
@@ -89,14 +93,16 @@ def test_marker_without_argument_is_usage_error(pytester):
             pass
         """
     )
-    assert pytester.runpytest().ret == pytest.ExitCode.USAGE_ERROR
+    r = pytester.runpytest()
+    assert r.ret == pytest.ExitCode.USAGE_ERROR
+    r.stderr.fnmatch_lines(["*finding marker needs exactly one argument*"])
 
 
 def test_missing_findings_dir_is_usage_error(pytester):
     make_project(pytester, write_finding=False)
     r = pytester.runpytest()
     assert r.ret == pytest.ExitCode.USAGE_ERROR
-    r.stderr.fnmatch_lines(["*findings*"])
+    r.stderr.fnmatch_lines(["*findings_dir*findings does not exist or is not a directory*"])
 
 
 def test_invalid_finding_file_is_usage_error(pytester):
