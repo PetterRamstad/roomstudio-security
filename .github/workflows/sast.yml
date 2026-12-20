@@ -84,6 +84,8 @@ jobs:
     timeout-minutes: 20
     # Image pinned by version tag; Dependabot's docker ecosystem is not enabled
     # for workflow containers, so bump this by hand when Semgrep releases.
+    # Digest pin pending: Docker Hub was not reachable from the build
+    # environment, so add @sha256:<digest> after the tag once it is looked up.
     container:
       image: semgrep/semgrep:1.190.0
     permissions:
@@ -97,6 +99,9 @@ jobs:
           submodules: true
           persist-credentials: false
 
+      # Scans the roomstudio submodule. Semgrep's default ignore list skips
+      # folders named tests/ (roomstudio/tests/ and roomstudio/backend/tests/),
+      # so a scan of about 69 files is expected, not a sign of missing code.
       - name: Run Semgrep on RoomStudio
         run: >
           semgrep scan
