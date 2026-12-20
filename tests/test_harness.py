@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,7 @@ def test_health_ok(client):
 
 def test_state_lives_outside_submodule(client, state_dir):
     client.get("/api/rooms")
-    assert Path(os.environ["ROOMSTUDIO_DB_PATH"]).is_relative_to(state_dir)
+    assert (state_dir / "roomstudio.sqlite3").exists()
     assert not (ROOMSTUDIO_ROOT / "data").exists()
     assert not (ROOMSTUDIO_ROOT / "outputs").exists()
 
@@ -27,3 +28,21 @@ def test_conftest_env_wins_over_dotenv(app):
 def test_missing_submodule_gives_instruction(tmp_path):
     with pytest.raises(pytest.UsageError, match="git submodule update --init"):
         require_submodule(tmp_path)
+
+
+def test_present_submodule_passes_check():
+    require_submodule(ROOMSTUDIO_ROOT)
+
+
+def test_bytecode_cache_lives_in_state_dir(state_dir):
+    assert sys.pycache_prefix is not None
+    assert Path(sys.pycache_prefix).is_relative_to(state_dir)
+
+
+def test_importing_roomstudio_writes_no_pycache_into_submodule(app, session_start):
+    fresh = [
+        p
+        for p in ROOMSTUDIO_ROOT.rglob("__pycache__/*.pyc")
+        if p.stat().st_mtime >= session_start
+    ]
+    assert fresh == []
