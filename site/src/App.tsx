@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadReport, type Report, ReportError } from './data';
+import { revealOnScroll } from './effects/reveal';
 import { NAV, type Page, useRoute } from './router';
 
 type Load = { state: 'loading' } | { state: 'ready'; report: Report } | { state: 'error'; message: string };
@@ -18,6 +19,31 @@ export function App() {
   const route = useRoute();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const mainRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // The WebGL background loads as its own chunk after first render, so it never delays first paint.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (typeof WebGL2RenderingContext === 'undefined') {
+      document.documentElement.classList.add('no-webgl');
+      return;
+    }
+    let cancelled = false;
+    let handle: { stop(): void } | undefined;
+    import('./effects/background').then(
+      ({ startBackground }) => {
+        if (!cancelled) handle = startBackground(canvas);
+      },
+      () => document.documentElement.classList.add('no-webgl'),
+    );
+    return () => {
+      cancelled = true;
+      handle?.stop();
+    };
+  }, []);
+
+  useEffect(() => (mainRef.current ? revealOnScroll(mainRef.current) : undefined), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,6 +78,7 @@ export function App() {
 
   return (
     <div className="app">
+      <canvas className="bg-canvas" ref={canvasRef} aria-hidden="true" />
       <a
         className="skip-link"
         href="#main"
@@ -89,19 +116,19 @@ export function App() {
       <main id="main" className="main" ref={mainRef} tabIndex={-1}>
         <h1>{title}</h1>
         {load.state === 'loading' && (
-          <p role="status" className="panel-note glass">
+          <p role="status" className="panel-note glass reveal">
             Loading report data
           </p>
         )}
         {load.state === 'error' && (
-          <section className="panel-note panel-note--error glass" role="alert">
+          <section className="panel-note panel-note--error glass reveal" role="alert">
             <h2>The report could not be loaded</h2>
             <p>{load.message}</p>
             <p>Reload the page. If it keeps failing, the data file may be missing from this deployment.</p>
           </section>
         )}
         {load.state === 'ready' && (
-          <p className="panel-note glass">This page is built in a later step.</p>
+          <p className="panel-note glass reveal">This page is built in a later step.</p>
         )}
       </main>
 
