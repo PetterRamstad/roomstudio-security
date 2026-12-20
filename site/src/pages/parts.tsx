@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { FindingStatus, PipelineStatus } from '../data';
+import type { FindingStatus, HypothesisStatus, PipelineEntry, PipelineStatus } from '../data';
 
 /** The exact disclosure text for a withheld finding (design spec section 9). */
 export const WITHHELD_TEXT = 'Details withheld until fixed';
@@ -24,20 +24,45 @@ export function SectionHeading({ id, children }: { id: string; children: ReactNo
   );
 }
 
-const PIPELINE_LABEL: Record<PipelineStatus, string> = { pass: 'Pass', fail: 'Fail', unavailable: 'No data' };
+const PIPELINE_LABEL: Record<PipelineStatus, string> = {
+  pass: 'Pass',
+  fail: 'Fail',
+  info: 'Info',
+  unavailable: 'No data',
+};
+
+/** The chip's word: a rating with no pass mark shows its score instead of pass or fail. */
+export function pipelineLabel(entry: Pick<PipelineEntry, 'status' | 'counts'>): string {
+  const score = (entry.counts as Record<string, unknown>).score;
+  if (entry.status === 'info' && typeof score === 'number') return `Score ${score} of 10`;
+  return PIPELINE_LABEL[entry.status] ?? PIPELINE_LABEL.unavailable;
+}
 
 /** Pipeline status as an icon plus a word, so colour is never the only cue. */
-export function StatusChip({ status }: { status: PipelineStatus }) {
+export function StatusChip({ entry }: { entry: Pick<PipelineEntry, 'status' | 'counts'> }) {
+  const { status } = entry;
   return (
     <span className={`chip chip--${status}`}>
       <svg className="chip__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
         {status === 'pass' ? <path d="M3.5 8.5l3 3 6-7" /> : null}
         {status === 'fail' ? <path d="M4 4l8 8M12 4l-8 8" /> : null}
+        {status === 'info' ? <path d="M8 7.5v4.5M8 4.5v0.01" /> : null}
         {status === 'unavailable' ? <path d="M4 8h8" /> : null}
       </svg>
-      {PIPELINE_LABEL[status]}
+      {pipelineLabel(entry)}
     </span>
   );
+}
+
+const HYPOTHESIS_LABEL: Record<HypothesisStatus, string> = {
+  untested: 'Untested',
+  'under-review': 'Under review',
+  confirmed: 'Confirmed',
+  refuted: 'Refuted',
+};
+
+export function HypothesisStatusChip({ status }: { status: HypothesisStatus }) {
+  return <span className={`chip chip--hyp-${status}`}>{HYPOTHESIS_LABEL[status] ?? capitalize(status)}</span>;
 }
 
 const FINDING_LABEL: Record<FindingStatus, string> = {

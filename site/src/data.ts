@@ -41,19 +41,26 @@ export interface WithheldFinding {
 
 export type Finding = PublicFinding | WithheldFinding;
 
+/**
+ * under-review: a test confirmed the hypothesis but its finding is still withheld, so the
+ * public register does not say confirmed yet (design spec section 9).
+ */
+export type HypothesisStatus = 'untested' | 'under-review' | 'confirmed' | 'refuted';
+
 export interface Hypothesis {
   id: string;
   title: string;
   priority: Severity;
   stride: string[];
-  status: string;
+  status: HypothesisStatus;
   asvs: string[];
   api: string[];
   other: string[];
   threats: { element: string; sid: string }[];
 }
 
-export type PipelineStatus = 'pass' | 'fail' | 'unavailable';
+/** info: a rating with no pass mark (OpenSSF Scorecard), shown as its score. */
+export type PipelineStatus = 'pass' | 'fail' | 'info' | 'unavailable';
 
 /** SARIF tools report counts by level and their most frequent rules. */
 export interface SarifCounts {
@@ -94,7 +101,7 @@ export interface Summary {
   };
   /** null when no JUnit report was available. */
   tests: TestCounts | null;
-  hypotheses: { total: number; untested: number; confirmed: number; refuted: number };
+  hypotheses: { total: number; untested: number; under_review: number; confirmed: number; refuted: number };
   /** null when the threat model outputs were not available. */
   threat_model: { elements: number; dataflows: number; boundaries: number; threats: number } | null;
 }

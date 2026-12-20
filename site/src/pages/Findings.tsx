@@ -33,7 +33,7 @@ export function Findings({ report }: { report: Report }) {
     <div className="page">
       <PageHeader
         title="Findings"
-        lead="Every confirmed weakness, with its severity, status and the standards it maps to. A finding that is not fixed yet shows only its ID, severity and status until the fix has landed."
+        lead="Every confirmed weakness, with its severity, status and the standards it maps to. A finding in RoomStudio's own code that is not fixed yet shows only its ID, severity and status until the fix has landed. Issues that are already public, such as dependency advisories, are shown in full."
       />
       <Panel title="All findings" className="reveal">
         <div className="filters">

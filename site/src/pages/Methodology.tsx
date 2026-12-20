@@ -42,10 +42,14 @@ export function Methodology() {
           <li>The exploit test moves into this public repository and the finding page goes live in full.</li>
         </ol>
         <p>
-          Until then the finding appears with the words "{WITHHELD_TEXT}". Only the ID, severity and status are published: a
-          withheld finding has no dates or timeline entries until it is fixed, and the site drops anything more if it
-          ever arrives. Advisories that are already public, such as known vulnerabilities in dependencies, are shown
-          straight away.
+          Until then a finding in RoomStudio's own code appears with the words "{WITHHELD_TEXT}". Only the ID, severity
+          and status are published: a withheld finding has no dates or timeline entries until it is fixed, its source
+          file in this repository holds only a placeholder, and the site drops anything more if it ever arrives. Issues
+          that are already public, such as dependency advisories, are shown in full straight away.
+        </p>
+        <p>
+          The hypothesis a withheld finding confirms shows as under review, not confirmed, until the finding is
+          published.
         </p>
         <p>
           To report a vulnerability, use GitHub private vulnerability reporting on the affected repository.{' '}

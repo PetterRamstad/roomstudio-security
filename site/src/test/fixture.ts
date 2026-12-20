@@ -34,7 +34,7 @@ export function fixtureReport(): Report {
         by_severity: { critical: 1, high: 1, medium: 1, low: 1, info: 0 },
       },
       tests: { passed: 12, failed: 0, xfailed: 4, xpassed: 0, skipped: 1, errors: 0 },
-      hypotheses: { total: 20, untested: 17, confirmed: 2, refuted: 1 },
+      hypotheses: { total: 20, untested: 17, under_review: 0, confirmed: 2, refuted: 1 },
       threat_model: { elements: 17, dataflows: 22, boundaries: 5, threats: 490 },
     },
     findings: [
@@ -141,7 +141,7 @@ export function fixtureReport(): Report {
     pipeline: [
       {
         id: 'pytest',
-        name: 'Exploit and regression tests',
+        name: 'Security and regression tests',
         category: 'tests',
         status: 'pass',
         summary: '12 passed, 0 failed, 4 expected failures, 1 skipped, 0 errors.',

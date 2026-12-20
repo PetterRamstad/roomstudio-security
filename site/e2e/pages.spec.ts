@@ -126,6 +126,11 @@ test.describe('with a report that tries to leak or inject', () => {
       expect(text).not.toContain('test_secret_name');
       // Its found date is a detail too, in visible text or the charts' hidden tables.
       expect(await page.locator('main').textContent()).not.toContain('2026-12-18');
+      // The whole document too: attributes, the head and the footer, not only visible text.
+      const html = await page.content();
+      for (const secret of ['SECRET', 'test_secret_name', 'secret-advisory', '2026-12-18']) {
+        expect(html, `${hash} leaks ${secret}`).not.toContain(secret);
+      }
     }
     await expect(page.getByRole('heading', { level: 1, name: 'RS-002' })).toBeVisible();
     await expect(page.getByText('Details withheld until fixed')).toBeVisible();
@@ -142,11 +147,29 @@ test.describe('with a report that tries to leak or inject', () => {
   });
 
   test('populated pipeline and threat model pages have no axe violations', async ({ page }) => {
+    // Add the statuses the base fixture lacks: an informational Scorecard chip and a hypothesis under review.
+    const report = fixtureReport();
+    report.pipeline.push({
+      id: 'scorecard',
+      name: 'OpenSSF Scorecard',
+      category: 'supply-chain',
+      status: 'info',
+      summary: 'Score 7.4 out of 10 across 3 checks.',
+      counts: { score: 7.4, checks: 3 },
+      gate: 'report-only',
+      details_url: 'https://github.com/PetterRamstad/roomstudio-security/actions',
+    });
+    report.hypotheses[1]!.status = 'under-review';
+    await page.route('**/data/report.json', (route) => route.fulfill({ json: report }));
     for (const hash of ['#/pipeline', '#/threat-model', '#/findings/RS-001']) {
       await open(page, hash);
       await revealEverything(page);
       const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       expect(results.violations.map((v) => `${hash} ${v.id}`)).toEqual([]);
     }
+    await open(page, '#/pipeline');
+    await expect(page.locator('.chip--info')).toHaveText('Score 7.4 of 10');
+    await open(page, '#/threat-model');
+    await expect(page.locator('.chip--hyp-under-review')).toHaveText('Under review');
   });
 });

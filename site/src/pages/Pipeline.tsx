@@ -5,8 +5,8 @@ import { ExternalLink, PageHeader, SectionHeading, StatusChip, Unavailable } fro
 
 /** One plain sentence per check, from the tool table in the design document (section 5.3). */
 const WHAT_IT_CHECKS: Record<string, string> = {
-  pytest: 'Runs the exploit and regression tests that prove each finding and guard each fix.',
-  'pip-audit': 'Checks the Python packages RoomStudio installs against the PyPI and OSV advisory databases.',
+  pytest: 'Runs the security and regression tests that back each finding and will guard each fix.',
+  'pip-audit': 'Checks the Python packages RoomStudio installs against advisories published through PyPI.',
   'npm-audit': 'Checks the frontend npm packages against published advisories.',
   bandit: 'Looks for common security mistakes in the Python code.',
   semgrep: 'Matches framework-specific risky patterns in Python, FastAPI and React code.',
@@ -102,7 +102,7 @@ function ToolCard({ entry }: { entry: PipelineEntry }) {
     <article className={`glass tool-card tool-card--${entry.status} reveal`}>
       <header className="tool-card__head">
         <h3 className="tool-card__name">{entry.name}</h3>
-        <StatusChip status={entry.status} />
+        <StatusChip entry={entry} />
       </header>
       <p className="tool-card__what">{WHAT_IT_CHECKS[entry.id] ?? `A ${entry.category} check.`}</p>
       <p className="tool-card__gate">
@@ -122,6 +122,7 @@ function ToolCard({ entry }: { entry: PipelineEntry }) {
 export function Pipeline({ report }: { report: Report }) {
   const deps = report.dependencies;
   const python = deps.status === 'ok' ? deps.python : null;
+  const npm = deps.status === 'ok' ? deps.npm : null;
   return (
     <div className="page">
       <PageHeader
@@ -139,7 +140,11 @@ export function Pipeline({ report }: { report: Report }) {
       </section>
 
       <Panel title="Python dependency advisories" className="reveal">
-        {python ? (
+        {python === null ? (
+          <Unavailable reason="No pip-audit report was available when this report was generated." />
+        ) : python.length === 0 ? (
+          <p>No known advisories.</p>
+        ) : (
           <div className="deps">
             <BarChart
               bars={python.map((d) => ({ label: d.package, value: d.advisories }))}
@@ -170,19 +175,18 @@ export function Pipeline({ report }: { report: Report }) {
                 </tbody>
               </table>
             </ScrollRegion>
-            {deps.npm ? (
-              <p className="note">
-                npm audit:{' '}
-                {Object.entries(deps.npm.by_severity)
-                  .map(([sev, n]) => `${n} ${sev}`)
-                  .join(', ')}
-                .
-              </p>
-            ) : null}
           </div>
-        ) : (
-          <Unavailable reason="No pip-audit report was available when this report was generated." />
         )}
+        {/* npm results stand on their own, so they show even when pip-audit had no report. */}
+        {npm ? (
+          <p className="note">
+            npm audit:{' '}
+            {Object.entries(npm.by_severity)
+              .map(([sev, n]) => `${n} ${sev}`)
+              .join(', ')}
+            .
+          </p>
+        ) : null}
       </Panel>
     </div>
   );

@@ -100,8 +100,11 @@ describe('Overview', () => {
   it('shows the hero line and stat tiles from the summary', () => {
     const { container } = wrap(<Overview report={loaded()} />);
     expect(
-      screen.getByRole('heading', { level: 1, name: 'RoomStudio Security: Threat-modeled, attacked and hardened, with evidence' }),
+      screen.getByRole('heading', { level: 1, name: 'RoomStudio Security: Threat-modeled and under test, with evidence' }),
     ).toBeTruthy();
+    // Claims must hold today: nothing is exploited or hardened before phases 3 and 5.
+    expect(container.textContent).toContain('security tests, scanners and a threat model written as code');
+    expect(container.textContent).not.toMatch(/exploit|harden/i);
     const tile = (label: string) => screen.getByText(label, { selector: 'dt' }).closest('.stat-tile') as HTMLElement;
     expect(within(tile('Open findings')).getByText('1')).toBeTruthy();
     expect(within(tile('Fixed findings')).getByText('1')).toBeTruthy();
@@ -146,7 +149,7 @@ describe('Overview', () => {
     const strip = screen.getByRole('region', { name: 'Pipeline' });
     const items = within(strip).getAllByRole('listitem');
     expect(items).toHaveLength(5);
-    expect(items[0]!.textContent).toMatch(/Exploit and regression tests.*Pass/);
+    expect(items[0]!.textContent).toMatch(/Security and regression tests.*Pass/);
     expect(items[2]!.textContent).toMatch(/npm dependency audit.*No data/);
     expect(items[3]!.textContent).toMatch(/Bandit.*Fail/);
   });
@@ -186,6 +189,15 @@ describe('Overview', () => {
 
 describe('Findings', () => {
   const rows = () => screen.getAllByRole('row').slice(1);
+
+  it('states the disclosure rule as spec 9 does: unfixed own-code findings withheld, public issues in full', () => {
+    const { container } = wrap(<Findings report={loaded()} />);
+    const text = container.textContent!;
+    expect(text).toContain(
+      "A finding in RoomStudio's own code that is not fixed yet shows only its ID, severity and status until the fix has landed.",
+    );
+    expect(text).toContain('Issues that are already public, such as dependency advisories, are shown in full.');
+  });
 
   it('lists every finding and shows only id, severity and status for a withheld one', () => {
     const { container } = wrap(<Findings report={loaded()} />);
@@ -307,13 +319,77 @@ describe('Pipeline', () => {
     expect(bandit.textContent).toContain('Report only');
     expect(bandit.textContent).toMatch(/Top rules/);
     expect(within(bandit).getByText('B602').closest('li')!.textContent).toContain('2');
-    const pytest = cards.find((c) => c.textContent?.includes('Exploit and regression tests'))!;
+    const pytest = cards.find((c) => c.textContent?.includes('Security and regression tests'))!;
     expect(pytest.textContent).toContain('Blocking');
     expect(pytest.textContent).toContain('Pass');
     const npm = cards.find((c) => c.textContent?.includes('npm dependency audit'))!;
     expect(npm.textContent).toContain('No data');
     expectHeadingOrder(container);
     expectNoSecrets(container);
+  });
+
+  it('claims only what runs today, and says pip-audit uses advisories published through PyPI', () => {
+    const { container } = wrap(<Pipeline report={loaded()} />);
+    expect(container.textContent).not.toMatch(/exploit|harden/i);
+    const pip = screen.getAllByRole('article').find((c) => c.textContent?.includes('Python dependency audit'))!;
+    expect(pip.textContent).toContain('advisories published through PyPI');
+    expect(pip.textContent).not.toMatch(/OSV/);
+  });
+
+  it('shows Scorecard as information with its score, not as a pass or fail', () => {
+    wrap(
+      <Pipeline
+        report={loaded((r) => {
+          r.pipeline.push({
+            id: 'scorecard',
+            name: 'OpenSSF Scorecard',
+            category: 'supply-chain',
+            status: 'info',
+            summary: 'Score 7.4 out of 10 across 3 checks.',
+            counts: { score: 7.4, checks: 3 },
+            gate: 'report-only',
+            details_url: 'https://github.com/PetterRamstad/roomstudio-security/actions',
+          });
+        })}
+      />,
+    );
+    const card = screen.getAllByRole('article').find((c) => c.textContent?.includes('OpenSSF Scorecard'))!;
+    const chip = card.querySelector('.chip')!;
+    expect(chip.classList.contains('chip--info')).toBe(true);
+    expect(chip.textContent).toBe('Score 7.4 of 10');
+    expect(chip.querySelector('svg path')).toBeTruthy(); // a shape, not colour alone
+    expect(chip.textContent).not.toMatch(/Pass|Fail/);
+  });
+
+  it('says there are no known advisories when pip-audit ran and found none', () => {
+    wrap(
+      <Pipeline
+        report={loaded((r) => {
+          r.dependencies = { python: [], npm: null, status: 'ok' };
+        })}
+      />,
+    );
+    const deps = screen.getByRole('region', { name: 'Python dependency advisories' });
+    expect(within(deps).getByText('No known advisories.')).toBeTruthy();
+    expect(within(deps).queryByText('Not available in this build')).toBeNull();
+    expect(within(deps).queryByRole('img')).toBeNull();
+  });
+
+  it('shows the npm audit line even when the pip-audit report is missing', () => {
+    wrap(
+      <Pipeline
+        report={loaded((r) => {
+          r.dependencies = {
+            python: null,
+            npm: { by_severity: { info: 0, low: 0, moderate: 1, high: 0, critical: 0 } },
+            status: 'ok',
+          };
+        })}
+      />,
+    );
+    const deps = screen.getByRole('region', { name: 'Python dependency advisories' });
+    expect(within(deps).getByText('Not available in this build')).toBeTruthy();
+    expect(deps.textContent).toContain('npm audit: 0 info, 0 low, 1 moderate, 0 high, 0 critical.');
   });
 
   it('only links to the public repository, and marks external links', () => {
@@ -401,6 +477,21 @@ describe('ThreatModel', () => {
     expectHeadingOrder(container);
   });
 
+  it('shows a hypothesis under review while its finding is withheld', () => {
+    const { container } = wrap(
+      <ThreatModel
+        report={loaded((r) => {
+          r.hypotheses[1]!.status = 'under-review';
+          r.summary.hypotheses = { total: 20, untested: 17, under_review: 1, confirmed: 1, refuted: 1 };
+        })}
+      />,
+    );
+    const table = screen.getByRole('table', { name: /Hypotheses/ });
+    const chip = within(table).getByText('Under review');
+    expect(chip.classList.contains('chip--hyp-under-review')).toBe(true);
+    expect(container.textContent).toContain('17 untested, 1 under review, 1 confirmed, 1 refuted');
+  });
+
   it('says honestly when the model outputs are not available', () => {
     wrap(
       <ThreatModel
@@ -425,6 +516,9 @@ describe('Methodology', () => {
     }
     expect(text).not.toContain('\u2014');
     expect(text).toContain('Only the ID, severity and status are published');
+    expect(text).toContain("a finding in RoomStudio's own code appears with the words");
+    expect(text).toContain('Issues that are already public, such as dependency advisories, are shown in full');
+    expect(text).toContain('under review');
     expect(text).toContain('no dates or timeline entries until it is fixed');
     expect(text).toMatch(/Gitleaks/);
     expect(text).toMatch(/where relevant/i);

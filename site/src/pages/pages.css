@@ -164,6 +164,10 @@
   color: var(--status-unavailable);
 }
 
+.chip--info {
+  color: var(--sev-info);
+}
+
 .chip--xfail {
   color: var(--sev-medium);
 }
@@ -182,6 +186,10 @@
 
 .chip--hyp-untested {
   color: var(--text-2);
+}
+
+.chip--hyp-under-review {
+  color: var(--link);
 }
 
 .chip--hyp-confirmed {

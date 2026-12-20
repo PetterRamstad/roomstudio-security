@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Panel, ScrollRegion, SeverityBadge, StatTile } from '../components';
 import type { Report } from '../data';
 import { repoUrl } from '../format';
-import { capitalize, ExternalLink, PageHeader, Unavailable } from './parts';
+import { ExternalLink, HypothesisStatusChip, PageHeader, Unavailable } from './parts';
 
 const STRIDE: Record<string, string> = {
   S: 'Spoofing',
@@ -97,8 +97,9 @@ export function ThreatModel({ report }: { report: Report }) {
 
       <Panel title="Hypotheses" className="reveal">
         <p>
-          {hs.total} hypotheses: {hs.untested} untested, {hs.confirmed} confirmed, {hs.refuted} refuted. A hypothesis
-          becomes a finding only when a test proves it.
+          {hs.total} hypotheses: {hs.untested} untested, {hs.under_review ?? 0} under review, {hs.confirmed} confirmed,{' '}
+          {hs.refuted} refuted. A hypothesis becomes a finding only when a test proves it. While that finding is withheld
+          the hypothesis shows as under review, not confirmed.
         </p>
         <p className="note">
           STRIDE:{' '}
@@ -139,7 +140,7 @@ export function ThreatModel({ report }: { report: Report }) {
                     ))}
                   </td>
                   <td>
-                    <span className={`chip chip--hyp-${h.status}`}>{capitalize(h.status)}</span>
+                    <HypothesisStatusChip status={h.status} />
                   </td>
                   <td className="mono threats-cell">
                     {h.threats.map((t) => `${t.element}: ${t.sid}`).join(', ')}

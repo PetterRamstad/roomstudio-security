@@ -57,11 +57,12 @@ export function Overview({ report }: { report: Report }) {
           <span className="hero__kicker">
             RoomStudio Security<span className="visually-hidden">:</span>
           </span>{' '}
-          <span className="hero__claim">Threat-modeled, attacked and hardened, with evidence</span>
+          {/* Phase 5 lands fixes; then the stronger "attacked and hardened" line can return. */}
+          <span className="hero__claim">Threat-modeled and under test, with evidence</span>
         </h1>
         <p className="page-head__lead">
           A public security audit of RoomStudio, a self-hosted AI interior design app. Every number here is generated from
-          pipeline output: exploit tests, scanners and a threat model written as code.
+          pipeline output: security tests, scanners and a threat model written as code.
         </p>
       </header>
 
@@ -123,7 +124,7 @@ export function Overview({ report }: { report: Report }) {
           {report.pipeline.map((p) => (
             <li key={p.id} className="pipeline-strip__item">
               <span className="pipeline-strip__name">{p.name}</span>
-              <StatusChip status={p.status} />
+              <StatusChip entry={p} />
             </li>
           ))}
         </ul>
