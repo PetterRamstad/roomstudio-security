@@ -104,13 +104,30 @@ describe('startBackground', () => {
   });
 
   describe('adaptive quality', () => {
+    /** Queues requestIdleCallback so a test decides when the page has settled. */
+    function stubIdle() {
+      const queue: IdleRequestCallback[] = [];
+      vi.stubGlobal(
+        'requestIdleCallback',
+        vi.fn((cb: IdleRequestCallback) => queue.push(cb)),
+      );
+      vi.stubGlobal('cancelIdleCallback', vi.fn());
+      return {
+        settle() {
+          window.dispatchEvent(new Event('load'));
+          for (const cb of queue.splice(0)) cb({ didTimeout: false, timeRemaining: () => 50 });
+        },
+      };
+    }
+
     /**
-     * A fake clock: each render costs `cost` ms of main-thread time, and each animation frame
-     * arrives `step` ms after the previous one (a GPU-bound device delivers frames late).
+     * A fake clock. Each render costs `cost` ms of main-thread time; `run(gap, n)` delivers n
+     * animation frames, each `gap` ms after the previous callback ended.
      */
-    function runFrames(cost: number, step: number, count: number) {
+    function setup(cost = 1) {
       stubMatchMedia(false);
       const frames = stubAnimationFrames();
+      const idle = stubIdle();
       let now = 1000;
       vi.spyOn(performance, 'now').mockImplementation(() => now);
       const renderer = stubRenderer();
@@ -119,76 +136,107 @@ describe('startBackground', () => {
       });
       const removed = vi.spyOn(window, 'removeEventListener');
       const handle = startBackground(canvas, { createRenderer: () => renderer });
-      for (let i = 0; i < count && frames.pending() > 0; i++) {
-        now += step;
-        frames.flush();
-      }
-      return { frames, renderer, removed, handle };
+      const run = (gap: number, count: number) => {
+        for (let i = 0; i < count && frames.pending() > 0; i++) {
+          now += gap;
+          frames.flush();
+        }
+      };
+      return { frames, idle, renderer, removed, handle, run };
     }
 
-    function expectStill({ frames, renderer, removed, handle }: ReturnType<typeof runFrames>) {
+    function expectAnimating({ frames, handle }: ReturnType<typeof setup>) {
+      expect(canvas.classList.contains('bg-static')).toBe(false);
+      expect(frames.pending()).toBe(1);
+      handle.stop();
+      expect(frames.pending()).toBe(0);
+    }
+
+    for (const hz of [60, 72, 75]) {
+      it(`keeps animating on a ${hz} Hz display`, () => {
+        const t = setup();
+        t.idle.settle();
+        t.run(1000 / hz, 600);
+        expectAnimating(t);
+      });
+    }
+
+    it('keeps animating on a 30 Hz display', () => {
+      const t = setup();
+      t.idle.settle();
+      t.run(1000 / 30, 300);
+      expectAnimating(t);
+    });
+
+    it('draws about 30 frames per second on a 60 Hz display', () => {
+      const t = setup();
+      t.idle.settle();
+      t.run(1000 / 60, 120);
+      // 120 display frames, two seconds, draw about 60 times.
+      expect(t.renderer.render.mock.calls.length).toBeGreaterThanOrEqual(58);
+      expect(t.renderer.render.mock.calls.length).toBeLessThanOrEqual(62);
+      expectAnimating(t);
+    });
+
+    it('ignores a start-up burst of slow frames before the page has settled', () => {
+      const t = setup();
+      t.run(150, 40);
+      t.idle.settle();
+      t.run(1000 / 60, 600);
+      expectAnimating(t);
+    });
+
+    it('keeps animating after a single bad window followed by a good one', () => {
+      const t = setup();
+      t.idle.settle();
+      t.run(47, 16); // one window of SwiftShader-like frames
+      t.run(1000 / 60, 600);
+      expectAnimating(t);
+    });
+
+    function expectStill({ frames, renderer, removed, handle }: ReturnType<typeof setup>) {
       expect(frames.pending()).toBe(0);
       expect(canvas.classList.contains('bg-static')).toBe(true);
-      // 21 animated frames (0 to 20, the last one closing the sample window) and one still frame.
-      expect(renderer.render).toHaveBeenCalledTimes(22);
       const types = removed.mock.calls.map(([type]) => type);
       expect(types).toEqual(expect.arrayContaining(['pointermove', 'click']));
       expect(types).not.toContain('resize');
 
       // It stays a still frame: a resize redraws once and schedules nothing.
+      const renders = renderer.render.mock.calls.length;
       const calls = frames.raf.mock.calls.length;
       window.dispatchEvent(new Event('resize'));
-      expect(renderer.render).toHaveBeenCalledTimes(23);
+      expect(renderer.render).toHaveBeenCalledTimes(renders + 1);
       expect(frames.raf.mock.calls.length).toBe(calls);
       handle.stop();
     }
 
-    it('stops animating after the sample window when each frame costs 60 ms of main-thread time', () => {
-      expectStill(runFrames(60, 34, 200));
+    it('goes still after two bad windows of SwiftShader-like frames (about 47 ms apart)', () => {
+      const t = setup();
+      t.idle.settle();
+      t.run(47, 600);
+      expectStill(t);
     });
 
-    it('stops animating when frames arrive too late, as with software WebGL', () => {
-      expectStill(runFrames(1, 50, 200));
+    it('goes still on main-thread cost alone: 30 ms frames whose callbacks arrive on time', () => {
+      const t = setup(30);
+      t.idle.settle();
+      t.run(5, 600); // raw gaps about 35 ms, under the gap budget
+      expectStill(t);
     });
 
-    it('stops animating when draws land about 42 ms apart although callbacks come sooner', () => {
-      // After each draw the busy GPU delays the next callback to 25 ms, too soon to draw again,
-      // and the one after that comes a 60 Hz frame later: about 24 frames per second.
-      stubMatchMedia(false);
-      const frames = stubAnimationFrames();
-      let now = 1000;
-      vi.spyOn(performance, 'now').mockImplementation(() => now);
-      const renderer = stubRenderer();
-      const handle = startBackground(canvas, { createRenderer: () => renderer });
-      let drawsSeen = 0;
-      for (let i = 0; i < 200 && frames.pending() > 0; i++) {
-        const drew = renderer.render.mock.calls.length > drawsSeen;
-        drawsSeen = renderer.render.mock.calls.length;
-        now += drew ? 25 : 1000 / 60;
-        frames.flush();
-      }
-      expect(frames.pending()).toBe(0);
-      expect(canvas.classList.contains('bg-static')).toBe(true);
-      handle.stop();
+    it('stops measuring after its windows, so a later slow stretch never stops the animation', () => {
+      const t = setup();
+      t.idle.settle();
+      t.run(1000 / 60, 300); // four good windows
+      t.run(47, 600);
+      expectAnimating(t);
     });
 
-    it('keeps animating with 5 ms frames on a 60 Hz display, drawing about 30 frames per second', () => {
-      const { frames, renderer, handle } = runFrames(5, 1000 / 60, 120);
-      expect(frames.pending()).toBe(1);
-      expect(canvas.classList.contains('bg-static')).toBe(false);
-      // 120 display frames, two seconds, draw about 60 times.
-      expect(renderer.render.mock.calls.length).toBeGreaterThanOrEqual(58);
-      expect(renderer.render.mock.calls.length).toBeLessThanOrEqual(62);
-      handle.stop();
-      expect(frames.pending()).toBe(0);
-    });
-
-    it('keeps animating on a 30 Hz display', () => {
-      const { frames, renderer, handle } = runFrames(1, 1000 / 30, 60);
-      expect(frames.pending()).toBe(1);
-      expect(canvas.classList.contains('bg-static')).toBe(false);
-      expect(renderer.render).toHaveBeenCalledTimes(60);
-      handle.stop();
+    it('goes still when each frame costs 60 ms of main-thread time', () => {
+      const t = setup(60);
+      t.idle.settle();
+      t.run(34, 600);
+      expectStill(t);
     });
   });
 

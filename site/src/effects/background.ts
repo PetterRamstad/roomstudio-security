@@ -4,7 +4,7 @@
 // and a camera that glides as the page scrolls. It respects reduced motion, pauses while the
 // tab is hidden, caps the pixel ratio at 1.5, and leaves a CSS gradient when WebGL is missing.
 // It runs at about 30 frames per second, and a device too slow to animate it smoothly gets one
-// still frame instead (see FRAME_BUDGET_MS).
+// still frame instead (see "Adaptive quality" below).
 import {
   Color,
   Mesh,
@@ -45,20 +45,28 @@ const TRAIL = 8;
 const SWEEP_SPEED = 0.42; // radians per second, about 15 s per turn
 const SONAR_LIFE = 3.2; // seconds
 
-// Adaptive quality. The loop draws at most about 30 frames per second. Drawn frames SAMPLE_FROM
-// to SAMPLE_TO are timed, skipping the first ones, which compile the shader. Two signals count:
-// - main-thread cost of the tick and render call, over FRAME_BUDGET_MS;
-// - the interval between drawn frames, over DRAW_INTERVAL_BUDGET_MS (under 25 frames per second
-//   against the 30 we aim for). With software WebGL the GPU process does the drawing, so the
-//   tick stays cheap but frames arrive late (about 47 ms apart with SwiftShader at 1440 by 900).
-// If either median is over budget, the device cannot animate the shader smoothly, so the loop
-// stops after one still frame and drops its pointer and click listeners, as with reduced motion.
+// Adaptive quality. The loop draws at most about 30 frames per second. Once the page has
+// settled (window load, then one idle callback), it times up to MAX_WINDOWS windows of
+// WINDOW_DRAWS drawn frames. A window is bad when either median is over budget:
+// - the main-thread cost of the tick and render call, over FRAME_BUDGET_MS;
+// - the raw gap between consecutive animation-frame callbacks, drawn or skipped, over
+//   GAP_BUDGET_MS. A healthy display delivers callbacks every refresh (4 to 17 ms) whatever
+//   the 30 fps cap does. With software WebGL the GPU process does the drawing, so the tick
+//   stays cheap but callbacks arrive late: about 47 to 66 ms apart with SwiftShader at
+//   1440 by 900, against a median of 26 ms at 412 by 823, where it keeps up.
+// Two bad windows in a row mean the device cannot animate the shader smoothly, so the loop
+// stops after one still frame and drops its pointer and click listeners, as with reduced
+// motion. A single bad window (a busy moment) changes nothing. After MAX_WINDOWS the loop
+// stops measuring, so later busy moments never stop the animation.
 const FRAME_INTERVAL_MS = 1000 / 30;
 const FRAME_SLACK_MS = 4; // rAF timing jitters; this keeps a 60 Hz display at every other frame
-const SAMPLE_FROM = 5;
-const SAMPLE_TO = 20;
+const WINDOW_DRAWS = 16;
+const MAX_WINDOWS = 4;
+const BAD_WINDOWS_TO_STOP = 2;
 const FRAME_BUDGET_MS = 28;
-const DRAW_INTERVAL_BUDGET_MS = 40;
+const GAP_BUDGET_MS = 40;
+const IDLE_TIMEOUT_MS = 2000; // the idle callback runs by then even on a busy page
+const NO_IDLE_CALLBACK_DELAY_MS = 1000; // where requestIdleCallback is missing (Safari)
 
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
@@ -406,10 +414,45 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
   let frame = 0;
   let last = performance.now();
   let lastDraw = -Infinity;
+  let lastCallback = last;
   let stopped = false;
-  let drawn = 0;
+
+  // ---- adaptive quality: sample only once the page has settled ----
+  let settled = false;
+  let windows = 0;
+  let badInARow = 0;
   const costs: number[] = [];
-  const intervals: number[] = [];
+  const gaps: number[] = [];
+  const sampling = () => settled && windows < MAX_WINDOWS;
+  let idleId = 0;
+  let idleTimer = 0;
+  const markSettled = () => {
+    settled = true;
+  };
+  const afterLoad = () => {
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(markSettled, { timeout: IDLE_TIMEOUT_MS });
+    } else {
+      idleTimer = window.setTimeout(markSettled, NO_IDLE_CALLBACK_DELAY_MS);
+    }
+  };
+  if (document.readyState === 'complete') afterLoad();
+  else window.addEventListener('load', afterLoad, { once: true });
+  live.push(() => {
+    window.removeEventListener('load', afterLoad);
+    if (idleId) window.cancelIdleCallback(idleId);
+    if (idleTimer) window.clearTimeout(idleTimer);
+  });
+
+  /** Closes a full window; true when this is the second bad window in a row. */
+  const closeWindow = (): boolean => {
+    const bad = median(costs) > FRAME_BUDGET_MS || median(gaps) > GAP_BUDGET_MS;
+    badInARow = bad ? badInARow + 1 : 0;
+    windows++;
+    costs.length = 0;
+    gaps.length = 0;
+    return badInARow >= BAD_WINDOWS_TO_STOP;
+  };
 
   const goStill = () => {
     still = true;
@@ -418,6 +461,7 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
     live.forEach((fn) => fn());
     live.length = 0;
     // Freeze without the pointer glow, trail or sonar, which would otherwise hang in the frame.
+    // bg-static has no style of its own: it is an observable marker for tests and debugging.
     uniforms.uPointer.value.z = 0;
     uniforms.uTrail.value.forEach((t) => (t.z = -99));
     uniforms.uSonar.value.z = -99;
@@ -428,8 +472,9 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
   const tick = () => {
     frame = 0;
     const now = performance.now();
-    const interval = now - lastDraw;
-    if (interval < FRAME_INTERVAL_MS - FRAME_SLACK_MS) return schedule();
+    if (sampling()) gaps.push(now - lastCallback);
+    lastCallback = now;
+    if (now - lastDraw < FRAME_INTERVAL_MS - FRAME_SLACK_MS) return schedule();
     lastDraw = now;
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
@@ -460,12 +505,9 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
     }
 
     draw();
-    if (drawn >= SAMPLE_FROM) {
+    if (sampling()) {
       costs.push(performance.now() - now);
-      intervals.push(interval);
-    }
-    if (drawn++ === SAMPLE_TO && (median(costs) > FRAME_BUDGET_MS || median(intervals) > DRAW_INTERVAL_BUDGET_MS)) {
-      return goStill();
+      if (costs.length === WINDOW_DRAWS && closeWindow()) return goStill();
     }
     schedule();
   };
@@ -481,7 +523,11 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
     onVisibilityChange((visible) => {
       if (!visible) return pause();
       last = performance.now();
-      lastDraw = -Infinity; // the first frame back draws at once; its interval is one outlier sample
+      lastCallback = last;
+      lastDraw = -Infinity;
+      // A window cut by a hidden tab is dropped, not judged.
+      costs.length = 0;
+      gaps.length = 0;
       schedule();
     }),
   );
