@@ -12,6 +12,8 @@ import pytest
 
 from tests.harness import ROOMSTUDIO_ROOT, require_submodule
 
+pytest_plugins = ["tests.plugins.findings_plugin", "pytester"]
+
 require_submodule(ROOMSTUDIO_ROOT)
 
 _STATE_DIR = Path(tempfile.mkdtemp(prefix="rs-sec-"))
