@@ -243,9 +243,36 @@ code,
 }
 
 .site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
   max-width: var(--content-width);
   margin: 0 auto;
   padding: var(--space-4) var(--space-5);
+}
+
+/* The footer's pause button: a toggle, so the pressed state needs its own look. */
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.motion-toggle__icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.2;
+}
+
+.motion-toggle[aria-pressed='true'] {
+  border-color: var(--link);
+  background: rgba(139, 92, 246, 0.28);
 }
 
 .site-footer p {

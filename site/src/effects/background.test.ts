@@ -103,6 +103,53 @@ describe('startBackground', () => {
     expect(frames.pending()).toBe(0);
   });
 
+  it('pauses and resumes the loop on request (WCAG 2.2.2), and a shown tab does not resume it', () => {
+    stubMatchMedia(false);
+    const frames = stubAnimationFrames();
+    const renderer = stubRenderer();
+    const handle = startBackground(canvas, { createRenderer: () => renderer });
+    expect(handle.animated).toBe(true);
+    frames.flush();
+    expect(renderer.render).toHaveBeenCalledTimes(1);
+
+    handle.setPaused(true);
+    expect(frames.pending()).toBe(0);
+    frames.flush();
+    expect(renderer.render).toHaveBeenCalledTimes(1);
+
+    // Hiding and showing the tab while paused must not restart the loop.
+    setHidden(true);
+    setHidden(false);
+    expect(frames.pending()).toBe(0);
+
+    handle.setPaused(true); // idempotent
+    expect(frames.pending()).toBe(0);
+
+    handle.setPaused(false);
+    expect(frames.pending()).toBe(1);
+    frames.flush();
+    expect(renderer.render).toHaveBeenCalledTimes(2);
+    handle.setPaused(false); // idempotent: still one frame queued
+    expect(frames.pending()).toBe(1);
+    handle.stop();
+    expect(frames.pending()).toBe(0);
+    handle.setPaused(false); // after stop nothing restarts
+    expect(frames.pending()).toBe(0);
+  });
+
+  it('reports nothing to pause with reduced motion or without WebGL', () => {
+    stubMatchMedia(true);
+    stubAnimationFrames();
+    const reduced = startBackground(canvas, { createRenderer: () => stubRenderer() });
+    expect(reduced.animated).toBe(false);
+    expect(() => reduced.setPaused(true)).not.toThrow();
+    reduced.stop();
+    const none = startBackground(canvas, { createRenderer: () => null });
+    expect(none.animated).toBe(false);
+    expect(() => none.setPaused(true)).not.toThrow();
+    none.stop();
+  });
+
   describe('adaptive quality', () => {
     /** Queues requestIdleCallback so a test decides when the page has settled. */
     function stubIdle() {
@@ -124,7 +171,7 @@ describe('startBackground', () => {
      * A fake clock. Each render costs `cost` ms of main-thread time; `run(gap, n)` delivers n
      * animation frames, each `gap` ms after the previous callback ended.
      */
-    function setup(cost = 1) {
+    function setup(cost = 1, onStill?: () => void) {
       stubMatchMedia(false);
       const frames = stubAnimationFrames();
       const idle = stubIdle();
@@ -135,7 +182,7 @@ describe('startBackground', () => {
         now += cost;
       });
       const removed = vi.spyOn(window, 'removeEventListener');
-      const handle = startBackground(canvas, { createRenderer: () => renderer });
+      const handle = startBackground(canvas, { createRenderer: () => renderer, onStill });
       const run = (gap: number, count: number) => {
         for (let i = 0; i < count && frames.pending() > 0; i++) {
           now += gap;
@@ -215,6 +262,29 @@ describe('startBackground', () => {
       t.idle.settle();
       t.run(47, 600);
       expectStill(t);
+    });
+
+    it('tells the caller once when it goes still, so the page can hide its pause button', () => {
+      const onStill = vi.fn();
+      const t = setup(1, onStill);
+      expect(t.handle.animated).toBe(true);
+      t.idle.settle();
+      t.run(47, 600);
+      expectStill(t);
+      expect(onStill).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not judge frames while paused, and judges afresh after resuming', () => {
+      const onStill = vi.fn();
+      const t = setup(1, onStill);
+      t.idle.settle();
+      t.run(47, 16); // one bad window
+      t.handle.setPaused(true);
+      t.run(47, 600); // nothing runs while paused
+      t.handle.setPaused(false);
+      t.run(1000 / 60, 600);
+      expect(onStill).not.toHaveBeenCalled();
+      expectAnimating(t);
     });
 
     it('goes still on main-thread cost alone: 30 ms frames whose callbacks arrive on time', () => {

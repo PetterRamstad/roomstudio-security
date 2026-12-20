@@ -4,7 +4,8 @@
 // and a camera that glides as the page scrolls. It respects reduced motion, pauses while the
 // tab is hidden, caps the pixel ratio at 1.5, and leaves a CSS gradient when WebGL is missing.
 // It runs at about 30 frames per second, and a device too slow to animate it smoothly gets one
-// still frame instead (see "Adaptive quality" below).
+// still frame instead (see "Adaptive quality" below). The page can pause and resume the loop
+// through the returned handle, for the footer's pause button (WCAG 2.2.2).
 import {
   Color,
   Mesh,
@@ -31,9 +32,15 @@ export interface RendererLike {
 export interface BackgroundOptions {
   /** Builds the renderer; return null when WebGL is unavailable. Defaults to a WebGL2 renderer. */
   createRenderer?: (canvas: HTMLCanvasElement) => RendererLike | null;
+  /** Called once if adaptive quality falls back to a still frame, so the page can hide its pause button. */
+  onStill?: () => void;
 }
 
 export interface BackgroundHandle {
+  /** True while the background animates: false with reduced motion, without WebGL, or once still. */
+  readonly animated: boolean;
+  /** Pauses or resumes the animation loop. Does nothing when nothing animates. */
+  setPaused(paused: boolean): void;
   stop(): void;
 }
 
@@ -257,7 +264,7 @@ function scrollProgress(): number {
   return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
 }
 
-const NOOP: BackgroundHandle = { stop() {} };
+const NOOP: BackgroundHandle = { animated: false, setPaused() {}, stop() {} };
 
 export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptions = {}): BackgroundHandle {
   const renderer = (opts.createRenderer ?? createWebGLRenderer)(canvas);
@@ -374,6 +381,8 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
       draw();
     });
     return {
+      animated: false,
+      setPaused() {},
       stop() {
         cleanups.forEach((fn) => fn());
         geometry.dispose();
@@ -405,7 +414,8 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
   document.documentElement.addEventListener('pointerleave', leave);
   live.push(() => document.documentElement.removeEventListener('pointerleave', leave));
   listenLive('click', (e) => {
-    if (e.button !== 0 || !isBackgroundClick(e.target)) return;
+    // While paused a sonar ring would wait, frozen, and play on resume, so ignore the click.
+    if (userPaused || e.button !== 0 || !isBackgroundClick(e.target)) return;
     if (window.getSelection()?.isCollapsed === false) return;
     const p = toTerrain(e.clientX, e.clientY);
     if (p) uniforms.uSonar.value.set(p.x, p.z, time);
@@ -416,6 +426,7 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
   let lastDraw = -Infinity;
   let lastCallback = last;
   let stopped = false;
+  let userPaused = false; // the footer's pause button
 
   // ---- adaptive quality: sample only once the page has settled ----
   let settled = false;
@@ -457,6 +468,7 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
   const goStill = () => {
     still = true;
     stopped = true;
+    opts.onStill?.();
     pause();
     live.forEach((fn) => fn());
     live.length = 0;
@@ -512,28 +524,42 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
     schedule();
   };
   const schedule = () => {
-    if (!frame && !stopped && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!frame && !stopped && !userPaused && !document.hidden) frame = requestAnimationFrame(tick);
   };
   const pause = () => {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
   };
 
+  /** Restarts the clock after a break, so the gap is neither animated nor judged. */
+  const resume = () => {
+    last = performance.now();
+    lastCallback = last;
+    lastDraw = -Infinity;
+    // A window cut by a hidden tab or a pause is dropped, not judged.
+    costs.length = 0;
+    gaps.length = 0;
+    schedule();
+  };
+
   live.push(
     onVisibilityChange((visible) => {
       if (!visible) return pause();
-      last = performance.now();
-      lastCallback = last;
-      lastDraw = -Infinity;
-      // A window cut by a hidden tab is dropped, not judged.
-      costs.length = 0;
-      gaps.length = 0;
-      schedule();
+      resume();
     }),
   );
   schedule();
 
   return {
+    get animated() {
+      return !still && !stopped;
+    },
+    setPaused(paused: boolean) {
+      if (paused === userPaused) return;
+      userPaused = paused;
+      if (paused) pause();
+      else resume();
+    },
     stop() {
       stopped = true;
       pause();

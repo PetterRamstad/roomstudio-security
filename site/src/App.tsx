@@ -4,6 +4,10 @@ import { revealOnScroll } from './effects/reveal';
 import { formatUtc } from './format';
 import { FindingDetail, Findings, Methodology, NotFound, Overview, PageBoundary, Pipeline, ThreatModel } from './pages';
 import { NAV, type Page, type Route, useRoute } from './router';
+import type { BackgroundHandle } from './effects/background';
+
+/** The moving background: none (nothing moves), running or paused by the footer button. */
+type Motion = 'none' | 'running' | 'paused';
 
 type Load = { state: 'loading' } | { state: 'ready'; report: Report } | { state: 'error'; message: string };
 
@@ -22,6 +26,9 @@ export function App() {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const mainRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const backgroundRef = useRef<BackgroundHandle | null>(null);
+  // Held in memory only: the site stores nothing in the browser.
+  const [motion, setMotion] = useState<Motion>('none');
 
   // The WebGL background loads as its own chunk after first render, so it never delays first paint.
   useEffect(() => {
@@ -32,18 +39,28 @@ export function App() {
       return;
     }
     let cancelled = false;
-    let handle: { stop(): void } | undefined;
     import('./effects/background').then(
       ({ startBackground }) => {
-        if (!cancelled) handle = startBackground(canvas);
+        if (cancelled) return;
+        // Reduced motion, no WebGL and the adaptive still frame leave nothing moving to pause.
+        const handle = startBackground(canvas, { onStill: () => setMotion('none') });
+        backgroundRef.current = handle;
+        if (handle.animated) setMotion('running');
       },
       () => document.documentElement.classList.add('no-webgl'),
     );
     return () => {
       cancelled = true;
-      handle?.stop();
+      backgroundRef.current?.stop();
+      backgroundRef.current = null;
     };
   }, []);
+
+  const toggleMotion = () => {
+    const paused = motion !== 'paused';
+    backgroundRef.current?.setPaused(paused);
+    setMotion(paused ? 'paused' : 'running');
+  };
 
   useEffect(() => (mainRef.current ? revealOnScroll(mainRef.current) : undefined), []);
 
@@ -145,6 +162,21 @@ export function App() {
       <footer className="site-footer glass">
         <div className="site-footer__inner">
           {load.state === 'ready' ? <Provenance report={load.report} /> : <p>Report data not loaded.</p>}
+          {motion !== 'none' ? (
+            // WCAG 2.2.2: moving content that lasts over five seconds needs a way to pause it.
+            // The name stays fixed and aria-pressed carries the state, as the ARIA toggle pattern asks.
+            <button
+              type="button"
+              className="button button--text motion-toggle"
+              aria-pressed={motion === 'paused'}
+              onClick={toggleMotion}
+            >
+              <svg className="motion-toggle__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M5 3.5v9M11 3.5v9" />
+              </svg>
+              Pause background
+            </button>
+          ) : null}
         </div>
       </footer>
     </div>

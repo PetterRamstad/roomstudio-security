@@ -112,6 +112,49 @@ test('the data-flow diagram zooms and pans with the keyboard', async ({ page }) 
   await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
 
+test('the footer button pauses and plays the moving background (WCAG 2.2.2)', async ({ page }) => {
+  // Keep adaptive quality from ever judging the frames: with software WebGL it may otherwise
+  // fall back to a still frame and hide the button mid-test. Count animation frames as well.
+  await page.addInitScript(() => {
+    window.requestIdleCallback = () => 0;
+    const raf = window.requestAnimationFrame.bind(window);
+    const w = window as unknown as { __frames: number };
+    w.__frames = 0;
+    window.requestAnimationFrame = (cb) => {
+      w.__frames += 1;
+      return raf(cb);
+    };
+  });
+  const problems = watchForProblems(page);
+  await open(page, '#/methodology');
+  await expect(page.locator('canvas.bg-canvas.is-live')).toHaveCount(1);
+  const button = page.getByRole('contentinfo').getByRole('button', { name: 'Pause background' });
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  const frames = () => page.evaluate(() => (window as unknown as { __frames: number }).__frames);
+
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  const paused = await frames();
+  await page.waitForTimeout(500);
+  expect(await frames()).toBe(paused);
+
+  await revealEverything(page);
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(frames).toBeGreaterThan(paused);
+  expect(problems).toEqual([]);
+});
+
+test('the pause button is absent with reduced motion, because nothing moves', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '#/');
+  await expect(page.locator('canvas.bg-canvas.is-live')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Pause background' })).toHaveCount(0);
+});
+
 test.describe('with a report that tries to leak or inject', () => {
   test.beforeEach(async ({ page }) => {
     await page.route('**/data/report.json', (route) => route.fulfill({ json: fixtureReport() }));
