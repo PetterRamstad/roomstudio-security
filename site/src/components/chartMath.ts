@@ -4,10 +4,6 @@ export function finite(n: number): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-export function clamp(n: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, n));
-}
-
 /** React useId returns ids like ":r1:"; strip the colons so url(#id) is safe everywhere. */
 export function svgId(raw: string, name: string): string {
   return `${name}-${raw.replace(/[^a-zA-Z0-9_-]/g, '')}`;

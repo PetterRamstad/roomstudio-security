@@ -1,52 +1,10 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AreaChart } from './AreaChart';
 import { BarChart } from './BarChart';
-import { Donut } from './Donut';
 import { SeverityDonut } from './SeverityDonut';
 
 afterEach(cleanup);
-
-describe('Donut', () => {
-  it('names itself with the value and has a hidden data table', () => {
-    const { container } = render(<Donut value={72} max={100} label="Tests passing" />);
-    expect(screen.getByRole('img', { name: 'Tests passing: 72% (72 of 100)' })).toBeTruthy();
-    const table = container.querySelector('table.visually-hidden')!;
-    expect(within(table as HTMLElement).getByText('72')).toBeTruthy();
-    expect(within(table as HTMLElement).getByText('100')).toBeTruthy();
-    expect(container.querySelector('.donut__value')!.textContent).toBe('72%');
-  });
-
-  it('clamps values above max and below zero', () => {
-    const over = render(<Donut value={150} max={100} label="Over" />);
-    expect(screen.getByRole('img', { name: 'Over: 100% (100 of 100)' })).toBeTruthy();
-    over.unmount();
-    render(<Donut value={-5} max={100} label="Under" />);
-    expect(screen.getByRole('img', { name: 'Under: 0% (0 of 100)' })).toBeTruthy();
-  });
-
-  it('handles a zero max and non-finite input without NaN', () => {
-    const { container } = render(<Donut value={Number.NaN} max={0} label="Empty" />);
-    expect(container.innerHTML).not.toContain('NaN');
-    expect(screen.getByRole('img', { name: 'Empty: 0% (0 of 0)' })).toBeTruthy();
-  });
-
-  it('uses unique gradient ids per instance and references them', () => {
-    const { container } = render(
-      <>
-        <Donut value={1} max={2} label="A" />
-        <Donut value={1} max={2} label="B" />
-      </>,
-    );
-    const ids = [...container.querySelectorAll('linearGradient, filter')].map((n) => n.id);
-    expect(ids).toHaveLength(4);
-    expect(new Set(ids).size).toBe(4);
-    for (const arc of container.querySelectorAll('.donut__arc')) {
-      const ref = /url\(#(.+)\)/.exec(arc.getAttribute('stroke')!)![1]!;
-      expect(container.querySelector(`[id="${ref}"]`)).toBeTruthy();
-    }
-  });
-});
 
 describe('AreaChart', () => {
   const series = [
