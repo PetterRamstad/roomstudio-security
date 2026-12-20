@@ -27,7 +27,7 @@ Repeat each item for `PetterRamstad/roomstudio-security` and `PetterRamstad/Room
   - Ruleset name: `protect-main`. Enforcement status: Active.
   - Target branches > Add target > Include default branch.
   - Rules to tick: "Restrict deletions", "Block force pushes", "Require a pull request before merging" with **Required approvals set to 0**, and "Require status checks to pass".
-  - Under "Require status checks to pass", tick "Require branches to be up to date before merging", then Add checks and add exactly these seven (a check only appears in the picker after it has run once, so open the first pull request before this step):
+  - Under "Require status checks to pass", tick "Require branches to be up to date before merging", then Add checks and add exactly these eight (a check only appears in the picker after it has run once, so open the first pull request before this step):
     - `pytest`
     - `audit`
     - `codeql (python)`
@@ -35,6 +35,7 @@ Repeat each item for `PetterRamstad/roomstudio-security` and `PetterRamstad/Room
     - `bandit`
     - `semgrep`
     - `gitleaks`
+    - `threat-model`
   - Click Create.
 - [ ] **Leave CodeQL default setup off.**
   Repository > Settings > Advanced Security > Code scanning > CodeQL analysis. Leave default setup off: this repo uses the advanced setup in `.github/workflows/sast.yml`, and turning default setup on makes the required `codeql` checks fail.
