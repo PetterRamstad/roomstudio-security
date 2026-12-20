@@ -127,5 +127,38 @@
     "example": "The owner follows the README, runs the development command and publishes its port; remote users can read source maps and development-only endpoints.",
     "references": "https://cwe.mitre.org/data/definitions/489.html, https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/",
     "stride": "I"
+  },
+  {
+    "SID": "RS09",
+    "target": [
+      "Server"
+    ],
+    "description": "SQL built from untrusted input in the room store",
+    "details": "If any query in the SQLite room store is assembled by string formatting or concatenation with request values (IDs, names, filters, sort keys) instead of bound parameters, a caller can change the query and read, alter or delete other users' rows.",
+    "Likelihood Of Attack": "Low",
+    "severity": "High",
+    "condition": "target.name == \"RoomStudio API\"",
+    "prerequisites": "A request value reaches a SQL statement without parameter binding.",
+    "mitigations": "Use parameterised queries everywhere, allowlist column and sort names that cannot be bound, and add a test that sends SQL metacharacters through every parameter that reaches the store.",
+    "example": "A room name containing a quote and a UNION clause is concatenated into a SELECT and returns rows that belong to another user.",
+    "references": "https://cwe.mitre.org/data/definitions/89.html, https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+    "stride": "T"
+  },
+  {
+    "SID": "RS10",
+    "target": [
+      "Server",
+      "Process"
+    ],
+    "description": "Missing browser security headers",
+    "details": "Neither the API responses nor the served frontend set Content-Security-Policy, frame-ancestors (or X-Frame-Options), X-Content-Type-Options and Referrer-Policy. Without them, a browser allows framing for clickjacking, content sniffing, referrer leakage of room URLs, and gives no second line of defence if script ever gets injected.",
+    "Likelihood Of Attack": "Medium",
+    "severity": "Medium",
+    "condition": "target.name == \"RoomStudio API\" or target.name == \"RoomStudio frontend\"",
+    "prerequisites": "A user opens RoomStudio in a browser and the responses carry none of these headers.",
+    "mitigations": "Send a restrictive CSP, frame-ancestors none, X-Content-Type-Options nosniff and a strict Referrer-Policy from the API and from whatever serves the built frontend, and test the headers on every response type.",
+    "example": "A hostile page frames the RoomStudio frontend and tricks the owner into clicking a hidden control.",
+    "references": "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html, https://owasp.org/www-project-secure-headers/, https://cwe.mitre.org/data/definitions/693.html",
+    "stride": "T"
   }
 ]

@@ -117,9 +117,10 @@
   title: "No security headers on API or frontend (CSP, X-Content-Type-Options, frame-ancestors, Referrer-Policy)"
   priority: medium
   stride: [T, I]
-  elements: ["RoomStudio API"]
+  elements: ["RoomStudio API", "RoomStudio frontend"]
   threats:
-    - ["RoomStudio API", INP17]
+    - ["RoomStudio API", RS10]
+    - ["RoomStudio frontend", RS10]
   asvs: ["V3"]
   api: []
   status: untested
@@ -243,7 +244,7 @@
   stride: [T]
   elements: ["RoomStudio API"]
   threats:
-    - ["RoomStudio API", INP05]
+    - ["RoomStudio API", RS09]
   asvs: ["V1"]
   api: ["API8"]
   status: untested

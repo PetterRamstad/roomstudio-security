@@ -2849,6 +2849,27 @@
     "target": "RoomStudio frontend"
   },
   {
+    "description": "SQL built from untrusted input in the room store",
+    "severity": "High",
+    "sid": "RS09",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Missing browser security headers",
+    "severity": "Medium",
+    "sid": "RS10",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Missing browser security headers",
+    "severity": "Medium",
+    "sid": "RS10",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
     "description": "XSS Targeting Non-Script Elements",
     "severity": "Very High",
     "sid": "SC02",
