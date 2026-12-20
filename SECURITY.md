@@ -10,4 +10,4 @@ Do not open public issues for vulnerabilities that are not yet fixed.
 
 ## Disclosure
 
-Findings are published in this repository only after a fix has landed in the affected code.
+Findings are published in this repository only after a fix has landed in the affected code, except issues that are already public, such as known advisories in dependencies (for example RS-001).
