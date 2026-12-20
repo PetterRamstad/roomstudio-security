@@ -3,7 +3,9 @@
 Each hypothesis (H-01 .. H-20, from design spec section 4.4) is linked to the
 threats the model emits, as ``(element name, SID)`` pairs that must appear in
 ``findings.json``. Phase 3 exploit tests move ``status`` from ``untested`` to
-``confirmed`` or ``refuted``.
+``confirmed`` or ``refuted``. The optional ``other`` field holds mappings
+outside OWASP API and ASVS, such as the OWASP Top 10 for Agentic Applications
+or an OpenSSF Scorecard check.
 """
 
 from __future__ import annotations
@@ -39,6 +41,7 @@ class Hypothesis:
     api: tuple[str, ...]
     status: str
     rationale: str
+    other: tuple[str, ...] = ()
 
 
 def _strings(hid: str, key: str, value: object) -> tuple[str, ...]:
@@ -86,6 +89,7 @@ def _parse(entry: object, index: int) -> Hypothesis:
         api=_strings(hid, "api", entry.get("api")),
         status=entry["status"],
         rationale=entry["rationale"].strip(),
+        other=_strings(hid, "other", entry.get("other")),
     )
 
 

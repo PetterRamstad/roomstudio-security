@@ -46,6 +46,36 @@ def test_priorities_match_spec(register):
     assert {h.id: h.priority for h in register} == expected
 
 
+# Spec section 4.4, "Maps to" column: (API Top 10 2023, ASVS 5.0 chapters, other mappings).
+SPEC_MAPPINGS = {
+    "H-01": (["API2", "API8"], ["V8", "V13"], []),
+    "H-02": (["API2"], ["V6", "V16"], []),
+    "H-03": (["API1"], ["V8"], []),
+    "H-04": (["API4"], ["V4"], []),
+    "H-05": (["API4"], ["V5"], []),
+    "H-06": (["API4", "API6"], ["V2"], []),
+    "H-07": ([], ["V3", "V13"], []),
+    "H-08": ([], ["V14", "V5"], []),
+    "H-09": (["API8"], ["V13", "V16"], []),
+    "H-10": ([], ["V3"], []),
+    "H-11": ([], ["V5"], []),
+    "H-12": (["API10"], ["V4"], []),
+    "H-13": (["API5"], [], ["ASI02:2026 Tool Misuse and Exploitation"]),
+    "H-14": ([], ["V1"], []),
+    "H-15": (["API1"], ["V5"], []),
+    "H-16": ([], ["V15"], []),
+    "H-17": (["API8"], ["V13"], []),
+    "H-18": ([], ["V16"], []),
+    "H-19": ([], [], ["OpenSSF Scorecard: Pinned-Dependencies"]),
+    "H-20": (["API8"], ["V1"], []),
+}
+
+
+def test_mappings_match_spec(register):
+    actual = {h.id: (list(h.api), list(h.asvs), list(h.other)) for h in register}
+    assert actual == SPEC_MAPPINGS
+
+
 def test_every_hypothesis_links_a_threat(register):
     assert all(h.threats for h in register)
 
@@ -89,6 +119,30 @@ def test_validate_reports_unknown_sid(register, model_json, findings_json):
 def test_validate_reports_unknown_element(register, model_json, findings_json):
     bad = Hypothesis(**{**register[0].__dict__, "elements": ("No such element",)})
     assert any("No such element" in p for p in validate([bad], model_json, findings_json))
+
+
+def test_validate_reports_hypothesis_without_threats(register, model_json, findings_json):
+    bad = Hypothesis(**{**register[0].__dict__, "threats": ()})
+    assert validate([bad], model_json, findings_json) == ["H-01: links no threat"]
+
+
+def test_validate_reports_threat_target_missing_from_elements(register, model_json, findings_json):
+    bad = Hypothesis(**{**register[0].__dict__, "elements": ("Tailscale Serve",)})
+    problems = validate([bad], model_json, findings_json)
+    assert "H-01: threat target 'RoomStudio API' is missing from its elements list" in problems
+
+
+def test_other_mappings_are_optional_and_load(tmp_path):
+    (plain,) = load_hypotheses(write(tmp_path, VALID))
+    assert plain.other == ()
+    (mapped,) = load_hypotheses(write(tmp_path, VALID + "  other: [ASI02, Scorecard]\n"))
+    assert mapped.other == ("ASI02", "Scorecard")
+
+
+def test_rejects_other_that_is_not_a_list_of_strings(tmp_path):
+    for bad in ("  other: ASI02\n", "  other: [1]\n", "  other: ['']\n"):
+        with pytest.raises(HypothesisError):
+            load_hypotheses(write(tmp_path, VALID + bad))
 
 
 def test_rejects_bad_stride_letter(tmp_path):

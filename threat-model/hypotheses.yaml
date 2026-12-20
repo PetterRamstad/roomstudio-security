@@ -1,4 +1,5 @@
 # Hypothesis register: spec section 4.4 as data. Status moves from untested to confirmed or refuted in phase 3.
+# Optional "other" lists mappings outside OWASP API and ASVS (for example the OWASP Agentic Top 10).
 
 - id: H-01
   title: "Local mode behind Tailscale Serve lets every remote user in without a token"
@@ -162,6 +163,7 @@
     - ["RoomStudio API", RS04]
   asvs: []
   api: ["API5"]
+  other: ["ASI02:2026 Tool Misuse and Exploitation"]
   status: untested
   rationale: "State machine across /approve and /execute"
 
@@ -237,6 +239,7 @@
     - ["GitHub and CI", RS07]
   asvs: []
   api: []
+  other: ["OpenSSF Scorecard: Pinned-Dependencies"]
   status: untested
   rationale: "actions/checkout@v7 etc."
 
