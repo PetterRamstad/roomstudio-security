@@ -34,7 +34,7 @@ jobs:
           cache-dependency-path: requirements-dev.txt
 
       - name: Install Graphviz
-        run: sudo apt-get install -y graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
 
       - name: Install tooling
         run: pip install -r requirements-dev.txt
@@ -46,7 +46,13 @@ jobs:
       # The DOT source, findings and model are deterministic.
       - name: Fail if committed outputs are stale
         run: |
-          if ! git diff --exit-code -- threat-model/out/dfd.dot threat-model/out/findings.json threat-model/out/model.json; then
+          stale=0
+          git diff --exit-code -- threat-model/out/dfd.dot threat-model/out/findings.json threat-model/out/model.json || stale=1
+          # New untracked files mean the build produced an output that is not committed.
+          # Modified files other than the three above (the SVG) are ignored on purpose.
+          untracked="$(git ls-files --others --exclude-standard -- threat-model/out)"
+          if [ -n "$untracked" ]; then echo "Untracked: $untracked"; stale=1; fi
+          if [ "$stale" -ne 0 ]; then
             echo "::error::Committed threat model outputs are stale. Run 'python threat-model/build.py threat-model/out' and commit the changes in threat-model/out/."
             exit 1
           fi

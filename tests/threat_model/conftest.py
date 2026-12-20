@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -23,6 +24,13 @@ def load_tm_module():
 
 def load_build_module():
     return load_module("rs_threat_model_build", MODEL_DIR / "build.py")
+
+
+@pytest.fixture(scope="session", autouse=True)
+def require_graphviz():
+    """Fail (not skip) with one clear message when Graphviz is missing, before any build runs."""
+    if shutil.which("dot") is None:
+        pytest.fail("Graphviz 'dot' is required for the threat-model tests; install graphviz", pytrace=False)
 
 
 @pytest.fixture(scope="session")
