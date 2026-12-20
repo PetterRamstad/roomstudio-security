@@ -280,7 +280,7 @@ def test_pip_audit_all_triaged_passes_and_matches_aliases():
     p = pipe(r, "pip-audit")
     assert p["status"] == "pass"
     assert p["counts"] == {"packages": 2, "advisories": 4, "known": 4, "untriaged": 0}
-    assert "4 tracked under RS-001, 0 untriaged" in p["summary"]
+    assert p["summary"] == "4 unique advisories in 2 packages: 4 tracked under RS-001, 0 untriaged."
 
 
 def test_pip_audit_one_untriaged_fails():
@@ -301,3 +301,29 @@ def test_npm_moderate_only_passes():
     n = pipe(r, "npm-audit")
     assert n["status"] == "pass" and n["counts"]["moderate"] == 1 and n["counts"]["total"] == 1
     assert "0 high or critical, 1 lower severity" in n["summary"]
+
+
+@pytest.mark.parametrize(
+    "word,plural",
+    [("advisory", "advisories"), ("unique advisory", "unique advisories"), ("package", "packages"),
+     ("result", "results"), ("error", "errors"), ("warning", "warnings"), ("note", "notes"),
+     ("expected failure", "expected failures"), ("element", "elements"), ("data flow", "data flows"),
+     ("trust boundary", "trust boundaries"), ("generated threat", "generated threats"), ("check", "checks")],
+)
+def test_plural_helper_for_every_noun(word, plural):
+    from tools.build_report import _plural
+
+    assert _plural(0, word) == f"0 {plural}"
+    assert _plural(1, word) == f"1 {word}"
+    assert _plural(2, word) == f"2 {plural}"
+
+
+def test_summaries_use_correct_plurals():
+    r = build_report(full_inputs())
+    assert pipe(r, "bandit")["summary"] == "4 results: 1 error, 1 warning, 2 notes."
+    assert pipe(r, "pytest")["summary"] == "2 passed, 1 failed, 1 expected failure, 1 skipped, 1 error."
+    assert pipe(r, "threat-model")["summary"] == (
+        "3 elements, 2 data flows, 1 trust boundary, 4 generated threats.")
+    assert pipe(r, "scorecard")["summary"] == "Score 7.4 out of 10 across 3 checks."
+    assert pipe(r, "npm-audit")["summary"] == "3 advisories: 2 high or critical, 1 lower severity."
+    assert "advisorys" not in json.dumps(r)

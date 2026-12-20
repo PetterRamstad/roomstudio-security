@@ -381,8 +381,11 @@ def _unavailable(pid, name, category, gate, why, url=None):
     return _entry(pid, name, category, gate, "unavailable", f"No data: {why}.", None, url)
 
 
-def _plural(n: int, word: str) -> str:
-    return f"{n} {word}{'' if n == 1 else 's'}"
+def _plural(n: int, word: str, plural: str | None = None) -> str:
+    """"1 advisory", "2 advisories": only 1 is singular (so 0 is plural)."""
+    if n == 1:
+        return f"{n} {word}"
+    return f"{n} {plural or (word[:-1] + 'ies' if word.endswith('y') else word + 's')}"
 
 
 def _sarif_entry(pid, name, gate, path):
@@ -392,7 +395,8 @@ def _sarif_entry(pid, name, gate, path):
     lv = data["by_level"]
     status = "fail" if lv["error"] else "pass"
     summary = (
-        f"{_plural(data['total'], 'result')}: {lv['error']} error, {lv['warning']} warning, {lv['note']} note."
+        f"{_plural(data['total'], 'result')}: {_plural(lv['error'], 'error')}, "
+        f"{_plural(lv['warning'], 'warning')}, {_plural(lv['note'], 'note')}."
     )
     return _entry(pid, name, "sast", gate, status, summary, data)
 
@@ -416,8 +420,9 @@ def _pipeline(inputs: ReportInputs, tests, python_read, npm, threat_model, score
         bad = tests["failed"] + tests["errors"]
         out.append(_entry(
             "pytest", "Exploit and regression tests", "tests", "blocking", "fail" if bad else "pass",
-            f"{tests['passed']} passed, {tests['failed']} failed, {tests['xfailed']} expected failures, "
-            f"{tests['skipped']} skipped, {tests['errors']} errors.", dict(tests)))
+            f"{tests['passed']} passed, {tests['failed']} failed, "
+            f"{_plural(tests['xfailed'], 'expected failure')}, "
+            f"{tests['skipped']} skipped, {_plural(tests['errors'], 'error')}.", dict(tests)))
 
     if python_read is None:
         out.append(_unavailable("pip-audit", "Python dependency audit", "dependencies", "blocking",
@@ -432,7 +437,7 @@ def _pipeline(inputs: ReportInputs, tests, python_read, npm, threat_model, score
         if total == 0:
             summary = "No known advisories."
         else:
-            summary = (f"{_plural(total, 'unique advisory')} in {_plural(len(rows), 'package')}: "
+            summary = (f"{_plural(total, 'unique advisory', 'unique advisories')} in {_plural(len(rows), 'package')}: "
                        f"{known} tracked under RS-001, {untriaged} untriaged.")
         out.append(_entry(
             "pip-audit", "Python dependency audit", "dependencies", "blocking",
@@ -465,8 +470,9 @@ def _pipeline(inputs: ReportInputs, tests, python_read, npm, threat_model, score
     else:
         out.append(_entry(
             "threat-model", "Threat model", "design", "blocking", "pass",
-            f"{threat_model['elements']} elements, {threat_model['dataflows']} data flows, "
-            f"{threat_model['boundaries']} trust boundaries, {threat_model['threats']} generated threats.",
+            f"{_plural(threat_model['elements'], 'element')}, {_plural(threat_model['dataflows'], 'data flow')}, "
+            f"{_plural(threat_model['boundaries'], 'trust boundary', 'trust boundaries')}, "
+            f"{_plural(threat_model['threats'], 'generated threat')}.",
             dict(threat_model), f"{REPO_URL}/tree/main/threat-model"))
 
     if scorecard is None:
