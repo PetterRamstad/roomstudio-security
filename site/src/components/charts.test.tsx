@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AreaChart } from './AreaChart';
 import { BarChart } from './BarChart';
 import { Donut } from './Donut';
+import { SeverityDonut } from './SeverityDonut';
 
 afterEach(cleanup);
 
@@ -144,5 +145,42 @@ describe('BarChart', () => {
   it('shows "No data yet" when there are no bars', () => {
     render(<BarChart bars={[]} label="None" />);
     expect(screen.getByText('No data yet')).toBeTruthy();
+  });
+});
+
+describe('SeverityDonut', () => {
+  const counts = { critical: 1, high: 2, medium: 0, low: 1, info: 0 };
+
+  it('names itself with every count and has a hidden table', () => {
+    const { container } = render(<SeverityDonut counts={counts} label="Findings by severity" />);
+    expect(
+      screen.getByRole('img', { name: 'Findings by severity: 1 critical, 2 high, 0 medium, 1 low, 0 info (4 in total)' }),
+    ).toBeTruthy();
+    const rows = container.querySelectorAll('table.visually-hidden tbody tr');
+    expect([...rows].map((r) => r.textContent)).toEqual(['Critical1', 'High2', 'Medium0', 'Low1', 'Info0']);
+  });
+
+  it('draws one segment per non-zero severity and shows the total', () => {
+    const { container } = render(<SeverityDonut counts={counts} label="x" />);
+    const segments = container.querySelectorAll('.severity-donut__segment');
+    expect([...segments].map((s) => s.getAttribute('data-severity'))).toEqual(['critical', 'high', 'low']);
+    expect(container.querySelector('.severity-donut__total')!.textContent).toBe('4');
+  });
+
+  it('shows an empty track and a zero total when there are no findings', () => {
+    const { container } = render(
+      <SeverityDonut counts={{ critical: 0, high: 0, medium: 0, low: 0, info: 0 }} label="Empty" />,
+    );
+    expect(container.querySelectorAll('.severity-donut__segment')).toHaveLength(0);
+    expect(container.querySelector('.severity-donut__track')).toBeTruthy();
+    expect(container.querySelector('.severity-donut__total')!.textContent).toBe('0');
+    expect(container.innerHTML).not.toContain('NaN');
+  });
+
+  it('lists each severity with its badge and count as a legend', () => {
+    const { container } = render(<SeverityDonut counts={counts} label="x" />);
+    const legend = container.querySelector('.severity-donut__legend')!;
+    expect(legend.getAttribute('aria-hidden')).toBe('true');
+    expect(legend.querySelectorAll('.severity-badge')).toHaveLength(5);
   });
 });

@@ -1,0 +1,150 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, test } from '@playwright/test';
+import { fixtureReport } from '../src/test/fixture';
+
+const ROUTES = [
+  { hash: '#/', title: 'Overview | RoomStudio Security' },
+  { hash: '#/findings', title: 'Findings | RoomStudio Security' },
+  { hash: '#/findings/RS-001', title: 'RS-001 | RoomStudio Security' },
+  { hash: '#/pipeline', title: 'Pipeline | RoomStudio Security' },
+  { hash: '#/threat-model', title: 'Threat model | RoomStudio Security' },
+  { hash: '#/methodology', title: 'Methodology | RoomStudio Security' },
+  { hash: '#/no-such-page', title: 'Page not found | RoomStudio Security' },
+];
+
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+/** Records console errors, uncaught exceptions and failed or 4xx/5xx requests. */
+function watchForProblems(page: Page): string[] {
+  const problems: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()} ${r.failure()?.errorText ?? ''}`));
+  page.on('response', (r) => {
+    if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
+  page.on('dialog', (d) => {
+    problems.push(`dialog opened: ${d.message()}`);
+    void d.dismiss();
+  });
+  return problems;
+}
+
+async function open(page: Page, hash: string) {
+  await page.goto(`./${hash}`);
+  await expect(page.locator('.site-footer time')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+}
+
+/** Scrolls through the page so every scroll-reveal card has faded in before axe looks. */
+async function revealEverything(page: Page) {
+  await page.evaluate(async () => {
+    const step = Math.max(200, Math.floor(window.innerHeight * 0.6));
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    window.scrollTo(0, 0);
+  });
+  await expect(page.locator('.reveal:not(.is-visible)')).toHaveCount(0);
+  await page.waitForTimeout(700); // the reveal transition is 0.6 s
+}
+
+for (const route of ROUTES) {
+  test(`${route.hash} loads cleanly and has no axe violations`, async ({ page }) => {
+    const problems = watchForProblems(page);
+    await open(page, route.hash);
+    await expect(page).toHaveTitle(route.title);
+    await revealEverything(page);
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const summary = results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`);
+    expect(summary).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+}
+
+test('Tab from the top reaches the skip link, then the nav, then main content', async ({ page }) => {
+  await open(page, '#/');
+  const where = () =>
+    page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return 'body';
+      if (el.classList.contains('skip-link')) return 'skip';
+      if (el.closest('nav')) return 'nav';
+      if (el.closest('main')) return 'main';
+      if (el.closest('header')) return 'header';
+      return 'other';
+    });
+
+  await page.keyboard.press('Tab');
+  expect(await where()).toBe('skip');
+
+  const seen: string[] = [];
+  for (let i = 0; i < 20 && !seen.includes('main'); i++) {
+    await page.keyboard.press('Tab');
+    seen.push(await where());
+  }
+  expect(seen).toContain('nav');
+  expect(seen).toContain('main');
+  expect(seen.indexOf('nav')).toBeLessThan(seen.indexOf('main'));
+  expect(seen.slice(0, seen.indexOf('nav')).every((s) => s === 'header')).toBe(true);
+});
+
+test('the skip link moves focus to main content without changing the route', async ({ page }) => {
+  await open(page, '#/pipeline');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe('main');
+  expect(new URL(page.url()).hash).toBe('#/pipeline');
+});
+
+test('the data-flow diagram zooms and pans with the keyboard', async ({ page }) => {
+  await open(page, '#/threat-model');
+  const region = page.getByRole('region', { name: /Data-flow diagram, scrollable/ });
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(page.locator('.diagram__img')).toHaveCSS('transform', /matrix\(1\.5, 0, 0, 1\.5/);
+  await region.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+});
+
+test.describe('with a report that tries to leak or inject', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/data/report.json', (route) => route.fulfill({ json: fixtureReport() }));
+  });
+
+  test('a withheld finding shows only id, severity and status', async ({ page }) => {
+    const problems = watchForProblems(page);
+    for (const hash of ['#/', '#/findings', '#/findings/RS-002']) {
+      await open(page, hash);
+      const text = await page.locator('main').innerText();
+      expect(text).not.toContain('SECRET');
+      expect(text).not.toContain('test_secret_name');
+    }
+    await expect(page.getByRole('heading', { level: 1, name: 'RS-002' })).toBeVisible();
+    await expect(page.getByText('Details withheld until fixed')).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test('HTML in a finding body renders as text and never runs', async ({ page }) => {
+    const problems = watchForProblems(page);
+    await open(page, '#/findings/RS-003');
+    await expect(page.getByText('<img src=x onerror=alert(1)>')).toBeVisible();
+    await expect(page.getByText(/<script>alert\(1\)<\/script>/)).toBeVisible();
+    expect(await page.locator('main script, main img[src="x"]').count()).toBe(0);
+    expect(problems).toEqual([]);
+  });
+
+  test('populated pipeline and threat model pages have no axe violations', async ({ page }) => {
+    for (const hash of ['#/pipeline', '#/threat-model', '#/findings/RS-001']) {
+      await open(page, hash);
+      await revealEverything(page);
+      const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(results.violations.map((v) => `${hash} ${v.id}`)).toEqual([]);
+    }
+  });
+});

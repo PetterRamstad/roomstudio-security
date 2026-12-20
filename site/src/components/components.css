@@ -18,12 +18,10 @@
   text-transform: uppercase;
 }
 
-/* Stat tile */
-.stat-tile {
+/* Stat tile: on glass, so background contour lines never cross its numbers and labels. */
+.stat-tile.glass {
   padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--panel-border);
   border-radius: var(--radius-m);
-  background: rgba(255, 255, 255, 0.04);
 }
 
 .stat-tile__list {
@@ -62,6 +60,15 @@
 
 .stat-tile--accent .stat-tile__value {
   color: var(--pink);
+}
+
+/* A word instead of a number, such as "Not available in this build". */
+.stat-tile--muted .stat-tile__value {
+  margin-top: var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-m);
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 /* Severity badge */
@@ -205,7 +212,79 @@
   font-size: 12px;
 }
 
+/* Severity donut */
+.severity-donut__graphic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.severity-donut .donut__svg {
+  flex: none;
+}
+
+.severity-donut__segment {
+  transition: stroke-dasharray 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.severity-donut__segment--critical {
+  stroke: var(--sev-critical);
+}
+
+.severity-donut__segment--high {
+  stroke: var(--sev-high);
+}
+
+.severity-donut__segment--medium {
+  stroke: var(--sev-medium);
+}
+
+.severity-donut__segment--low {
+  stroke: var(--sev-low);
+}
+
+.severity-donut__segment--info {
+  stroke: var(--sev-info);
+}
+
+.severity-donut__unit {
+  fill: var(--text-3);
+  font-family: var(--font-text);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.severity-donut__legend {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.severity-donut__legend li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-width: 150px;
+}
+
+.severity-donut__count {
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.severity-donut__legend li.is-zero .severity-donut__count {
+  color: var(--text-3);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .severity-donut__segment,
   .donut__arc,
   .bar-chart__bar {
     transition: none;

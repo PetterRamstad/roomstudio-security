@@ -22,6 +22,10 @@
  *   pass          #4ade80   8.80    7.75   status text and icons
  *   #0b0820 text on magenta fill (primary buttons): 6.06
  *
+ * Measured on the rendered pages over the live WebGL background (Task 5, swiftshader, 1440x900,
+ * every route, three scroll positions, two frames each): the brightest glass backing behind any
+ * text, including the lighter boxes inside panels, was L 0.0389, so text-3 4.64:1 and text-2 6.67:1.
+ *
  * Severity is never colour alone: each badge also has a text label and a distinct icon shape.
  */
 :root {
@@ -94,7 +98,6 @@
   --leading-body: 1.6;
 
   --content-width: 1180px;
-  --focus-ring: 0 0 0 3px rgba(34, 211, 238, 0.85);
 }
 
 /* The one reusable glass panel. Components add structure, not colour. */

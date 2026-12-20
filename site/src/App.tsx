@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadReport, type Report, ReportError } from './data';
 import { revealOnScroll } from './effects/reveal';
-import { NAV, type Page, useRoute } from './router';
+import { formatUtc } from './format';
+import { FindingDetail, Findings, Methodology, NotFound, Overview, Pipeline, ThreatModel } from './pages';
+import { NAV, type Page, type Route, useRoute } from './router';
 
 type Load = { state: 'loading' } | { state: 'ready'; report: Report } | { state: 'error'; message: string };
 
@@ -61,7 +63,7 @@ export function App() {
     };
   }, []);
 
-  const title = route.page === 'finding' ? (route.params.id ?? PAGE_TITLES.finding) : PAGE_TITLES[route.page];
+  const title = pageTitle(route, load.state === 'ready' ? load.report : null);
   useEffect(() => {
     document.title = `${title} | RoomStudio Security`;
   }, [title]);
@@ -73,7 +75,9 @@ export function App() {
       first.current = false;
       return;
     }
-    mainRef.current?.focus();
+    // Hash routes do not scroll by themselves, so start each page at the top.
+    (document.scrollingElement ?? document.documentElement).scrollTop = 0;
+    mainRef.current?.focus({ preventScroll: true });
   }, [route.page, route.params.id]);
 
   return (
@@ -114,29 +118,61 @@ export function App() {
       </header>
 
       <main id="main" className="main" ref={mainRef} tabIndex={-1}>
-        <h1>{title}</h1>
-        {load.state === 'loading' && (
-          <p role="status" className="panel-note glass reveal">
-            Loading report data
-          </p>
-        )}
-        {load.state === 'error' && (
-          <section className="panel-note panel-note--error glass reveal" role="alert">
-            <h2>The report could not be loaded</h2>
-            <p>{load.message}</p>
-            <p>Reload the page. If it keeps failing, the data file may be missing from this deployment.</p>
-          </section>
-        )}
-        {load.state === 'ready' && (
-          <p className="panel-note glass reveal">This page is built in a later step.</p>
+        {route.page === 'not-found' ? (
+          <NotFound />
+        ) : load.state === 'ready' ? (
+          <PageView route={route} report={load.report} />
+        ) : (
+          <>
+            <h1 className="page-head__title">{title}</h1>
+            {load.state === 'loading' ? (
+              <p role="status" className="panel-note glass reveal">
+                Loading report data
+              </p>
+            ) : (
+              <section className="panel-note panel-note--error glass reveal" role="alert">
+                <h2>The report could not be loaded</h2>
+                <p>{load.message}</p>
+                <p>Reload the page. If it keeps failing, the data file may be missing from this deployment.</p>
+              </section>
+            )}
+          </>
         )}
       </main>
 
-      <footer className="site-footer">
-        {load.state === 'ready' ? <Provenance report={load.report} /> : <p>Report data not loaded.</p>}
+      <footer className="site-footer glass">
+        <div className="site-footer__inner">
+          {load.state === 'ready' ? <Provenance report={load.report} /> : <p>Report data not loaded.</p>}
+        </div>
       </footer>
     </div>
   );
+}
+
+function pageTitle(route: Route, report: Report | null): string {
+  if (route.page !== 'finding') return PAGE_TITLES[route.page];
+  const id = route.params.id ?? '';
+  if (report && !report.findings.some((f) => f.id === id)) return 'Finding not found';
+  return id || PAGE_TITLES.finding;
+}
+
+function PageView({ route, report }: { route: Route; report: Report }) {
+  switch (route.page) {
+    case 'overview':
+      return <Overview report={report} />;
+    case 'findings':
+      return <Findings report={report} />;
+    case 'finding':
+      return <FindingDetail report={report} id={route.params.id ?? ''} />;
+    case 'pipeline':
+      return <Pipeline report={report} />;
+    case 'threat-model':
+      return <ThreatModel report={report} />;
+    case 'methodology':
+      return <Methodology />;
+    default:
+      return <NotFound />;
+  }
 }
 
 function Provenance({ report }: { report: Report }) {
@@ -146,7 +182,7 @@ function Provenance({ report }: { report: Report }) {
       <div className="item">
         <dt>Last generated: </dt>
         <dd>
-          <time dateTime={at}>{at}</time>
+          <time dateTime={at}>{formatUtc(at)}</time>
         </dd>
       </div>
       <div className="item">

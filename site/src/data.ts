@@ -27,16 +27,16 @@ export interface PublicFinding {
   asvs: string[];
   api: string[];
   tests: FindingTest[];
-  withheld?: undefined;
 }
 
-/** A withheld finding carries only these four fields. Never render anything else. */
+/**
+ * A withheld finding is reduced to these three fields on load (design spec section 9),
+ * whatever else arrives in the file. Never render anything else.
+ */
 export interface WithheldFinding {
   id: string;
   severity: Severity;
   status: 'withheld';
-  found: string;
-  withheld: true;
 }
 
 export type Finding = PublicFinding | WithheldFinding;
@@ -55,13 +55,21 @@ export interface Hypothesis {
 
 export type PipelineStatus = 'pass' | 'fail' | 'unavailable';
 
+/** SARIF tools report counts by level and their most frequent rules. */
+export interface SarifCounts {
+  total: number;
+  by_level: Record<string, number>;
+  top_rules: { rule: string; count: number }[];
+}
+
 export interface PipelineEntry {
   id: string;
   name: string;
   category: string;
   status: PipelineStatus;
   summary: string;
-  counts: Record<string, number>;
+  /** Flat numbers for most tools; SARIF tools add by_level and top_rules. */
+  counts: Record<string, number> | SarifCounts;
   gate: 'blocking' | 'report-only';
   details_url: string;
 }
@@ -165,5 +173,52 @@ export async function loadReport(fetchImpl: typeof fetch = fetch): Promise<Repor
   if (schema !== 1) {
     throw new ReportError(`Unsupported report schema ${String(schema)}; this dashboard reads schema 1.`);
   }
-  return data as Report;
+  return normalizeReport(data);
 }
+
+const SEVERITIES: readonly string[] = ['critical', 'high', 'medium', 'low', 'info'];
+const STATUSES: readonly string[] = ['open', 'fixed', 'withheld', 'accepted'];
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * A light shape check: the keys and arrays the pages rely on must exist, so a malformed
+ * file shows the error panel instead of crashing a page. Withheld findings are reduced to
+ * id, severity and status here, as defence in depth if the generator ever leaks more.
+ */
+export function normalizeReport(data: unknown): Report {
+  const fail = (what: string): never => {
+    throw new ReportError(`The report data is malformed: ${what}.`);
+  };
+  if (!isObject(data)) fail('not an object');
+  const r = data as Record<string, unknown>;
+  if (!isObject(r.generated) || typeof r.generated.at !== 'string') fail('generated.at is missing');
+  if (!isObject(r.summary) || !isObject(r.summary.findings) || !isObject(r.summary.hypotheses)) {
+    fail('summary is missing');
+  }
+  for (const key of ['findings', 'hypotheses', 'pipeline', 'timeline']) {
+    if (!Array.isArray(r[key])) fail(`${key} is not a list`);
+  }
+  for (const key of ['dependencies', 'scorecard']) {
+    if (!isObject(r[key])) fail(`${key} is missing`);
+  }
+  const findings = (r.findings as unknown[]).map((raw): Finding => {
+    if (!isObject(raw) || typeof raw.id !== 'string') return fail('a finding has no id');
+    if (typeof raw.severity !== 'string' || !SEVERITIES.includes(raw.severity)) {
+      return fail(`finding ${raw.id} has an unknown severity`);
+    }
+    if (typeof raw.status !== 'string' || !STATUSES.includes(raw.status)) {
+      return fail(`finding ${raw.id} has an unknown status`);
+    }
+    if (raw.status === 'withheld') {
+      return { id: raw.id, severity: raw.severity as Severity, status: 'withheld' };
+    }
+    if (typeof raw.title !== 'string' || typeof raw.body_md !== 'string' || !Array.isArray(raw.tests)) {
+      return fail(`finding ${raw.id} is missing its title, text or tests`);
+    }
+    return raw as unknown as PublicFinding;
+  });
+  return { ...(r as unknown as Report), findings };
+}
+
+export const isWithheld = (f: Finding): f is WithheldFinding => f.status === 'withheld';

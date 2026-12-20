@@ -1,11 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { fixtureReport } from './test/fixture';
 
-const report = {
-  schema: 1,
-  generated: { at: '2026-12-20T10:00:00Z', repo_commit: 'abc1234', roomstudio_commit: 'def5678' },
-};
+const report = fixtureReport();
 
 function stubFetch(impl: () => Promise<Response>) {
   vi.stubGlobal('fetch', vi.fn(impl));
@@ -43,12 +41,15 @@ describe('App shell', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Pipeline');
   });
 
-  it('shows last generated time and both commit SHAs from the report', async () => {
+  it('shows last generated time as a readable UTC date and both commit SHAs from the report', async () => {
     stubFetch(async () => new Response(JSON.stringify(report)));
     render(<App />);
     expect(await screen.findByText('abc1234')).toBeTruthy();
     expect(screen.getByText('def5678')).toBeTruthy();
     expect(screen.getByText(/Last generated/)).toBeTruthy();
+    const time = screen.getByText('20 Dec 2026, 14:05 UTC');
+    expect(time.tagName).toBe('TIME');
+    expect(time.getAttribute('datetime')).toBe('2026-12-20T14:05:09Z');
   });
 
   it('shows an error panel when the report cannot be loaded', async () => {
@@ -57,5 +58,55 @@ describe('App shell', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/could not be loaded/i);
     expect(alert.textContent).toMatch(/schema 2/);
+  });
+
+  it('renders the page for the route once the report loads', async () => {
+    stubFetch(async () => new Response(JSON.stringify(report)));
+    window.location.hash = '#/findings';
+    render(<App />);
+    expect(await screen.findByRole('link', { name: 'RS-001' })).toBeTruthy();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('shows a not-found page with a way back for an unknown route', async () => {
+    stubFetch(async () => new Response(JSON.stringify(report)));
+    window.location.hash = '#/nowhere';
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Page not found');
+    expect((await screen.findByRole('link', { name: 'Go to the overview' })).getAttribute('href')).toBe('#/');
+    expect(document.title).toBe('Page not found | RoomStudio Security');
+  });
+
+  it.each([
+    ['#/', 'Overview | RoomStudio Security'],
+    ['#/findings', 'Findings | RoomStudio Security'],
+    ['#/findings/RS-001', 'RS-001 | RoomStudio Security'],
+    ['#/pipeline', 'Pipeline | RoomStudio Security'],
+    ['#/threat-model', 'Threat model | RoomStudio Security'],
+    ['#/methodology', 'Methodology | RoomStudio Security'],
+    ['#/nowhere', 'Page not found | RoomStudio Security'],
+  ])('sets the document title for %s', async (hash, title) => {
+    stubFetch(async () => new Response(JSON.stringify(report)));
+    window.location.hash = hash;
+    render(<App />);
+    await screen.findByText('abc1234');
+    expect(document.title).toBe(title);
+  });
+
+  it('titles an unknown finding id as not found once the report is loaded', async () => {
+    stubFetch(async () => new Response(JSON.stringify(report)));
+    window.location.hash = '#/findings/RS-999';
+    render(<App />);
+    await screen.findByText(/No finding with ID RS-999/);
+    expect(document.title).toBe('Finding not found | RoomStudio Security');
+  });
+
+  it('updates the title when the route changes', async () => {
+    stubFetch(async () => new Response(JSON.stringify(report)));
+    render(<App />);
+    await screen.findByText('abc1234');
+    window.location.hash = '#/pipeline';
+    fireEvent(window, new HashChangeEvent('hashchange'));
+    expect(document.title).toBe('Pipeline | RoomStudio Security');
   });
 });

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { loadReport, ReportError } from './data';
+import { fixtureReport } from './test/fixture';
 
-const minimal = { schema: 1, generated: { at: '2026-12-20T00:00:00Z', repo_commit: 'abc1234', roomstudio_commit: null } };
+const minimal = { ...fixtureReport(), generated: { at: '2026-12-20T00:00:00Z', repo_commit: 'abc1234', roomstudio_commit: null } };
 
 function fetchReturning(body: string, init: { ok?: boolean; status?: number } = {}): typeof fetch {
   return (async () =>
@@ -46,5 +47,48 @@ describe('loadReport', () => {
 
   it('throws ReportError when the body is not an object', async () => {
     await expect(loadReport(fetchReturning('[]'))).rejects.toBeInstanceOf(ReportError);
+  });
+
+  it.each([
+    ['generated', (r: Record<string, unknown>) => delete r.generated],
+    ['summary', (r: Record<string, unknown>) => delete r.summary],
+    ['findings', (r: Record<string, unknown>) => (r.findings = 'nope')],
+    ['hypotheses', (r: Record<string, unknown>) => delete r.hypotheses],
+    ['pipeline', (r: Record<string, unknown>) => (r.pipeline = {})],
+    ['dependencies', (r: Record<string, unknown>) => delete r.dependencies],
+    ['scorecard', (r: Record<string, unknown>) => (r.scorecard = null)],
+    ['timeline', (r: Record<string, unknown>) => delete r.timeline],
+  ])('throws ReportError when %s is missing or the wrong type', async (_key, breakIt) => {
+    const broken = JSON.parse(JSON.stringify(minimal)) as Record<string, unknown>;
+    breakIt(broken);
+    await expect(loadReport(fetchReturning(JSON.stringify(broken)))).rejects.toBeInstanceOf(ReportError);
+  });
+
+  it('throws ReportError when a finding has an unknown severity or status, or no id', async () => {
+    for (const patch of [{ severity: 'urgent' }, { status: 'closed' }, { id: 42 }]) {
+      const broken = JSON.parse(JSON.stringify(minimal));
+      Object.assign(broken.findings[0], patch);
+      await expect(loadReport(fetchReturning(JSON.stringify(broken)))).rejects.toBeInstanceOf(ReportError);
+    }
+  });
+
+  it('throws ReportError when a public finding has no title or body text', async () => {
+    const broken = JSON.parse(JSON.stringify(minimal));
+    delete broken.findings[0].body_md;
+    await expect(loadReport(fetchReturning(JSON.stringify(broken)))).rejects.toBeInstanceOf(ReportError);
+  });
+
+  it('reduces a withheld finding to id, severity and status even when extra keys arrive', async () => {
+    const report = await loadReport(fetchReturning(JSON.stringify(minimal)));
+    const withheld = report.findings.find((f) => f.id === 'RS-002')!;
+    expect(Object.keys(withheld).sort()).toEqual(['id', 'severity', 'status']);
+    expect(withheld).toEqual({ id: 'RS-002', severity: 'critical', status: 'withheld' });
+    expect(JSON.stringify(report)).not.toContain('SECRET');
+    expect(JSON.stringify(report)).not.toContain('test_secret_name');
+  });
+
+  it('keeps public findings intact', async () => {
+    const report = await loadReport(fetchReturning(JSON.stringify(minimal)));
+    expect(report.findings.find((f) => f.id === 'RS-001')).toEqual(minimal.findings[0]);
   });
 });
