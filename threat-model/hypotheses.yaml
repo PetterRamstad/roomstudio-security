@@ -11,7 +11,7 @@
   asvs: ["V8", "V13"]
   api: ["API2", "API8"]
   status: untested
-  rationale: "Local mode trusts any loopback client; Serve forwards everything from 127.0.0.1. If I forget to switch to remote mode, the loopback check becomes an open door."
+  rationale: "Local mode trusts any loopback client; Serve forwards everything from 127.0.0.1. If I forget to switch to remote mode, the loopback check becomes an open door. This needs local mode with ROOMSTUDIO_API_TOKEN unset, because local mode still checks the token when one is set."
 
 - id: H-02
   title: "One shared bearer token: no per-user identity, expiry, revocation or audit trail"
@@ -32,6 +32,7 @@
   stride: [I, E]
   elements: ["RoomStudio API"]
   threats:
+    - ["RoomStudio API", RS11]
     - ["RoomStudio API", AC01]
   asvs: ["V8"]
   api: ["API1"]
@@ -61,7 +62,7 @@
   asvs: ["V5"]
   api: ["API4"]
   status: untested
-  rationale: "Pillow 11.1.0 pinned; see F-01"
+  rationale: "Pillow 11.1.0 pinned; see F-01. The known-vulnerable Pillow half is covered by finding RS-001 (findings/RS-001.md); this hypothesis tests the decompression-bomb half."
 
 - id: H-06
   title: "No rate limiting: one user can queue unlimited SwarmUI jobs and exhaust the GPU"
@@ -117,10 +118,10 @@
   title: "No security headers on API or frontend (CSP, X-Content-Type-Options, frame-ancestors, Referrer-Policy)"
   priority: medium
   stride: [T, I]
-  elements: ["RoomStudio API", "RoomStudio frontend"]
+  elements: ["RoomStudio API", "Frontend server (Vite)"]
   threats:
     - ["RoomStudio API", RS10]
-    - ["RoomStudio frontend", RS10]
+    - ["Frontend server (Vite)", RS10]
   asvs: ["V3"]
   api: []
   status: untested
@@ -140,11 +141,12 @@
   rationale: "MIME taken from the data URL header"
 
 - id: H-12
-  title: "Unsafe consumption of SwarmUI: unbounded image downloads and redirects followed"
+  title: "Unsafe consumption of SwarmUI: unbounded image downloads; the status check follows redirects"
   priority: medium
   stride: [D, T]
-  elements: ["RoomStudio API"]
+  elements: ["RoomStudio API", "SwarmUI returns images to API"]
   threats:
+    - ["SwarmUI returns images to API", RS12]
     - ["RoomStudio API", DO02]
   asvs: ["V4"]
   api: ["API10"]
@@ -206,9 +208,9 @@
   title: "The Vite dev server gets exposed through the tunnel instead of a production build"
   priority: medium
   stride: [I]
-  elements: ["RoomStudio frontend"]
+  elements: ["Frontend server (Vite)"]
   threats:
-    - ["RoomStudio frontend", RS08]
+    - ["Frontend server (Vite)", RS08]
   asvs: ["V13"]
   api: ["API8"]
   status: untested
