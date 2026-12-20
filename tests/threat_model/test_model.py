@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from .conftest import MODEL_DIR, load_build_module, load_tm_module
+from ._loader import MODEL_DIR, load_build_module, load_tm_module
 
 EXPECTED = {"Owner", "Invited user", "Internet attacker", "Malicious website", "Tailscale Serve",
             "RoomStudio API", "RoomStudio frontend", "SwarmUI", "InSpatio worker", "DINOv3 vision",

@@ -1,29 +1,11 @@
-"""Fixtures and a path loader for the threat-model package (folder name has a hyphen)."""
+"""Fixtures for the threat-model tests. Loaders live in ``_loader.py``."""
 
-import importlib.util
 import json
 import shutil
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
-MODEL_DIR = ROOT / "threat-model"
-
-
-def load_module(name: str, path: Path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def load_tm_module():
-    return load_module("rs_threat_model_tm", MODEL_DIR / "tm.py")
-
-
-def load_build_module():
-    return load_module("rs_threat_model_build", MODEL_DIR / "build.py")
+from ._loader import load_build_module
 
 
 @pytest.fixture(scope="session", autouse=True)
