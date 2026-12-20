@@ -33,6 +33,10 @@ jobs:
             requirements-dev.txt
             roomstudio/backend/requirements.txt
 
+      # The threat-model tests render the data-flow diagram with Graphviz.
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
       # Two separate installs on purpose. RoomStudio pins pytest==8.3.4 and this
       # repo pins pytest==9.2.0, so a single resolver run cannot satisfy both.
       # RoomStudio goes first so the RS-001 tests see its pinned versions, then

@@ -1,0 +1,256 @@
+# Hypothesis register: spec section 4.4 as data. Status moves from untested to confirmed or refuted in phase 3.
+# Optional "other" lists mappings outside OWASP API and ASVS (for example the OWASP Agentic Top 10).
+
+- id: H-01
+  title: "Local mode behind Tailscale Serve lets every remote user in without a token"
+  priority: critical
+  stride: [S, E]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", AA01]
+    - ["RoomStudio API", RS01]
+  asvs: ["V8", "V13"]
+  api: ["API2", "API8"]
+  status: untested
+  rationale: "Local mode trusts any loopback client; Serve forwards everything from 127.0.0.1. If I forget to switch to remote mode, the loopback check becomes an open door. This needs local mode with ROOMSTUDIO_API_TOKEN unset, because local mode still checks the token when one is set."
+
+- id: H-02
+  title: "One shared bearer token: no per-user identity, expiry, revocation or audit trail"
+  priority: high
+  stride: [S, R]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", AA03]
+    - ["RoomStudio API", RS06]
+  asvs: ["V6", "V16"]
+  api: ["API2"]
+  status: untested
+  rationale: "Single ROOMSTUDIO_API_TOKEN env var"
+
+- id: H-03
+  title: "Every authenticated user can read every room"
+  priority: high
+  stride: [I, E]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", RS11]
+    - ["RoomStudio API", AC01]
+  asvs: ["V8"]
+  api: ["API1"]
+  status: untested
+  rationale: "GET /api/rooms lists all; IDs are the only gate"
+
+- id: H-04
+  title: "Request size limit can be bypassed with chunked transfer encoding"
+  priority: high
+  stride: [D]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", DO02]
+  asvs: ["V4"]
+  api: ["API4"]
+  status: untested
+  rationale: "Middleware only checks the declared header"
+
+- id: H-05
+  title: "Image parsing is vulnerable to decompression bombs and known Pillow CVEs"
+  priority: high
+  stride: [D, E]
+  elements: ["Image decoding (Pillow)", "RoomStudio API"]
+  threats:
+    - ["Image decoding (Pillow)", DO02]
+    - ["RoomStudio API", AC06]
+  asvs: ["V5"]
+  api: ["API4"]
+  status: untested
+  rationale: "Pillow 11.1.0 pinned; see F-01. The known-vulnerable Pillow half is covered by finding RS-001 (findings/RS-001.md); this hypothesis tests the decompression-bomb half."
+
+- id: H-06
+  title: "No rate limiting: one user can queue unlimited SwarmUI jobs and exhaust the GPU"
+  priority: high
+  stride: [D]
+  elements: ["RoomStudio API", "SwarmUI"]
+  threats:
+    - ["RoomStudio API", DO01]
+    - ["SwarmUI", DO01]
+  asvs: ["V2"]
+  api: ["API4", "API6"]
+  status: untested
+  rationale: "No limiter found"
+
+- id: H-07
+  title: "DNS rebinding lets a malicious site talk to the local API as same-origin"
+  priority: medium
+  stride: [S, E]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", RS02]
+  asvs: ["V3", "V13"]
+  api: []
+  status: untested
+  rationale: "No Host header allowlist (no TrustedHostMiddleware)"
+
+- id: H-08
+  title: "Uploaded photos keep EXIF metadata (GPS location) and are served back unchanged"
+  priority: medium
+  stride: [I]
+  elements: ["Artifact store"]
+  threats:
+    - ["Artifact store", RS03]
+  asvs: ["V14", "V5"]
+  api: []
+  status: untested
+  rationale: "Raw bytes stored after base64 decode"
+
+- id: H-09
+  title: "Information disclosure: local paths, exception text in 500 errors, /docs and /openapi.json in remote mode"
+  priority: medium
+  stride: [I]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", INP18]
+    - ["RoomStudio API", DS03]
+  asvs: ["V13", "V16"]
+  api: ["API8"]
+  status: untested
+  rationale: "dataset_info(), vision_http_error(), FastAPI defaults"
+
+- id: H-10
+  title: "No security headers on API or frontend (CSP, X-Content-Type-Options, frame-ancestors, Referrer-Policy)"
+  priority: medium
+  stride: [T, I]
+  elements: ["RoomStudio API", "Frontend server (Vite)"]
+  threats:
+    - ["RoomStudio API", RS10]
+    - ["Frontend server (Vite)", RS10]
+  asvs: ["V3"]
+  api: []
+  status: untested
+  rationale: "None set in code"
+
+- id: H-11
+  title: "Declared MIME type is trusted; content is not checked against magic bytes"
+  priority: medium
+  stride: [T]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", INP17]
+    - ["RoomStudio API", AC06]
+  asvs: ["V5"]
+  api: []
+  status: untested
+  rationale: "MIME taken from the data URL header"
+
+- id: H-12
+  title: "Unsafe consumption of SwarmUI: unbounded image downloads; the status check follows redirects"
+  priority: medium
+  stride: [D, T]
+  elements: ["RoomStudio API", "SwarmUI returns images to API"]
+  threats:
+    - ["SwarmUI returns images to API", RS12]
+    - ["RoomStudio API", DO02]
+  asvs: ["V4"]
+  api: ["API10"]
+  status: untested
+  rationale: "image_response.content, follow_redirects=True"
+
+- id: H-13
+  title: "Agent workflow can run without approval, be approved twice, replayed, or run on another user's plan"
+  priority: medium
+  stride: [T, E]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", RS04]
+  asvs: []
+  api: ["API5"]
+  other: ["ASI02:2026 Tool Misuse and Exploitation"]
+  status: untested
+  rationale: "State machine across /approve and /execute"
+
+- id: H-14
+  title: "Argument injection into the InSpatio subprocess through user-controlled values"
+  priority: medium
+  stride: [T, E]
+  elements: ["InSpatio worker"]
+  threats:
+    - ["InSpatio worker", INP41]
+    - ["InSpatio worker", INP31]
+  asvs: ["V1"]
+  api: []
+  status: untested
+  rationale: "trajectory and other job fields reach the command"
+
+- id: H-15
+  title: "Path traversal or odd IDs in path parameters reach the file system"
+  priority: low
+  stride: [I, T]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", HA01]
+    - ["RoomStudio API", INP11]
+  asvs: ["V5"]
+  api: ["API1"]
+  status: untested
+  rationale: "IDs map to files"
+
+- id: H-16
+  title: "torch.hub.load runs hubconf.py from a local checkout; weights are not hash-pinned"
+  priority: medium
+  stride: [T, E]
+  elements: ["DINOv3 vision", "Model weights and checkouts"]
+  threats:
+    - ["DINOv3 vision", RS05]
+    - ["Model weights and checkouts", RS05]
+  asvs: ["V15"]
+  api: []
+  status: untested
+  rationale: "Code and weights trusted from disk"
+
+- id: H-17
+  title: "The Vite dev server gets exposed through the tunnel instead of a production build"
+  priority: medium
+  stride: [I]
+  elements: ["Frontend server (Vite)"]
+  threats:
+    - ["Frontend server (Vite)", RS08]
+  asvs: ["V13"]
+  api: ["API8"]
+  status: untested
+  rationale: "npm run dev in the README"
+
+- id: H-18
+  title: "No security event logging (failed auth, rejected uploads, rate-limit hits)"
+  priority: medium
+  stride: [R]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", RS06]
+  asvs: ["V16"]
+  api: []
+  status: untested
+  rationale: "No security logger found"
+
+- id: H-19
+  title: "CI uses actions pinned by tag, not commit SHA; no Dependabot"
+  priority: low
+  stride: [T]
+  elements: ["GitHub and CI"]
+  threats:
+    - ["GitHub and CI", RS07]
+  asvs: []
+  api: []
+  other: ["OpenSSF Scorecard: Pinned-Dependencies"]
+  status: untested
+  rationale: "actions/checkout@v7 etc."
+
+- id: H-20
+  title: "SQL is built safely everywhere"
+  priority: low
+  stride: [T]
+  elements: ["RoomStudio API"]
+  threats:
+    - ["RoomStudio API", RS09]
+  asvs: ["V1"]
+  api: ["API8"]
+  status: untested
+  rationale: "room_store.py uses parameters in the parts I read; verify all"

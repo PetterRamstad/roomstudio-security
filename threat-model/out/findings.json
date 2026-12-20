@@ -1,0 +1,3432 @@
+[
+  {
+    "description": "Authentication Abuse/ByPass",
+    "severity": "Medium",
+    "sid": "AA01",
+    "stride": "S",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Authentication Abuse/ByPass",
+    "severity": "Medium",
+    "sid": "AA01",
+    "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Authentication Abuse/ByPass",
+    "severity": "Medium",
+    "sid": "AA01",
+    "stride": "S",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Authentication Abuse/ByPass",
+    "severity": "Medium",
+    "sid": "AA01",
+    "stride": "S",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Authentication Abuse/ByPass",
+    "severity": "Medium",
+    "sid": "AA01",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Authentication Abuse/ByPass",
+    "severity": "Medium",
+    "sid": "AA01",
+    "stride": "S",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Authentication Abuse/ByPass",
+    "severity": "Medium",
+    "sid": "AA01",
+    "stride": "S",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Authentication Abuse/ByPass",
+    "severity": "Medium",
+    "sid": "AA01",
+    "stride": "S",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Principal Spoof",
+    "severity": "Medium",
+    "sid": "AA02",
+    "stride": "S",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Principal Spoof",
+    "severity": "Medium",
+    "sid": "AA02",
+    "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Principal Spoof",
+    "severity": "Medium",
+    "sid": "AA02",
+    "stride": "S",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Principal Spoof",
+    "severity": "Medium",
+    "sid": "AA02",
+    "stride": "S",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Principal Spoof",
+    "severity": "Medium",
+    "sid": "AA02",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Principal Spoof",
+    "severity": "Medium",
+    "sid": "AA02",
+    "stride": "S",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Principal Spoof",
+    "severity": "Medium",
+    "sid": "AA02",
+    "stride": "S",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Principal Spoof",
+    "severity": "Medium",
+    "sid": "AA02",
+    "stride": "S",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Exploitation of Trusted Credentials",
+    "severity": "High",
+    "sid": "AA03",
+    "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Exploitation of Trusted Credentials",
+    "severity": "High",
+    "sid": "AA03",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Exploitation of Trusted Credentials",
+    "severity": "High",
+    "sid": "AA03",
+    "stride": "S",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Exploitation of Trusted Credentials",
+    "severity": "High",
+    "sid": "AA03",
+    "stride": "S",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Exploiting Trust in Client",
+    "severity": "High",
+    "sid": "AA04",
+    "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Exploiting Trust in Client",
+    "severity": "High",
+    "sid": "AA04",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Exploiting Trust in Client",
+    "severity": "High",
+    "sid": "AA04",
+    "stride": "S",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Exploiting Trust in Client",
+    "severity": "High",
+    "sid": "AA04",
+    "stride": "S",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "Artifact store"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "Model weights and checkouts"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "SQLite database"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "API calls DINOv3 vision"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "API reads and writes SQLite"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "API sends uploaded images to Pillow"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "API starts InSpatio worker"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "API stores and serves artifacts"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "DINOv3 vision loads model code and weights"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Dependency install from package registries"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Frontend calls API"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Frontend server serves the app"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Internet attacker probes exposed service"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Invited user requests over tailnet"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Malicious website cross-origin request"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Owner pushes to GitHub and CI"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Owner uses the frontend"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "SwarmUI returns images to API"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Tailscale Serve proxies to loopback"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Tailscale Serve responds to invited user"
+  },
+  {
+    "description": "Using Malicious Files",
+    "severity": "Very High",
+    "sid": "AC06",
+    "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Using Malicious Files",
+    "severity": "Very High",
+    "sid": "AC06",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Using Malicious Files",
+    "severity": "Very High",
+    "sid": "AC06",
+    "stride": "E",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Using Malicious Files",
+    "severity": "Very High",
+    "sid": "AC06",
+    "stride": "E",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Exploiting Incorrectly Configured Access Control Security Levels",
+    "severity": "Medium",
+    "sid": "AC07",
+    "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Exploiting Incorrectly Configured Access Control Security Levels",
+    "severity": "Medium",
+    "sid": "AC07",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Exploiting Incorrectly Configured Access Control Security Levels",
+    "severity": "Medium",
+    "sid": "AC07",
+    "stride": "E",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Exploiting Incorrectly Configured Access Control Security Levels",
+    "severity": "Medium",
+    "sid": "AC07",
+    "stride": "E",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Manipulate Registry Information",
+    "severity": "Medium",
+    "sid": "AC08",
+    "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Manipulate Registry Information",
+    "severity": "Medium",
+    "sid": "AC08",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Manipulate Registry Information",
+    "severity": "Medium",
+    "sid": "AC08",
+    "stride": "E",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Manipulate Registry Information",
+    "severity": "Medium",
+    "sid": "AC08",
+    "stride": "E",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Functionality Misuse",
+    "severity": "Medium",
+    "sid": "AC09",
+    "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Functionality Misuse",
+    "severity": "Medium",
+    "sid": "AC09",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Functionality Misuse",
+    "severity": "Medium",
+    "sid": "AC09",
+    "stride": "E",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Functionality Misuse",
+    "severity": "Medium",
+    "sid": "AC09",
+    "stride": "E",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Session Credential Falsification through Manipulation",
+    "severity": "Medium",
+    "sid": "AC11",
+    "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Session Credential Falsification through Manipulation",
+    "severity": "Medium",
+    "sid": "AC11",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Session Credential Falsification through Manipulation",
+    "severity": "Medium",
+    "sid": "AC11",
+    "stride": "E",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Session Credential Falsification through Manipulation",
+    "severity": "Medium",
+    "sid": "AC11",
+    "stride": "E",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Privilege Escalation",
+    "severity": "High",
+    "sid": "AC12",
+    "stride": "E",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Privilege Escalation",
+    "severity": "High",
+    "sid": "AC12",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Privilege Escalation",
+    "severity": "High",
+    "sid": "AC12",
+    "stride": "E",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Privilege Escalation",
+    "severity": "High",
+    "sid": "AC12",
+    "stride": "E",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Hijacking a privileged process",
+    "severity": "Medium",
+    "sid": "AC13",
+    "stride": "E",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Hijacking a privileged process",
+    "severity": "Medium",
+    "sid": "AC13",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Hijacking a privileged process",
+    "severity": "Medium",
+    "sid": "AC13",
+    "stride": "E",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Hijacking a privileged process",
+    "severity": "Medium",
+    "sid": "AC13",
+    "stride": "E",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Catching exception throw/signal from privileged block",
+    "severity": "Very High",
+    "sid": "AC14",
+    "stride": "E",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Catching exception throw/signal from privileged block",
+    "severity": "Very High",
+    "sid": "AC14",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Catching exception throw/signal from privileged block",
+    "severity": "Very High",
+    "sid": "AC14",
+    "stride": "E",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Catching exception throw/signal from privileged block",
+    "severity": "Very High",
+    "sid": "AC14",
+    "stride": "E",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Schema Poisoning",
+    "severity": "High",
+    "sid": "AC15",
+    "stride": "E",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Schema Poisoning",
+    "severity": "High",
+    "sid": "AC15",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Schema Poisoning",
+    "severity": "High",
+    "sid": "AC15",
+    "stride": "E",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Schema Poisoning",
+    "severity": "High",
+    "sid": "AC15",
+    "stride": "E",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Session Credential Falsification through Prediction",
+    "severity": "High",
+    "sid": "AC16",
+    "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Session Credential Falsification through Prediction",
+    "severity": "High",
+    "sid": "AC16",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Session Credential Falsification through Prediction",
+    "severity": "High",
+    "sid": "AC16",
+    "stride": "E",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Session Credential Falsification through Prediction",
+    "severity": "High",
+    "sid": "AC16",
+    "stride": "E",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Session Hijacking - ServerSide",
+    "severity": "Very High",
+    "sid": "AC17",
+    "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Session Hijacking - ServerSide",
+    "severity": "Very High",
+    "sid": "AC17",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Session Hijacking - ServerSide",
+    "severity": "Very High",
+    "sid": "AC17",
+    "stride": "E",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Session Hijacking - ServerSide",
+    "severity": "Very High",
+    "sid": "AC17",
+    "stride": "E",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Session Hijacking - ClientSide",
+    "severity": "Very High",
+    "sid": "AC18",
+    "stride": "E",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Session Hijacking - ClientSide",
+    "severity": "Very High",
+    "sid": "AC18",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Session Hijacking - ClientSide",
+    "severity": "Very High",
+    "sid": "AC18",
+    "stride": "E",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Session Hijacking - ClientSide",
+    "severity": "Very High",
+    "sid": "AC18",
+    "stride": "E",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Reusing Session IDs (aka Session Replay) - ServerSide",
+    "severity": "High",
+    "sid": "AC19",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Reusing Session IDs (aka Session Replay) - ClientSide",
+    "severity": "High",
+    "sid": "AC20",
+    "stride": "E",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Reusing Session IDs (aka Session Replay) - ClientSide",
+    "severity": "High",
+    "sid": "AC20",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Reusing Session IDs (aka Session Replay) - ClientSide",
+    "severity": "High",
+    "sid": "AC20",
+    "stride": "E",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Reusing Session IDs (aka Session Replay) - ClientSide",
+    "severity": "High",
+    "sid": "AC20",
+    "stride": "E",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Cross Site Request Forgery",
+    "severity": "Very High",
+    "sid": "AC21",
+    "stride": "E",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Cross Site Request Forgery",
+    "severity": "Very High",
+    "sid": "AC21",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Cross Site Request Forgery",
+    "severity": "Very High",
+    "sid": "AC21",
+    "stride": "E",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Cross Site Request Forgery",
+    "severity": "Very High",
+    "sid": "AC21",
+    "stride": "E",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Credentials Disclosure",
+    "severity": "High",
+    "sid": "AC23",
+    "stride": "E",
+    "target": "Frontend calls API"
+  },
+  {
+    "description": "Credentials Disclosure",
+    "severity": "High",
+    "sid": "AC23",
+    "stride": "E",
+    "target": "Internet attacker probes exposed service"
+  },
+  {
+    "description": "Credentials Disclosure",
+    "severity": "High",
+    "sid": "AC23",
+    "stride": "E",
+    "target": "Invited user requests over tailnet"
+  },
+  {
+    "description": "Credentials Disclosure",
+    "severity": "High",
+    "sid": "AC23",
+    "stride": "E",
+    "target": "Tailscale Serve proxies to loopback"
+  },
+  {
+    "description": "Session Sidejacking",
+    "severity": "High",
+    "sid": "CR01",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Cross Site Tracing",
+    "severity": "Very High",
+    "sid": "CR02",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Dictionary-based Password Attack",
+    "severity": "High",
+    "sid": "CR03",
+    "stride": "S",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Dictionary-based Password Attack",
+    "severity": "High",
+    "sid": "CR03",
+    "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Dictionary-based Password Attack",
+    "severity": "High",
+    "sid": "CR03",
+    "stride": "S",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Dictionary-based Password Attack",
+    "severity": "High",
+    "sid": "CR03",
+    "stride": "S",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Dictionary-based Password Attack",
+    "severity": "High",
+    "sid": "CR03",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Dictionary-based Password Attack",
+    "severity": "High",
+    "sid": "CR03",
+    "stride": "S",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Dictionary-based Password Attack",
+    "severity": "High",
+    "sid": "CR03",
+    "stride": "S",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Dictionary-based Password Attack",
+    "severity": "High",
+    "sid": "CR03",
+    "stride": "S",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Session Credential Falsification through Forging",
+    "severity": "Medium",
+    "sid": "CR04",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Encryption Brute Forcing",
+    "severity": "Low",
+    "sid": "CR05",
+    "stride": "S",
+    "target": "Artifact store"
+  },
+  {
+    "description": "Encryption Brute Forcing",
+    "severity": "Low",
+    "sid": "CR05",
+    "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Encryption Brute Forcing",
+    "severity": "Low",
+    "sid": "CR05",
+    "stride": "S",
+    "target": "Model weights and checkouts"
+  },
+  {
+    "description": "Encryption Brute Forcing",
+    "severity": "Low",
+    "sid": "CR05",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Encryption Brute Forcing",
+    "severity": "Low",
+    "sid": "CR05",
+    "stride": "S",
+    "target": "SQLite database"
+  },
+  {
+    "description": "Encryption Brute Forcing",
+    "severity": "Low",
+    "sid": "CR05",
+    "stride": "S",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Encryption Brute Forcing",
+    "severity": "Low",
+    "sid": "CR05",
+    "stride": "S",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "API calls DINOv3 vision"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "API reads and writes SQLite"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "API sends uploaded images to Pillow"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "API starts InSpatio worker"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "API stores and serves artifacts"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "DINOv3 vision loads model code and weights"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Dependency install from package registries"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Frontend calls API"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Frontend server serves the app"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Internet attacker probes exposed service"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Malicious website cross-origin request"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Owner pushes to GitHub and CI"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Owner uses the frontend"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "SwarmUI returns images to API"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Tailscale Serve proxies to loopback"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "API calls DINOv3 vision"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "API reads and writes SQLite"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "API sends uploaded images to Pillow"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "API starts InSpatio worker"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "API stores and serves artifacts"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "DINOv3 vision loads model code and weights"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Frontend calls API"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Frontend server serves the app"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Malicious website cross-origin request"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Owner uses the frontend"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "SwarmUI returns images to API"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Tailscale Serve proxies to loopback"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "API calls DINOv3 vision"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "API reads and writes SQLite"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "API sends uploaded images to Pillow"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "API starts InSpatio worker"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "API stores and serves artifacts"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "DINOv3 vision loads model code and weights"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Dependency install from package registries"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Frontend calls API"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Frontend server serves the app"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Internet attacker probes exposed service"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Invited user requests over tailnet"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Malicious website cross-origin request"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Owner pushes to GitHub and CI"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Owner uses the frontend"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "SwarmUI returns images to API"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Tailscale Serve proxies to loopback"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Tailscale Serve responds to invited user"
+  },
+  {
+    "description": "Double Encoding",
+    "severity": "Medium",
+    "sid": "DE02",
+    "stride": "I",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Double Encoding",
+    "severity": "Medium",
+    "sid": "DE02",
+    "stride": "I",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Double Encoding",
+    "severity": "Medium",
+    "sid": "DE02",
+    "stride": "I",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Double Encoding",
+    "severity": "Medium",
+    "sid": "DE02",
+    "stride": "I",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Double Encoding",
+    "severity": "Medium",
+    "sid": "DE02",
+    "stride": "I",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Double Encoding",
+    "severity": "Medium",
+    "sid": "DE02",
+    "stride": "I",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Double Encoding",
+    "severity": "Medium",
+    "sid": "DE02",
+    "stride": "I",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Double Encoding",
+    "severity": "Medium",
+    "sid": "DE02",
+    "stride": "I",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "API calls DINOv3 vision"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "API reads and writes SQLite"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "API sends uploaded images to Pillow"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "API starts InSpatio worker"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "API stores and serves artifacts"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "DINOv3 vision loads model code and weights"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Dependency install from package registries"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Frontend calls API"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Frontend server serves the app"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Internet attacker probes exposed service"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Malicious website cross-origin request"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Owner pushes to GitHub and CI"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Owner uses the frontend"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "SwarmUI returns images to API"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Tailscale Serve proxies to loopback"
+  },
+  {
+    "description": "Audit Log Manipulation",
+    "severity": "High",
+    "sid": "DE04",
+    "stride": "R",
+    "target": "Artifact store"
+  },
+  {
+    "description": "Audit Log Manipulation",
+    "severity": "High",
+    "sid": "DE04",
+    "stride": "R",
+    "target": "Model weights and checkouts"
+  },
+  {
+    "description": "Audit Log Manipulation",
+    "severity": "High",
+    "sid": "DE04",
+    "stride": "R",
+    "target": "SQLite database"
+  },
+  {
+    "description": "Flooding",
+    "severity": "Medium",
+    "sid": "DO01",
+    "stride": "D",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Flooding",
+    "severity": "Medium",
+    "sid": "DO01",
+    "stride": "D",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Flooding",
+    "severity": "Medium",
+    "sid": "DO01",
+    "stride": "D",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Flooding",
+    "severity": "Medium",
+    "sid": "DO01",
+    "stride": "D",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Flooding",
+    "severity": "Medium",
+    "sid": "DO01",
+    "stride": "D",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Flooding",
+    "severity": "Medium",
+    "sid": "DO01",
+    "stride": "D",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Flooding",
+    "severity": "Medium",
+    "sid": "DO01",
+    "stride": "D",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Flooding",
+    "severity": "Medium",
+    "sid": "DO01",
+    "stride": "D",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "Artifact store"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "Model weights and checkouts"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "SQLite database"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "API calls DINOv3 vision"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "API reads and writes SQLite"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "API sends uploaded images to Pillow"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "API starts InSpatio worker"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "API stores and serves artifacts"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "DINOv3 vision loads model code and weights"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Frontend calls API"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Frontend server serves the app"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Owner uses the frontend"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "SwarmUI returns images to API"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Tailscale Serve proxies to loopback"
+  },
+  {
+    "description": "Excavation",
+    "severity": "Medium",
+    "sid": "DS01",
+    "stride": "I",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Excavation",
+    "severity": "Medium",
+    "sid": "DS01",
+    "stride": "I",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Excavation",
+    "severity": "Medium",
+    "sid": "DS01",
+    "stride": "I",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Excavation",
+    "severity": "Medium",
+    "sid": "DS01",
+    "stride": "I",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Footprinting",
+    "severity": "Very Low",
+    "sid": "DS03",
+    "stride": "I",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Footprinting",
+    "severity": "Very Low",
+    "sid": "DS03",
+    "stride": "I",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Footprinting",
+    "severity": "Very Low",
+    "sid": "DS03",
+    "stride": "I",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Footprinting",
+    "severity": "Very Low",
+    "sid": "DS03",
+    "stride": "I",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "XSS Targeting Error Pages",
+    "severity": "Medium",
+    "sid": "DS04",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XSS Targeting Error Pages",
+    "severity": "Medium",
+    "sid": "DS04",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "XSS Targeting Error Pages",
+    "severity": "Medium",
+    "sid": "DS04",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "XSS Targeting Error Pages",
+    "severity": "Medium",
+    "sid": "DS04",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "API calls DINOv3 vision"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "API reads and writes SQLite"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "API sends uploaded images to Pillow"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "API starts InSpatio worker"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "API stores and serves artifacts"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "DINOv3 vision loads model code and weights"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Dependency install from package registries"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Frontend calls API"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Frontend server serves the app"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Internet attacker probes exposed service"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Invited user requests over tailnet"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Owner pushes to GitHub and CI"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Owner uses the frontend"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "SwarmUI returns images to API"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Tailscale Serve proxies to loopback"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Tailscale Serve responds to invited user"
+  },
+  {
+    "description": "Path Traversal",
+    "severity": "Very High",
+    "sid": "HA01",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Path Traversal",
+    "severity": "Very High",
+    "sid": "HA01",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Path Traversal",
+    "severity": "Very High",
+    "sid": "HA01",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Path Traversal",
+    "severity": "Very High",
+    "sid": "HA01",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Web Application Fingerprinting",
+    "severity": "Low",
+    "sid": "HA03",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Web Application Fingerprinting",
+    "severity": "Low",
+    "sid": "HA03",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Web Application Fingerprinting",
+    "severity": "Low",
+    "sid": "HA03",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Web Application Fingerprinting",
+    "severity": "Low",
+    "sid": "HA03",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Overflow Buffers",
+    "severity": "Very High",
+    "sid": "INP02",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Overflow Buffers",
+    "severity": "Very High",
+    "sid": "INP02",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Overflow Buffers",
+    "severity": "Very High",
+    "sid": "INP02",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Overflow Buffers",
+    "severity": "Very High",
+    "sid": "INP02",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Server Side Include (SSI) Injection",
+    "severity": "High",
+    "sid": "INP03",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Server Side Include (SSI) Injection",
+    "severity": "High",
+    "sid": "INP03",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Server Side Include (SSI) Injection",
+    "severity": "High",
+    "sid": "INP03",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Server Side Include (SSI) Injection",
+    "severity": "High",
+    "sid": "INP03",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "HTTP Request Splitting",
+    "severity": "High",
+    "sid": "INP04",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "HTTP Request Splitting",
+    "severity": "High",
+    "sid": "INP04",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "HTTP Request Splitting",
+    "severity": "High",
+    "sid": "INP04",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Command Line Execution through SQL Injection",
+    "severity": "Very High",
+    "sid": "INP05",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Command Line Execution through SQL Injection",
+    "severity": "Very High",
+    "sid": "INP05",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Command Line Execution through SQL Injection",
+    "severity": "Very High",
+    "sid": "INP05",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Command Line Execution through SQL Injection",
+    "severity": "Very High",
+    "sid": "INP05",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Buffer Manipulation",
+    "severity": "Very High",
+    "sid": "INP07",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Buffer Manipulation",
+    "severity": "Very High",
+    "sid": "INP07",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Buffer Manipulation",
+    "severity": "Very High",
+    "sid": "INP07",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Buffer Manipulation",
+    "severity": "Very High",
+    "sid": "INP07",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Format String Injection",
+    "severity": "High",
+    "sid": "INP08",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Format String Injection",
+    "severity": "High",
+    "sid": "INP08",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Format String Injection",
+    "severity": "High",
+    "sid": "INP08",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Format String Injection",
+    "severity": "High",
+    "sid": "INP08",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Format String Injection",
+    "severity": "High",
+    "sid": "INP08",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Format String Injection",
+    "severity": "High",
+    "sid": "INP08",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Format String Injection",
+    "severity": "High",
+    "sid": "INP08",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Format String Injection",
+    "severity": "High",
+    "sid": "INP08",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "LDAP Injection",
+    "severity": "High",
+    "sid": "INP09",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "LDAP Injection",
+    "severity": "High",
+    "sid": "INP09",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "LDAP Injection",
+    "severity": "High",
+    "sid": "INP09",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "LDAP Injection",
+    "severity": "High",
+    "sid": "INP09",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Parameter Injection",
+    "severity": "Medium",
+    "sid": "INP10",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Parameter Injection",
+    "severity": "Medium",
+    "sid": "INP10",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Parameter Injection",
+    "severity": "Medium",
+    "sid": "INP10",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Parameter Injection",
+    "severity": "Medium",
+    "sid": "INP10",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Relative Path Traversal",
+    "severity": "High",
+    "sid": "INP11",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Relative Path Traversal",
+    "severity": "High",
+    "sid": "INP11",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Relative Path Traversal",
+    "severity": "High",
+    "sid": "INP11",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Relative Path Traversal",
+    "severity": "High",
+    "sid": "INP11",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Client-side Injection-induced Buffer Overflow",
+    "severity": "High",
+    "sid": "INP12",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Client-side Injection-induced Buffer Overflow",
+    "severity": "High",
+    "sid": "INP12",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Client-side Injection-induced Buffer Overflow",
+    "severity": "High",
+    "sid": "INP12",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Client-side Injection-induced Buffer Overflow",
+    "severity": "High",
+    "sid": "INP12",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Command Delimiters",
+    "severity": "High",
+    "sid": "INP13",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Command Delimiters",
+    "severity": "High",
+    "sid": "INP13",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Command Delimiters",
+    "severity": "High",
+    "sid": "INP13",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Command Delimiters",
+    "severity": "High",
+    "sid": "INP13",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Input Data Manipulation",
+    "severity": "Medium",
+    "sid": "INP14",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Input Data Manipulation",
+    "severity": "Medium",
+    "sid": "INP14",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Input Data Manipulation",
+    "severity": "Medium",
+    "sid": "INP14",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Input Data Manipulation",
+    "severity": "Medium",
+    "sid": "INP14",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Input Data Manipulation",
+    "severity": "Medium",
+    "sid": "INP14",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Input Data Manipulation",
+    "severity": "Medium",
+    "sid": "INP14",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Input Data Manipulation",
+    "severity": "Medium",
+    "sid": "INP14",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Input Data Manipulation",
+    "severity": "Medium",
+    "sid": "INP14",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "PHP Remote File Inclusion",
+    "severity": "High",
+    "sid": "INP16",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "PHP Remote File Inclusion",
+    "severity": "High",
+    "sid": "INP16",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "PHP Remote File Inclusion",
+    "severity": "High",
+    "sid": "INP16",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "PHP Remote File Inclusion",
+    "severity": "High",
+    "sid": "INP16",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "XSS Using MIME Type Mismatch",
+    "severity": "Medium",
+    "sid": "INP17",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XSS Using MIME Type Mismatch",
+    "severity": "Medium",
+    "sid": "INP17",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "XSS Using MIME Type Mismatch",
+    "severity": "Medium",
+    "sid": "INP17",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "XSS Using MIME Type Mismatch",
+    "severity": "Medium",
+    "sid": "INP17",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Fuzzing and observing application log data/errors for application mapping",
+    "severity": "Low",
+    "sid": "INP18",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Fuzzing and observing application log data/errors for application mapping",
+    "severity": "Low",
+    "sid": "INP18",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Fuzzing and observing application log data/errors for application mapping",
+    "severity": "Low",
+    "sid": "INP18",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Fuzzing and observing application log data/errors for application mapping",
+    "severity": "Low",
+    "sid": "INP18",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "XML External Entities Blowup",
+    "severity": "Medium",
+    "sid": "INP19",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XML External Entities Blowup",
+    "severity": "Medium",
+    "sid": "INP19",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "XML External Entities Blowup",
+    "severity": "Medium",
+    "sid": "INP19",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "XML External Entities Blowup",
+    "severity": "Medium",
+    "sid": "INP19",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "iFrame Overlay",
+    "severity": "High",
+    "sid": "INP20",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "iFrame Overlay",
+    "severity": "High",
+    "sid": "INP20",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "iFrame Overlay",
+    "severity": "High",
+    "sid": "INP20",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "iFrame Overlay",
+    "severity": "High",
+    "sid": "INP20",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "DTD Injection",
+    "severity": "Medium",
+    "sid": "INP21",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "DTD Injection",
+    "severity": "Medium",
+    "sid": "INP21",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "DTD Injection",
+    "severity": "Medium",
+    "sid": "INP21",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "DTD Injection",
+    "severity": "Medium",
+    "sid": "INP21",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "XML Attribute Blowup",
+    "severity": "High",
+    "sid": "INP22",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XML Attribute Blowup",
+    "severity": "High",
+    "sid": "INP22",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "XML Attribute Blowup",
+    "severity": "High",
+    "sid": "INP22",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "XML Attribute Blowup",
+    "severity": "High",
+    "sid": "INP22",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "File Content Injection",
+    "severity": "Very High",
+    "sid": "INP23",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "File Content Injection",
+    "severity": "Very High",
+    "sid": "INP23",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "File Content Injection",
+    "severity": "Very High",
+    "sid": "INP23",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "File Content Injection",
+    "severity": "Very High",
+    "sid": "INP23",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Filter Failure through Buffer Overflow",
+    "severity": "High",
+    "sid": "INP24",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Filter Failure through Buffer Overflow",
+    "severity": "High",
+    "sid": "INP24",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Filter Failure through Buffer Overflow",
+    "severity": "High",
+    "sid": "INP24",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Filter Failure through Buffer Overflow",
+    "severity": "High",
+    "sid": "INP24",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Resource Injection",
+    "severity": "High",
+    "sid": "INP25",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Resource Injection",
+    "severity": "High",
+    "sid": "INP25",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Resource Injection",
+    "severity": "High",
+    "sid": "INP25",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Resource Injection",
+    "severity": "High",
+    "sid": "INP25",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Code Injection",
+    "severity": "High",
+    "sid": "INP26",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Code Injection",
+    "severity": "High",
+    "sid": "INP26",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Code Injection",
+    "severity": "High",
+    "sid": "INP26",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Code Injection",
+    "severity": "High",
+    "sid": "INP26",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "XSS Targeting HTML Attributes",
+    "severity": "Medium",
+    "sid": "INP27",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "XSS Targeting HTML Attributes",
+    "severity": "Medium",
+    "sid": "INP27",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "XSS Targeting HTML Attributes",
+    "severity": "Medium",
+    "sid": "INP27",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "XSS Targeting HTML Attributes",
+    "severity": "Medium",
+    "sid": "INP27",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "XSS Targeting URI Placeholders",
+    "severity": "High",
+    "sid": "INP28",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "XSS Targeting URI Placeholders",
+    "severity": "High",
+    "sid": "INP28",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XSS Targeting URI Placeholders",
+    "severity": "High",
+    "sid": "INP28",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "XSS Targeting URI Placeholders",
+    "severity": "High",
+    "sid": "INP28",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "XSS Targeting URI Placeholders",
+    "severity": "High",
+    "sid": "INP28",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "XSS Targeting URI Placeholders",
+    "severity": "High",
+    "sid": "INP28",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "XSS Targeting URI Placeholders",
+    "severity": "High",
+    "sid": "INP28",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "XSS Targeting URI Placeholders",
+    "severity": "High",
+    "sid": "INP28",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "XSS Using Doubled Characters",
+    "severity": "Medium",
+    "sid": "INP29",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "XSS Using Doubled Characters",
+    "severity": "Medium",
+    "sid": "INP29",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XSS Using Doubled Characters",
+    "severity": "Medium",
+    "sid": "INP29",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "XSS Using Doubled Characters",
+    "severity": "Medium",
+    "sid": "INP29",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "XSS Using Doubled Characters",
+    "severity": "Medium",
+    "sid": "INP29",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "XSS Using Doubled Characters",
+    "severity": "Medium",
+    "sid": "INP29",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "XSS Using Doubled Characters",
+    "severity": "Medium",
+    "sid": "INP29",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "XSS Using Doubled Characters",
+    "severity": "Medium",
+    "sid": "INP29",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "XSS Using Invalid Characters",
+    "severity": "Medium",
+    "sid": "INP30",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "XSS Using Invalid Characters",
+    "severity": "Medium",
+    "sid": "INP30",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "XSS Using Invalid Characters",
+    "severity": "Medium",
+    "sid": "INP30",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "XSS Using Invalid Characters",
+    "severity": "Medium",
+    "sid": "INP30",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Command Injection",
+    "severity": "High",
+    "sid": "INP31",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Command Injection",
+    "severity": "High",
+    "sid": "INP31",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Command Injection",
+    "severity": "High",
+    "sid": "INP31",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Command Injection",
+    "severity": "High",
+    "sid": "INP31",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "XML Injection",
+    "severity": "High",
+    "sid": "INP32",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "XML Injection",
+    "severity": "High",
+    "sid": "INP32",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "XML Injection",
+    "severity": "High",
+    "sid": "INP32",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "XML Injection",
+    "severity": "High",
+    "sid": "INP32",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Remote Code Inclusion",
+    "severity": "High",
+    "sid": "INP33",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Remote Code Inclusion",
+    "severity": "High",
+    "sid": "INP33",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Remote Code Inclusion",
+    "severity": "High",
+    "sid": "INP33",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Remote Code Inclusion",
+    "severity": "High",
+    "sid": "INP33",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "SOAP Array Overflow",
+    "severity": "High",
+    "sid": "INP34",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "SOAP Array Overflow",
+    "severity": "High",
+    "sid": "INP34",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "SOAP Array Overflow",
+    "severity": "High",
+    "sid": "INP34",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "SOAP Array Overflow",
+    "severity": "High",
+    "sid": "INP34",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Leverage Alternate Encoding",
+    "severity": "High",
+    "sid": "INP35",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Leverage Alternate Encoding",
+    "severity": "High",
+    "sid": "INP35",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Leverage Alternate Encoding",
+    "severity": "High",
+    "sid": "INP35",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Leverage Alternate Encoding",
+    "severity": "High",
+    "sid": "INP35",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "HTTP Response Smuggling",
+    "severity": "Medium",
+    "sid": "INP36",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "HTTP Response Smuggling",
+    "severity": "Medium",
+    "sid": "INP36",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "HTTP Response Smuggling",
+    "severity": "Medium",
+    "sid": "INP36",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "HTTP Response Smuggling",
+    "severity": "Medium",
+    "sid": "INP36",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "HTTP Request Smuggling",
+    "severity": "High",
+    "sid": "INP37",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "HTTP Request Smuggling",
+    "severity": "High",
+    "sid": "INP37",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "HTTP Request Smuggling",
+    "severity": "High",
+    "sid": "INP37",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "HTTP Request Smuggling",
+    "severity": "High",
+    "sid": "INP37",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "DOM-Based XSS",
+    "severity": "Very High",
+    "sid": "INP38",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Reflected XSS",
+    "severity": "Very High",
+    "sid": "INP39",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Stored XSS",
+    "severity": "Very High",
+    "sid": "INP40",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Argument Injection",
+    "severity": "High",
+    "sid": "INP41",
+    "stride": "T",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Argument Injection",
+    "severity": "High",
+    "sid": "INP41",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Argument Injection",
+    "severity": "High",
+    "sid": "INP41",
+    "stride": "T",
+    "target": "InSpatio worker"
+  },
+  {
+    "description": "Argument Injection",
+    "severity": "High",
+    "sid": "INP41",
+    "stride": "T",
+    "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Loopback trust bypassed through a local reverse proxy",
+    "severity": "Very High",
+    "sid": "RS01",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "DNS rebinding lets a hostile page reach the loopback API as same-origin",
+    "severity": "Medium",
+    "sid": "RS02",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Uploaded photos keep EXIF metadata, including GPS location",
+    "severity": "Medium",
+    "sid": "RS03",
+    "stride": "I",
+    "target": "Artifact store"
+  },
+  {
+    "description": "Agent workflow steps run out of order, twice, or on another user's plan",
+    "severity": "Medium",
+    "sid": "RS04",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Model code and weights are trusted from disk without integrity checks",
+    "severity": "High",
+    "sid": "RS05",
+    "stride": "E",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Model code and weights are trusted from disk without integrity checks",
+    "severity": "High",
+    "sid": "RS05",
+    "stride": "E",
+    "target": "Model weights and checkouts"
+  },
+  {
+    "description": "No security event logging for failed authentication, rejected uploads or rate limits",
+    "severity": "Medium",
+    "sid": "RS06",
+    "stride": "R",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "CI workflows depend on actions pinned by tag and have no automated dependency updates",
+    "severity": "Medium",
+    "sid": "RS07",
+    "stride": "T",
+    "target": "GitHub and CI"
+  },
+  {
+    "description": "Development server exposed through the tunnel instead of a production build",
+    "severity": "Medium",
+    "sid": "RS08",
+    "stride": "I",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "SQL built from untrusted input in the room store",
+    "severity": "High",
+    "sid": "RS09",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Missing browser security headers",
+    "severity": "Medium",
+    "sid": "RS10",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Missing browser security headers",
+    "severity": "Medium",
+    "sid": "RS10",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "No object-level ownership on rooms, assets, jobs and profiles",
+    "severity": "High",
+    "sid": "RS11",
+    "stride": "I",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Unsafe consumption of SwarmUI responses (unbounded downloads, redirects followed)",
+    "severity": "Medium",
+    "sid": "RS12",
+    "stride": "D",
+    "target": "SwarmUI returns images to API"
+  },
+  {
+    "description": "XSS Targeting Non-Script Elements",
+    "severity": "Very High",
+    "sid": "SC02",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XSS Targeting Non-Script Elements",
+    "severity": "Very High",
+    "sid": "SC02",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "XSS Targeting Non-Script Elements",
+    "severity": "Very High",
+    "sid": "SC02",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "XSS Targeting Non-Script Elements",
+    "severity": "Very High",
+    "sid": "SC02",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Embedding Scripts within Scripts",
+    "severity": "High",
+    "sid": "SC03",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Embedding Scripts within Scripts",
+    "severity": "High",
+    "sid": "SC03",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Embedding Scripts within Scripts",
+    "severity": "High",
+    "sid": "SC03",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Embedding Scripts within Scripts",
+    "severity": "High",
+    "sid": "SC03",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "XSS Using Alternate Syntax",
+    "severity": "High",
+    "sid": "SC04",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XSS Using Alternate Syntax",
+    "severity": "High",
+    "sid": "SC04",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "XSS Using Alternate Syntax",
+    "severity": "High",
+    "sid": "SC04",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "XSS Using Alternate Syntax",
+    "severity": "High",
+    "sid": "SC04",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  },
+  {
+    "description": "Removing Important Client Functionality",
+    "severity": "High",
+    "sid": "SC05",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Removing Important Client Functionality",
+    "severity": "High",
+    "sid": "SC05",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Removing Important Client Functionality",
+    "severity": "High",
+    "sid": "SC05",
+    "stride": "T",
+    "target": "SwarmUI"
+  },
+  {
+    "description": "Removing Important Client Functionality",
+    "severity": "High",
+    "sid": "SC05",
+    "stride": "T",
+    "target": "Tailscale Serve"
+  }
+]

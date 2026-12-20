@@ -6,8 +6,8 @@ RoomStudio is a FastAPI and React app that turns photos of a room into an intera
 
 | Phase | Scope | Status |
 |-------|-------|--------|
-| 0 | Foundations: repo hygiene, submodule, pytest harness, SAST, dependency and secret scanning in CI | in progress |
-| 1 | Threat model | planned |
+| 0 | Foundations: repo hygiene, submodule, pytest harness, SAST, dependency and secret scanning in CI | done |
+| 1 | Threat model | done |
 | 2 | Dashboard v1 | planned |
 | 3 | Exploit tests | planned |
 | 4 | Fuzz and DAST | planned |
@@ -16,6 +16,14 @@ RoomStudio is a FastAPI and React app that turns photos of a room into an intera
 | 7 | Dashboard v2 | planned |
 
 Phase details are in the design document.
+
+## Threat model
+
+The threat model is written as code with OWASP pytm. It lists what is worth attacking, who might attack it, and 20 security hypotheses that phase 3 will test. See [threat-model/README.md](threat-model/README.md) for the details, and the data-flow diagram below.
+
+![Data-flow diagram](threat-model/out/dfd.svg)
+
+The rules for what may be tested are in [ops/rules-of-engagement.md](ops/rules-of-engagement.md).
 
 ## Running the tests
 

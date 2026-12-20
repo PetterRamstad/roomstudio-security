@@ -1,0 +1,67 @@
+name: threat-model
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  threat-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # No submodules: the model is written by hand in threat-model/tm.py and
+      # the build never reads RoomStudio files.
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
+      - name: Install tooling
+        run: pip install -r requirements-dev.txt
+
+      - name: Build threat model outputs
+        run: python threat-model/build.py threat-model/out
+
+      # dfd.svg is not compared: its bytes can differ between Graphviz versions.
+      # The DOT source, findings and model are deterministic.
+      - name: Fail if committed outputs are stale
+        run: |
+          stale=0
+          git diff --exit-code -- threat-model/out/dfd.dot threat-model/out/findings.json threat-model/out/model.json || stale=1
+          # New untracked files mean the build produced an output that is not committed.
+          # Modified files other than the three above (the SVG) are ignored on purpose.
+          untracked="$(git ls-files --others --exclude-standard -- threat-model/out)"
+          if [ -n "$untracked" ]; then echo "Untracked: $untracked"; stale=1; fi
+          if [ "$stale" -ne 0 ]; then
+            echo "::error::Committed threat model outputs are stale. Run 'python threat-model/build.py threat-model/out' and commit the changes in threat-model/out/."
+            exit 1
+          fi
+
+      - name: Upload threat model outputs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: threat-model
+          path: threat-model/out/
+          if-no-files-found: warn
+          retention-days: 30

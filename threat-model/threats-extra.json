@@ -1,0 +1,195 @@
+[
+  {
+    "SID": "RS01",
+    "target": [
+      "Server"
+    ],
+    "description": "Loopback trust bypassed through a local reverse proxy",
+    "details": "In local mode, when no API token is configured, the API treats any client connecting from 127.0.0.1 as the trusted owner and skips the bearer token check. A reverse proxy on the same machine, such as Tailscale Serve, forwards remote requests from 127.0.0.1. If such a proxy fronts the API in that configuration, the API sees every remote user as the local owner.",
+    "Likelihood Of Attack": "High",
+    "severity": "Very High",
+    "condition": "target.name == \"RoomStudio API\"",
+    "prerequisites": "The API runs in local mode (loopback clients trusted) and ROOMSTUDIO_API_TOKEN is unset (local mode still checks the token when one is set), while a proxy on the same host forwards remote traffic to it.",
+    "mitigations": "Reject any request carrying forwarding or identity headers (for example X-Forwarded-For or Tailscale-User-* headers) while local mode is on; require an API token whenever the app is reachable through a tunnel.",
+    "example": "Tailscale Serve is enabled for the invited users while RoomStudio still runs in local mode with no token set; if the bypass holds, any tailnet member can call every endpoint without a token.",
+    "references": "https://cwe.mitre.org/data/definitions/290.html, https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/, https://tailscale.com/kb/1242/tailscale-serve",
+    "stride": "S"
+  },
+  {
+    "SID": "RS02",
+    "target": [
+      "Server"
+    ],
+    "description": "DNS rebinding lets a hostile page reach the loopback API as same-origin",
+    "details": "A hostile site resolves its own hostname first to its server and then to 127.0.0.1. The browser keeps treating the page as same-origin with that hostname, so script on the page can call the local API and read the responses. If the API has no Host header allowlist, it answers requests for any hostname and the rebinding works.",
+    "Likelihood Of Attack": "Medium",
+    "severity": "Medium",
+    "condition": "target.name == \"RoomStudio API\"",
+    "prerequisites": "The owner's browser opens an attacker page while the API listens on loopback and does not check the Host header.",
+    "mitigations": "Reject requests whose Host header is not on an allowlist (for example Starlette TrustedHostMiddleware with localhost, 127.0.0.1 and the tailnet name). Require the bearer token for browser callers as well, and send CORS headers only for known origins.",
+    "example": "A page at attacker.example rebinds to 127.0.0.1:8000 and downloads the owner's room list with fetch().",
+    "references": "https://cwe.mitre.org/data/definitions/346.html, https://www.starlette.io/middleware/",
+    "stride": "E"
+  },
+  {
+    "SID": "RS03",
+    "target": [
+      "Datastore"
+    ],
+    "description": "Uploaded photos keep EXIF metadata, including GPS location",
+    "details": "If room photos are stored as the raw uploaded bytes and served back unchanged, any camera EXIF travels with them. EXIF can include GPS coordinates, device model and timestamps, so anyone who can fetch the artifact can learn where the home is.",
+    "Likelihood Of Attack": "High",
+    "severity": "Medium",
+    "condition": "target.name == \"Artifact store\"",
+    "prerequisites": "The user uploads a photo that still has EXIF, and the service stores and returns the original bytes.",
+    "mitigations": "Strip metadata on upload (re-encode the pixels without EXIF, or remove GPS tags) and store only the sanitised copy. Test that served artifacts carry no GPS tags.",
+    "example": "An invited user uploads a phone photo of the living room; if metadata is kept, the image returned by the artifact endpoint still contains the GPS latitude and longitude of the house.",
+    "references": "https://cwe.mitre.org/data/definitions/359.html, https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+    "stride": "I"
+  },
+  {
+    "SID": "RS04",
+    "target": [
+      "Server"
+    ],
+    "description": "Agent workflow steps run out of order, twice, or on another user's plan",
+    "details": "The agent workflow is a state machine across the approve and execute endpoints. If the server does not enforce the state and the plan owner on each call, a client can execute a plan that was never approved, approve it twice, replay an old approval, or act on a plan that belongs to someone else.",
+    "Likelihood Of Attack": "Medium",
+    "severity": "Medium",
+    "condition": "target.name == \"RoomStudio API\"",
+    "prerequisites": "A workflow plan exists and the caller can send approve and execute requests directly.",
+    "mitigations": "Check the current state and the plan owner server-side on every transition, make approval single-use, bind approval to the exact plan contents, and reject replays.",
+    "example": "A client posts to execute without calling approve first, or reuses a plan identifier belonging to a different user.",
+    "references": "https://cwe.mitre.org/data/definitions/841.html, https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/",
+    "stride": "T"
+  },
+  {
+    "SID": "RS05",
+    "target": [
+      "Process",
+      "Datastore"
+    ],
+    "description": "Model code and weights are trusted from disk without integrity checks",
+    "details": "torch.hub.load imports and runs hubconf.py from a local checkout. If neither the checkout nor the weights are pinned to a known commit or hash, anyone who can change the checkout or swap the weights file gets code execution in the backend process, and a tampered model changes results silently.",
+    "Likelihood Of Attack": "Low",
+    "severity": "High",
+    "condition": "target.name == \"DINOv3 vision\" or target.name == \"Model weights and checkouts\"",
+    "prerequisites": "An attacker or a compromised download can write to the checkout or the weights directory.",
+    "mitigations": "Pin the checkout to a commit and the weights to a SHA-256 hash, verify before loading, use safe tensor formats, and keep the model directories read-only for the service account.",
+    "example": "A modified hubconf.py in the local checkout runs attacker code the next time the backend starts.",
+    "references": "https://cwe.mitre.org/data/definitions/494.html, https://cwe.mitre.org/data/definitions/829.html, https://pytorch.org/docs/stable/hub.html",
+    "stride": "E"
+  },
+  {
+    "SID": "RS06",
+    "target": [
+      "Server"
+    ],
+    "description": "No security event logging for failed authentication, rejected uploads or rate limits",
+    "details": "If security-relevant events (failed token checks, rejected uploads, blocked requests) are not recorded, probing and abuse leave no trace, and the owner cannot detect an attack or reconstruct what happened afterwards.",
+    "Likelihood Of Attack": "High",
+    "severity": "Medium",
+    "condition": "target.name == \"RoomStudio API\"",
+    "prerequisites": "The service handles authentication and uploads without a dedicated security logger.",
+    "mitigations": "Log authentication failures, authorisation denials, rejected uploads and limit hits with time, source and request identifier, without logging tokens or photo contents, and keep the log where the service cannot rewrite it.",
+    "example": "Someone guesses tokens for an hour and the owner has no record of it.",
+    "references": "https://cwe.mitre.org/data/definitions/778.html, https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+    "stride": "R"
+  },
+  {
+    "SID": "RS07",
+    "target": [
+      "ExternalEntity"
+    ],
+    "description": "CI workflows depend on actions pinned by tag and have no automated dependency updates",
+    "details": "If workflows reference actions by a movable tag such as v4, the action's maintainer, or an attacker who takes over the action repository, can repoint the tag, and CI then runs the new code with the repository's token. If Dependabot is not enabled, outdated actions and packages stay unnoticed.",
+    "Likelihood Of Attack": "Low",
+    "severity": "Medium",
+    "condition": "target.name == \"GitHub and CI\"",
+    "prerequisites": "A workflow uses third-party actions by tag and the CI token can write to the repository or read secrets.",
+    "mitigations": "Pin every action to a full commit SHA, grant the CI token minimum permissions, and enable Dependabot for actions and packages.",
+    "example": "A tag of a popular action is moved to a malicious commit and the next CI run leaks the repository token.",
+    "references": "https://cwe.mitre.org/data/definitions/829.html, https://github.com/ossf/scorecard/blob/main/docs/checks.md#pinned-dependencies",
+    "stride": "T"
+  },
+  {
+    "SID": "RS08",
+    "target": [
+      "Server"
+    ],
+    "description": "Development server exposed through the tunnel instead of a production build",
+    "details": "If the server that Tailscale Serve forwards to is the Vite development server rather than a production build, remote users get development behaviour: source maps, verbose errors and a file-serving endpoint meant only for local use, plus a larger attack surface than static files.",
+    "Likelihood Of Attack": "Medium",
+    "severity": "Medium",
+    "condition": "target.name == \"Frontend server (Vite)\"",
+    "prerequisites": "The frontend is started with the development command and its port is the one published through the tunnel.",
+    "mitigations": "Serve a production build of the frontend (static files) through the tunnel, keep the development server bound to loopback and unpublished, and check for source maps in the served files.",
+    "example": "The owner follows the README, runs the development command and publishes its port; remote users can read source maps and development-only endpoints.",
+    "references": "https://cwe.mitre.org/data/definitions/489.html, https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/",
+    "stride": "I"
+  },
+  {
+    "SID": "RS09",
+    "target": [
+      "Server"
+    ],
+    "description": "SQL built from untrusted input in the room store",
+    "details": "If any query in the SQLite room store is assembled by string formatting or concatenation with request values (IDs, names, filters, sort keys) instead of bound parameters, a caller can change the query and read, alter or delete other users' rows.",
+    "Likelihood Of Attack": "Low",
+    "severity": "High",
+    "condition": "target.name == \"RoomStudio API\"",
+    "prerequisites": "A request value reaches a SQL statement without parameter binding.",
+    "mitigations": "Use parameterised queries everywhere, allowlist column and sort names that cannot be bound, and add a test that sends SQL metacharacters through every parameter that reaches the store.",
+    "example": "A room name containing a quote and a UNION clause is concatenated into a SELECT and returns rows that belong to another user.",
+    "references": "https://cwe.mitre.org/data/definitions/89.html, https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+    "stride": "T"
+  },
+  {
+    "SID": "RS10",
+    "target": [
+      "Server"
+    ],
+    "description": "Missing browser security headers",
+    "details": "If neither the API responses nor the frontend server set Content-Security-Policy, frame-ancestors (or X-Frame-Options), X-Content-Type-Options and Referrer-Policy, a browser allows framing for clickjacking, content sniffing and referrer leakage of room URLs, and there is no second line of defence if script ever gets injected.",
+    "Likelihood Of Attack": "Medium",
+    "severity": "Medium",
+    "condition": "target.name == \"RoomStudio API\" or target.name == \"Frontend server (Vite)\"",
+    "prerequisites": "A user opens RoomStudio in a browser and the responses carry none of these headers.",
+    "mitigations": "Send a restrictive CSP, frame-ancestors none, X-Content-Type-Options nosniff and a strict Referrer-Policy from the API and from whatever serves the frontend, and test the headers on every response type.",
+    "example": "A hostile page frames the RoomStudio frontend and tricks the owner into clicking a hidden control.",
+    "references": "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html, https://owasp.org/www-project-secure-headers/, https://cwe.mitre.org/data/definitions/693.html",
+    "stride": "T"
+  },
+  {
+    "SID": "RS11",
+    "target": [
+      "Server"
+    ],
+    "description": "No object-level ownership on rooms, assets, jobs and profiles",
+    "details": "If rooms, their assets, jobs and preference profiles are looked up by ID alone, with no owner recorded and checked on each request, any authenticated caller can list, read, change or delete objects that belong to another user.",
+    "Likelihood Of Attack": "High",
+    "severity": "High",
+    "condition": "target.name == \"RoomStudio API\"",
+    "prerequisites": "More than one person holds a valid token, and an object ID belonging to someone else can be listed or guessed.",
+    "mitigations": "Store an owner column for every room and the objects under it, check ownership server-side for every ID a request carries, and filter list endpoints by the caller.",
+    "example": "Invited user A lists rooms, finds user B's room ID and downloads B's living-room photos through the asset endpoint.",
+    "references": "https://cwe.mitre.org/data/definitions/639.html, https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/",
+    "stride": "I"
+  },
+  {
+    "SID": "RS12",
+    "target": [
+      "Dataflow"
+    ],
+    "description": "Unsafe consumption of SwarmUI responses (unbounded downloads, redirects followed)",
+    "details": "The API reads a generated image from SwarmUI fully into memory with no size limit, and its SwarmUI status check follows redirects. If SwarmUI is compromised, or another program answers on its port, it can return a huge or endless body that exhausts the backend's memory, or redirect the status check to an address the API should not contact.",
+    "Likelihood Of Attack": "Low",
+    "severity": "Medium",
+    "condition": "target.name == \"SwarmUI returns images to API\"",
+    "prerequisites": "SwarmUI, or whatever listens on its port, returns crafted responses.",
+    "mitigations": "Stream downloads from local services with a byte cap and reject larger bodies, check Content-Length and Content-Type before reading, turn off redirect following for local-service calls, and set timeouts on every call.",
+    "example": "A compromised SwarmUI answers an image request with a multi-gigabyte body and the backend runs out of memory.",
+    "references": "https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/, https://cwe.mitre.org/data/definitions/770.html",
+    "stride": "D"
+  }
+]
