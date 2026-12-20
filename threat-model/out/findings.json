@@ -11,6 +11,13 @@
     "severity": "Medium",
     "sid": "AA01",
     "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Authentication Abuse/ByPass",
+    "severity": "Medium",
+    "sid": "AA01",
+    "stride": "S",
     "target": "Image decoding (Pillow)"
   },
   {
@@ -60,6 +67,13 @@
     "severity": "Medium",
     "sid": "AA02",
     "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Principal Spoof",
+    "severity": "Medium",
+    "sid": "AA02",
+    "stride": "S",
     "target": "Image decoding (Pillow)"
   },
   {
@@ -102,6 +116,13 @@
     "severity": "High",
     "sid": "AA03",
     "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Exploitation of Trusted Credentials",
+    "severity": "High",
+    "sid": "AA03",
+    "stride": "S",
     "target": "RoomStudio API"
   },
   {
@@ -117,6 +138,13 @@
     "sid": "AA03",
     "stride": "S",
     "target": "Tailscale Serve"
+  },
+  {
+    "description": "Exploiting Trust in Client",
+    "severity": "High",
+    "sid": "AA04",
+    "stride": "S",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Exploiting Trust in Client",
@@ -152,6 +180,13 @@
     "sid": "AC01",
     "stride": "E",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Privilege Abuse",
@@ -263,7 +298,7 @@
     "severity": "Medium",
     "sid": "AC05",
     "stride": "S",
-    "target": "DINOv3 vision reads model weights"
+    "target": "DINOv3 vision loads model code and weights"
   },
   {
     "description": "Content Spoofing",
@@ -278,6 +313,20 @@
     "sid": "AC05",
     "stride": "S",
     "target": "Frontend calls API"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Frontend server serves the app"
   },
   {
     "description": "Content Spoofing",
@@ -333,6 +382,13 @@
     "severity": "Medium",
     "sid": "AC05",
     "stride": "S",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
     "target": "Tailscale Serve proxies to loopback"
   },
   {
@@ -347,6 +403,13 @@
     "severity": "Very High",
     "sid": "AC06",
     "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Using Malicious Files",
+    "severity": "Very High",
+    "sid": "AC06",
+    "stride": "E",
     "target": "RoomStudio API"
   },
   {
@@ -368,6 +431,13 @@
     "severity": "Medium",
     "sid": "AC07",
     "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Exploiting Incorrectly Configured Access Control Security Levels",
+    "severity": "Medium",
+    "sid": "AC07",
+    "stride": "E",
     "target": "RoomStudio API"
   },
   {
@@ -389,6 +459,13 @@
     "severity": "Medium",
     "sid": "AC08",
     "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Manipulate Registry Information",
+    "severity": "Medium",
+    "sid": "AC08",
+    "stride": "E",
     "target": "RoomStudio API"
   },
   {
@@ -410,6 +487,13 @@
     "severity": "Medium",
     "sid": "AC09",
     "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Functionality Misuse",
+    "severity": "Medium",
+    "sid": "AC09",
+    "stride": "E",
     "target": "RoomStudio API"
   },
   {
@@ -431,6 +515,13 @@
     "severity": "Medium",
     "sid": "AC11",
     "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Session Credential Falsification through Manipulation",
+    "severity": "Medium",
+    "sid": "AC11",
+    "stride": "E",
     "target": "RoomStudio API"
   },
   {
@@ -564,6 +655,13 @@
     "severity": "High",
     "sid": "AC16",
     "stride": "E",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Session Credential Falsification through Prediction",
+    "severity": "High",
+    "sid": "AC16",
+    "stride": "E",
     "target": "RoomStudio API"
   },
   {
@@ -579,6 +677,13 @@
     "sid": "AC16",
     "stride": "E",
     "target": "Tailscale Serve"
+  },
+  {
+    "description": "Session Hijacking - ServerSide",
+    "severity": "Very High",
+    "sid": "AC17",
+    "stride": "E",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Session Hijacking - ServerSide",
@@ -746,6 +851,13 @@
     "severity": "High",
     "sid": "CR03",
     "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Dictionary-based Password Attack",
+    "severity": "High",
+    "sid": "CR03",
+    "stride": "S",
     "target": "Image decoding (Pillow)"
   },
   {
@@ -802,6 +914,13 @@
     "severity": "Low",
     "sid": "CR05",
     "stride": "S",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Encryption Brute Forcing",
+    "severity": "Low",
+    "sid": "CR05",
+    "stride": "S",
     "target": "Model weights and checkouts"
   },
   {
@@ -886,7 +1005,7 @@
     "severity": "High",
     "sid": "CR06",
     "stride": "S",
-    "target": "DINOv3 vision reads model weights"
+    "target": "DINOv3 vision loads model code and weights"
   },
   {
     "description": "Communication Channel Manipulation",
@@ -901,6 +1020,20 @@
     "sid": "CR06",
     "stride": "S",
     "target": "Frontend calls API"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "Frontend server serves the app"
   },
   {
     "description": "Communication Channel Manipulation",
@@ -949,6 +1082,13 @@
     "severity": "High",
     "sid": "CR06",
     "stride": "S",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
     "target": "Tailscale Serve proxies to loopback"
   },
   {
@@ -1005,7 +1145,7 @@
     "severity": "Medium",
     "sid": "CR08",
     "stride": "S",
-    "target": "DINOv3 vision reads model weights"
+    "target": "DINOv3 vision loads model code and weights"
   },
   {
     "description": "Client-Server Protocol Manipulation",
@@ -1013,6 +1153,20 @@
     "sid": "CR08",
     "stride": "S",
     "target": "Frontend calls API"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Frontend server serves the app"
   },
   {
     "description": "Client-Server Protocol Manipulation",
@@ -1047,6 +1201,13 @@
     "severity": "Medium",
     "sid": "CR08",
     "stride": "S",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
     "target": "Tailscale Serve proxies to loopback"
   },
   {
@@ -1103,7 +1264,7 @@
     "severity": "Medium",
     "sid": "DE01",
     "stride": "I",
-    "target": "DINOv3 vision reads model weights"
+    "target": "DINOv3 vision loads model code and weights"
   },
   {
     "description": "Interception",
@@ -1118,6 +1279,20 @@
     "sid": "DE01",
     "stride": "I",
     "target": "Frontend calls API"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Frontend server serves the app"
   },
   {
     "description": "Interception",
@@ -1173,6 +1348,13 @@
     "severity": "Medium",
     "sid": "DE01",
     "stride": "I",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
     "target": "Tailscale Serve proxies to loopback"
   },
   {
@@ -1188,6 +1370,13 @@
     "sid": "DE02",
     "stride": "I",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Double Encoding",
+    "severity": "Medium",
+    "sid": "DE02",
+    "stride": "I",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Double Encoding",
@@ -1285,7 +1474,7 @@
     "severity": "Medium",
     "sid": "DE03",
     "stride": "I",
-    "target": "DINOv3 vision reads model weights"
+    "target": "DINOv3 vision loads model code and weights"
   },
   {
     "description": "Sniffing Attacks",
@@ -1300,6 +1489,20 @@
     "sid": "DE03",
     "stride": "I",
     "target": "Frontend calls API"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "Frontend server serves the app"
   },
   {
     "description": "Sniffing Attacks",
@@ -1348,6 +1551,13 @@
     "severity": "Medium",
     "sid": "DE03",
     "stride": "I",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
     "target": "Tailscale Serve proxies to loopback"
   },
   {
@@ -1377,6 +1587,13 @@
     "sid": "DO01",
     "stride": "D",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Flooding",
+    "severity": "Medium",
+    "sid": "DO01",
+    "stride": "D",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Flooding",
@@ -1433,6 +1650,13 @@
     "sid": "DO02",
     "stride": "D",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Excessive Allocation",
@@ -1544,7 +1768,7 @@
     "severity": "High",
     "sid": "DR01",
     "stride": "I",
-    "target": "DINOv3 vision reads model weights"
+    "target": "DINOv3 vision loads model code and weights"
   },
   {
     "description": "Unprotected Sensitive Data",
@@ -1552,6 +1776,20 @@
     "sid": "DR01",
     "stride": "I",
     "target": "Frontend calls API"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Frontend server serves the app"
   },
   {
     "description": "Unprotected Sensitive Data",
@@ -1579,6 +1817,13 @@
     "severity": "High",
     "sid": "DR01",
     "stride": "I",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
     "target": "Tailscale Serve proxies to loopback"
   },
   {
@@ -1586,6 +1831,13 @@
     "severity": "Medium",
     "sid": "DS01",
     "stride": "I",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Excavation",
+    "severity": "Medium",
+    "sid": "DS01",
+    "stride": "I",
     "target": "RoomStudio API"
   },
   {
@@ -1607,6 +1859,13 @@
     "severity": "Very Low",
     "sid": "DS03",
     "stride": "I",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Footprinting",
+    "severity": "Very Low",
+    "sid": "DS03",
+    "stride": "I",
     "target": "RoomStudio API"
   },
   {
@@ -1622,6 +1881,13 @@
     "sid": "DS03",
     "stride": "I",
     "target": "Tailscale Serve"
+  },
+  {
+    "description": "XSS Targeting Error Pages",
+    "severity": "Medium",
+    "sid": "DS04",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "XSS Targeting Error Pages",
@@ -1698,7 +1964,7 @@
     "severity": "Very High",
     "sid": "DS06",
     "stride": "I",
-    "target": "DINOv3 vision reads model weights"
+    "target": "DINOv3 vision loads model code and weights"
   },
   {
     "description": "Data Leak",
@@ -1713,6 +1979,20 @@
     "sid": "DS06",
     "stride": "I",
     "target": "Frontend calls API"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Frontend server responds to Tailscale Serve"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Frontend server serves the app"
   },
   {
     "description": "Data Leak",
@@ -1761,6 +2041,13 @@
     "severity": "Very High",
     "sid": "DS06",
     "stride": "I",
+    "target": "Tailscale Serve proxies to frontend server"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
     "target": "Tailscale Serve proxies to loopback"
   },
   {
@@ -1775,6 +2062,13 @@
     "severity": "Very High",
     "sid": "HA01",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Path Traversal",
+    "severity": "Very High",
+    "sid": "HA01",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -1790,6 +2084,13 @@
     "sid": "HA01",
     "stride": "T",
     "target": "Tailscale Serve"
+  },
+  {
+    "description": "Web Application Fingerprinting",
+    "severity": "Low",
+    "sid": "HA03",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Web Application Fingerprinting",
@@ -1839,6 +2140,13 @@
     "sid": "INP02",
     "stride": "T",
     "target": "RoomStudio frontend"
+  },
+  {
+    "description": "Server Side Include (SSI) Injection",
+    "severity": "High",
+    "sid": "INP03",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Server Side Include (SSI) Injection",
@@ -1866,6 +2174,13 @@
     "severity": "High",
     "sid": "INP04",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "HTTP Request Splitting",
+    "severity": "High",
+    "sid": "INP04",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -1880,6 +2195,13 @@
     "severity": "Very High",
     "sid": "INP05",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Command Line Execution through SQL Injection",
+    "severity": "Very High",
+    "sid": "INP05",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -1936,6 +2258,13 @@
     "severity": "High",
     "sid": "INP08",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Format String Injection",
+    "severity": "High",
+    "sid": "INP08",
+    "stride": "T",
     "target": "Image decoding (Pillow)"
   },
   {
@@ -1978,6 +2307,13 @@
     "severity": "High",
     "sid": "INP09",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "LDAP Injection",
+    "severity": "High",
+    "sid": "INP09",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -1999,6 +2335,13 @@
     "severity": "Medium",
     "sid": "INP10",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Parameter Injection",
+    "severity": "Medium",
+    "sid": "INP10",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -2014,6 +2357,13 @@
     "sid": "INP10",
     "stride": "T",
     "target": "Tailscale Serve"
+  },
+  {
+    "description": "Relative Path Traversal",
+    "severity": "High",
+    "sid": "INP11",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Relative Path Traversal",
@@ -2104,6 +2454,13 @@
     "severity": "Medium",
     "sid": "INP14",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Input Data Manipulation",
+    "severity": "Medium",
+    "sid": "INP14",
+    "stride": "T",
     "target": "Image decoding (Pillow)"
   },
   {
@@ -2146,6 +2503,13 @@
     "severity": "High",
     "sid": "INP16",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "PHP Remote File Inclusion",
+    "severity": "High",
+    "sid": "INP16",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -2167,6 +2531,13 @@
     "severity": "Medium",
     "sid": "INP17",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XSS Using MIME Type Mismatch",
+    "severity": "Medium",
+    "sid": "INP17",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -2188,6 +2559,13 @@
     "severity": "Low",
     "sid": "INP18",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Fuzzing and observing application log data/errors for application mapping",
+    "severity": "Low",
+    "sid": "INP18",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -2203,6 +2581,13 @@
     "sid": "INP18",
     "stride": "T",
     "target": "Tailscale Serve"
+  },
+  {
+    "description": "XML External Entities Blowup",
+    "severity": "Medium",
+    "sid": "INP19",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "XML External Entities Blowup",
@@ -2258,6 +2643,13 @@
     "severity": "Medium",
     "sid": "INP21",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "DTD Injection",
+    "severity": "Medium",
+    "sid": "INP21",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -2273,6 +2665,13 @@
     "sid": "INP21",
     "stride": "T",
     "target": "Tailscale Serve"
+  },
+  {
+    "description": "XML Attribute Blowup",
+    "severity": "High",
+    "sid": "INP22",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "XML Attribute Blowup",
@@ -2447,6 +2846,13 @@
     "severity": "High",
     "sid": "INP28",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XSS Targeting URI Placeholders",
+    "severity": "High",
+    "sid": "INP28",
+    "stride": "T",
     "target": "Image decoding (Pillow)"
   },
   {
@@ -2490,6 +2896,13 @@
     "sid": "INP29",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "XSS Using Doubled Characters",
+    "severity": "Medium",
+    "sid": "INP29",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "XSS Using Doubled Characters",
@@ -2650,6 +3063,13 @@
     "severity": "High",
     "sid": "INP34",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "SOAP Array Overflow",
+    "severity": "High",
+    "sid": "INP34",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -2699,6 +3119,13 @@
     "severity": "Medium",
     "sid": "INP36",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "HTTP Response Smuggling",
+    "severity": "Medium",
+    "sid": "INP36",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -2714,6 +3141,13 @@
     "sid": "INP36",
     "stride": "T",
     "target": "Tailscale Serve"
+  },
+  {
+    "description": "HTTP Request Smuggling",
+    "severity": "High",
+    "sid": "INP37",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "HTTP Request Smuggling",
@@ -2846,7 +3280,7 @@
     "severity": "Medium",
     "sid": "RS08",
     "stride": "I",
-    "target": "RoomStudio frontend"
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "SQL built from untrusted input in the room store",
@@ -2860,14 +3294,35 @@
     "severity": "Medium",
     "sid": "RS10",
     "stride": "T",
-    "target": "RoomStudio API"
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Missing browser security headers",
     "severity": "Medium",
     "sid": "RS10",
     "stride": "T",
-    "target": "RoomStudio frontend"
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "No object-level ownership on rooms, assets, jobs and profiles",
+    "severity": "High",
+    "sid": "RS11",
+    "stride": "I",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Unsafe consumption of SwarmUI responses (unbounded downloads, redirects followed)",
+    "severity": "Medium",
+    "sid": "RS12",
+    "stride": "D",
+    "target": "SwarmUI returns images to API"
+  },
+  {
+    "description": "XSS Targeting Non-Script Elements",
+    "severity": "Very High",
+    "sid": "SC02",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "XSS Targeting Non-Script Elements",
@@ -2895,6 +3350,13 @@
     "severity": "High",
     "sid": "SC03",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "Embedding Scripts within Scripts",
+    "severity": "High",
+    "sid": "SC03",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -2916,6 +3378,13 @@
     "severity": "High",
     "sid": "SC04",
     "stride": "T",
+    "target": "Frontend server (Vite)"
+  },
+  {
+    "description": "XSS Using Alternate Syntax",
+    "severity": "High",
+    "sid": "SC04",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
@@ -2931,6 +3400,13 @@
     "sid": "SC04",
     "stride": "T",
     "target": "Tailscale Serve"
+  },
+  {
+    "description": "Removing Important Client Functionality",
+    "severity": "High",
+    "sid": "SC05",
+    "stride": "T",
+    "target": "Frontend server (Vite)"
   },
   {
     "description": "Removing Important Client Functionality",

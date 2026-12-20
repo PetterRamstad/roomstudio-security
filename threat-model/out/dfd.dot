@@ -36,7 +36,7 @@ digraph tm {
                 label = <<i>Owner browser</i>>;
             ]
 
-            process_RoomStudiofrontend_9345ab4c19 [
+            process_RoomStudiofrontend_b2e5892d06 [
                 shape = circle;
                 color = black;
                 fontcolor = black;
@@ -46,7 +46,42 @@ digraph tm {
 
         }
 
-        actor_Owner_d2006ce1bb [
+        subgraph cluster_boundary_RoomStudiobackend_d2006ce1bb {
+            graph [
+                fontsize = 10;
+                fontcolor = black;
+                style = dashed;
+                color = firebrick2;
+                label = <<i>RoomStudio backend</i>>;
+            ]
+
+            server_RoomStudioAPI_9345ab4c19 [
+                shape = circle;
+                color = black;
+                fontcolor = black;
+                label = "RoomStudio API";
+                margin = 0.02;
+            ]
+
+            process_DINOvvision_65d0d57a00 [
+                shape = circle;
+                color = black;
+                fontcolor = black;
+                label = "DINOv3 vision";
+                margin = 0.02;
+            ]
+
+            process_ImagedecodingPillow_a22abb380b [
+                shape = circle;
+                color = black;
+                fontcolor = black;
+                label = "Image decoding\n(Pillow)";
+                margin = 0.02;
+            ]
+
+        }
+
+        actor_Owner_f8af758679 [
             shape = square;
             color = black;
             fontcolor = black;
@@ -54,7 +89,7 @@ digraph tm {
             margin = 0.02;
         ]
 
-        server_TailscaleServe_c76a0a7067 [
+        server_TailscaleServe_c6f87088c2 [
             shape = circle;
             color = black;
             fontcolor = black;
@@ -62,15 +97,15 @@ digraph tm {
             margin = 0.02;
         ]
 
-        server_RoomStudioAPI_c6f87088c2 [
+        server_FrontendserverVite_86e4604564 [
             shape = circle;
             color = black;
             fontcolor = black;
-            label = "RoomStudio API";
+            label = "Frontend server\n(Vite)";
             margin = 0.02;
         ]
 
-        server_SwarmUI_86e4604564 [
+        server_SwarmUI_990b886585 [
             shape = circle;
             color = black;
             fontcolor = black;
@@ -78,7 +113,7 @@ digraph tm {
             margin = 0.02;
         ]
 
-        process_InSpatioworker_b2e5892d06 [
+        process_InSpatioworker_9df04f8dae [
             shape = circle;
             color = black;
             fontcolor = black;
@@ -86,37 +121,21 @@ digraph tm {
             margin = 0.02;
         ]
 
-        process_DINOvvision_990b886585 [
-            shape = circle;
-            color = black;
-            fontcolor = black;
-            label = "DINOv3 vision";
-            margin = 0.02;
-        ]
-
-        process_ImagedecodingPillow_9df04f8dae [
-            shape = circle;
-            color = black;
-            fontcolor = black;
-            label = "Image decoding\n(Pillow)";
-            margin = 0.02;
-        ]
-
-        datastore_SQLitedatabase_65d0d57a00 [
+        datastore_SQLitedatabase_4c7b12dcc9 [
             shape = cylinder;
             color = black;
             fontcolor = black;
             label = "SQLite database";
         ]
 
-        datastore_Artifactstore_a22abb380b [
+        datastore_Artifactstore_96ac87fabf [
             shape = cylinder;
             color = black;
             fontcolor = black;
             label = "Artifact store";
         ]
 
-        datastore_Modelweightsandcheckouts_4c7b12dcc9 [
+        datastore_Modelweightsandcheckouts_b6d21685ee [
             shape = cylinder;
             color = black;
             fontcolor = black;
@@ -134,7 +153,7 @@ digraph tm {
             label = <<i>Internet</i>>;
         ]
 
-        actor_Internetattacker_2c440ebe53 [
+        actor_Internetattacker_0291419f72 [
             shape = square;
             color = black;
             fontcolor = black;
@@ -142,7 +161,7 @@ digraph tm {
             margin = 0.02;
         ]
 
-        actor_Maliciouswebsite_0291419f72 [
+        actor_Maliciouswebsite_c76a0a7067 [
             shape = square;
             color = black;
             fontcolor = black;
@@ -150,7 +169,7 @@ digraph tm {
             margin = 0.02;
         ]
 
-        externalentity_PackageregistriesPyPInpm_96ac87fabf [
+        externalentity_PackageregistriesPyPInpm_385a5311c0 [
             shape = square;
             color = black;
             fontcolor = black;
@@ -158,7 +177,7 @@ digraph tm {
             margin = 0.02;
         ]
 
-        externalentity_GitHubandCI_b6d21685ee [
+        externalentity_GitHubandCI_2a2f1d5596 [
             shape = square;
             color = black;
             fontcolor = black;
@@ -177,7 +196,7 @@ digraph tm {
             label = <<i>Tailnet</i>>;
         ]
 
-        actor_Inviteduser_f8af758679 [
+        actor_Inviteduser_2c440ebe53 [
             shape = square;
             color = black;
             fontcolor = black;
@@ -187,133 +206,154 @@ digraph tm {
 
     }
 
-    actor_Inviteduser_f8af758679 -> server_TailscaleServe_c76a0a7067 [
+    actor_Inviteduser_2c440ebe53 -> server_TailscaleServe_c6f87088c2 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "Invited user\nrequests over\ntailnet";
     ]
 
-    server_TailscaleServe_c76a0a7067 -> actor_Inviteduser_f8af758679 [
+    server_TailscaleServe_c6f87088c2 -> actor_Inviteduser_2c440ebe53 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "Tailscale Serve\nresponds to\ninvited user";
     ]
 
-    actor_Internetattacker_2c440ebe53 -> server_TailscaleServe_c76a0a7067 [
+    actor_Internetattacker_0291419f72 -> server_TailscaleServe_c6f87088c2 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "Internet attacker\nprobes exposed\nservice";
     ]
 
-    server_TailscaleServe_c76a0a7067 -> server_RoomStudioAPI_c6f87088c2 [
+    server_TailscaleServe_c6f87088c2 -> server_RoomStudioAPI_9345ab4c19 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "Tailscale Serve\nproxies to\nloopback";
     ]
 
-    server_RoomStudioAPI_c6f87088c2 -> server_TailscaleServe_c76a0a7067 [
+    server_RoomStudioAPI_9345ab4c19 -> server_TailscaleServe_c6f87088c2 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "API responds to\nTailscale Serve";
     ]
 
-    actor_Maliciouswebsite_0291419f72 -> server_RoomStudioAPI_c6f87088c2 [
+    server_TailscaleServe_c6f87088c2 -> server_FrontendserverVite_86e4604564 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "Tailscale Serve\nproxies to\nfrontend server";
+    ]
+
+    server_FrontendserverVite_86e4604564 -> server_TailscaleServe_c6f87088c2 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "Frontend server\nresponds to\nTailscale Serve";
+    ]
+
+    server_FrontendserverVite_86e4604564 -> process_RoomStudiofrontend_b2e5892d06 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "Frontend server\nserves the app";
+    ]
+
+    actor_Maliciouswebsite_c76a0a7067 -> server_RoomStudioAPI_9345ab4c19 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "Malicious website\ncross-origin\nrequest";
     ]
 
-    actor_Owner_d2006ce1bb -> process_RoomStudiofrontend_9345ab4c19 [
+    actor_Owner_f8af758679 -> process_RoomStudiofrontend_b2e5892d06 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "Owner uses the\nfrontend";
     ]
 
-    process_RoomStudiofrontend_9345ab4c19 -> server_RoomStudioAPI_c6f87088c2 [
+    process_RoomStudiofrontend_b2e5892d06 -> server_RoomStudioAPI_9345ab4c19 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "Frontend calls API";
     ]
 
-    server_RoomStudioAPI_c6f87088c2 -> process_ImagedecodingPillow_9df04f8dae [
+    server_RoomStudioAPI_9345ab4c19 -> process_ImagedecodingPillow_a22abb380b [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "API sends uploaded\nimages to Pillow";
     ]
 
-    process_ImagedecodingPillow_9df04f8dae -> server_RoomStudioAPI_c6f87088c2 [
+    process_ImagedecodingPillow_a22abb380b -> server_RoomStudioAPI_9345ab4c19 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "Pillow returns\ndecoded images to\nAPI";
     ]
 
-    server_RoomStudioAPI_c6f87088c2 -> datastore_SQLitedatabase_65d0d57a00 [
+    server_RoomStudioAPI_9345ab4c19 -> datastore_SQLitedatabase_4c7b12dcc9 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "API reads and\nwrites SQLite";
     ]
 
-    server_RoomStudioAPI_c6f87088c2 -> datastore_Artifactstore_a22abb380b [
+    server_RoomStudioAPI_9345ab4c19 -> datastore_Artifactstore_96ac87fabf [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "API stores and\nserves artifacts";
     ]
 
-    server_RoomStudioAPI_c6f87088c2 -> server_SwarmUI_86e4604564 [
+    server_RoomStudioAPI_9345ab4c19 -> server_SwarmUI_990b886585 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "API sends\ngeneration\nrequests to\nSwarmUI";
     ]
 
-    server_SwarmUI_86e4604564 -> server_RoomStudioAPI_c6f87088c2 [
+    server_SwarmUI_990b886585 -> server_RoomStudioAPI_9345ab4c19 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "SwarmUI returns\nimages to API";
     ]
 
-    server_RoomStudioAPI_c6f87088c2 -> process_InSpatioworker_b2e5892d06 [
+    server_RoomStudioAPI_9345ab4c19 -> process_InSpatioworker_9df04f8dae [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "API starts\nInSpatio worker";
     ]
 
-    server_RoomStudioAPI_c6f87088c2 -> process_DINOvvision_990b886585 [
+    server_RoomStudioAPI_9345ab4c19 -> process_DINOvvision_65d0d57a00 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "API calls DINOv3\nvision";
     ]
 
-    process_DINOvvision_990b886585 -> datastore_Modelweightsandcheckouts_4c7b12dcc9 [
+    datastore_Modelweightsandcheckouts_b6d21685ee -> process_DINOvvision_65d0d57a00 [
         color = black;
         fontcolor = black;
         dir = forward;
-        label = "DINOv3 vision\nreads model\nweights";
+        label = "DINOv3 vision\nloads model code\nand weights";
     ]
 
-    externalentity_PackageregistriesPyPInpm_96ac87fabf -> actor_Owner_d2006ce1bb [
+    externalentity_PackageregistriesPyPInpm_385a5311c0 -> actor_Owner_f8af758679 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "Dependency install\nfrom package\nregistries";
     ]
 
-    actor_Owner_d2006ce1bb -> externalentity_GitHubandCI_b6d21685ee [
+    actor_Owner_f8af758679 -> externalentity_GitHubandCI_2a2f1d5596 [
         color = black;
         fontcolor = black;
         dir = forward;

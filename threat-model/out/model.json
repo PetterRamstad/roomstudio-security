@@ -13,6 +13,10 @@
       "parent": "Owner PC"
     },
     {
+      "name": "RoomStudio backend",
+      "parent": "Owner PC"
+    },
+    {
       "name": "Tailnet",
       "parent": ""
     }
@@ -103,10 +107,10 @@
         "Model code and weights"
       ],
       "encrypted": false,
-      "name": "DINOv3 vision reads model weights",
+      "name": "DINOv3 vision loads model code and weights",
       "protocol": "File I/O",
-      "sink": "Model weights and checkouts",
-      "source": "DINOv3 vision"
+      "sink": "DINOv3 vision",
+      "source": "Model weights and checkouts"
     },
     {
       "classification": "PUBLIC",
@@ -131,6 +135,28 @@
       "protocol": "HTTP",
       "sink": "RoomStudio API",
       "source": "RoomStudio frontend"
+    },
+    {
+      "classification": "PUBLIC",
+      "data": [
+        "Frontend app files"
+      ],
+      "encrypted": false,
+      "name": "Frontend server responds to Tailscale Serve",
+      "protocol": "HTTP",
+      "sink": "Tailscale Serve",
+      "source": "Frontend server (Vite)"
+    },
+    {
+      "classification": "PUBLIC",
+      "data": [
+        "Frontend app files"
+      ],
+      "encrypted": false,
+      "name": "Frontend server serves the app",
+      "protocol": "HTTP",
+      "sink": "RoomStudio frontend",
+      "source": "Frontend server (Vite)"
     },
     {
       "classification": "SECRET",
@@ -216,6 +242,17 @@
       "source": "SwarmUI"
     },
     {
+      "classification": "PUBLIC",
+      "data": [
+        "Frontend app files"
+      ],
+      "encrypted": false,
+      "name": "Tailscale Serve proxies to frontend server",
+      "protocol": "HTTP",
+      "sink": "Frontend server (Vite)",
+      "source": "Tailscale Serve"
+    },
+    {
       "classification": "SECRET",
       "data": [
         "API requests and responses",
@@ -250,9 +287,14 @@
       "type": "Datastore"
     },
     {
-      "boundary": "Owner PC",
+      "boundary": "RoomStudio backend",
       "name": "DINOv3 vision",
       "type": "Process"
+    },
+    {
+      "boundary": "Owner PC",
+      "name": "Frontend server (Vite)",
+      "type": "Server"
     },
     {
       "boundary": "Internet",
@@ -260,7 +302,7 @@
       "type": "ExternalEntity"
     },
     {
-      "boundary": "Owner PC",
+      "boundary": "RoomStudio backend",
       "name": "Image decoding (Pillow)",
       "type": "Process"
     },
@@ -300,7 +342,7 @@
       "type": "ExternalEntity"
     },
     {
-      "boundary": "Owner PC",
+      "boundary": "RoomStudio backend",
       "name": "RoomStudio API",
       "type": "Server"
     },
