@@ -8,14 +8,15 @@ A **data-flow diagram** (DFD) shows the parts of a system (processes, data store
 
 ## Current state
 
-These numbers are read from the committed outputs in `out/` and `hypotheses.yaml`. CI regenerates the outputs on every pull request and fails if the committed copies differ, so they match the model.
+These numbers are read from the committed outputs in `out/`, `threats-extra.json` and `hypotheses.yaml`. CI regenerates the outputs on every pull request and fails if the committed copies differ, and a test fails if this table disagrees with those files, so the numbers match the model.
 
 | Item | Count |
 |---|---|
-| Elements (actors, processes, servers, data stores) | 16 |
-| Data flows | 19 |
-| Boundaries in the diagram | 4 |
-| Threats emitted by pytm | 422 |
+| Elements (actors, processes, servers, data stores) | 17 |
+| Data flows | 22 |
+| Boundaries in the diagram | 5 |
+| Threats emitted by pytm | 490 |
+| Project threats | 12 (RS01 to RS12) |
 | Security hypotheses | 20 (H-01 to H-20) |
 
 Every hypothesis is **untested**. Testing starts in phase 3, and a hypothesis becomes a finding only when a test proves it.
@@ -57,23 +58,23 @@ What an attacker wants.
 6. API to model code and weights on disk
 7. Developer to GitHub to CI (supply chain)
 
-The diagram draws only some of these as boxes (4 boundaries); the rest are carried by the data flows and the hypotheses.
+The diagram draws five boxes: Internet, Tailnet and Owner PC, and inside Owner PC the Owner browser and the RoomStudio backend (the API process with Pillow and DINOv3 running inside it). Boundaries 1, 2, 3, 5, 6 and 7 are lines that data flows cross between those boxes. Boundary 4 lies inside the API process, so the diagram shows it as the flow of untrusted bytes into the image decoder.
 
 ## How hypotheses link to threats
 
 `hypotheses.yaml` lists the 20 hypotheses from section 4.4 of the design document. Each entry names the model elements it concerns and links to specific threats by `[element, SID]` pairs. Those threats come from two sources:
 
-- pytm's built-in threat library, which produces most of the 422 entries in `out/findings.json`.
-- Project threats `RS01` to `RS10` in `threats-extra.json`, written for weaknesses specific to RoomStudio that the generic library does not describe.
+- pytm's built-in threat library, which produces most of the entries in `out/findings.json`.
+- Project threats `RS01` to `RS12` in `threats-extra.json`, written for weaknesses specific to RoomStudio that the generic library does not describe.
 
-`tools/hypotheses.py` and the tests in `tests/threat_model/` check that every link points at a threat that exists in the model. Each hypothesis also carries OWASP API Top 10 and ASVS mappings and a priority.
+`tools/hypotheses.py` and the tests in `tests/threat_model/` check that every link points at a threat that exists in the model. Each hypothesis also carries OWASP API Top 10 and ASVS mappings, other mappings where the design names them (OWASP Top 10 for Agentic Applications, OpenSSF Scorecard), and a priority.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `tm.py` | The model: elements, boundaries and data flows |
-| `threats-extra.json` | Project threats `RS01` to `RS10` |
+| `threats-extra.json` | Project threats `RS01` to `RS12` |
 | `hypotheses.yaml` | Hypothesis register H-01 to H-20 |
 | `build.py` | Builds everything in `out/` |
 | `out/dfd.dot`, `out/dfd.svg` | Data-flow diagram as Graphviz source and as SVG |
@@ -82,7 +83,7 @@ The diagram draws only some of these as boxes (4 boundaries); the rest are carri
 
 ## Regenerating
 
-You need Python 3.11 and [Graphviz](https://graphviz.org/download/) (the `dot` command).
+You need Python 3.11 and [Graphviz](https://graphviz.org/download/) (the `dot` command). The build does not need the RoomStudio submodule, so a plain clone is enough.
 
 Linux or macOS:
 
