@@ -404,7 +404,8 @@ def _workflow_entry(pid, name, category, gate, statuses):
     status = statuses.get(pid)
     if status is None:
         return _unavailable(pid, name, category, gate, "this check leaves no report file and no workflow status was recorded")
-    word = "passed" if status == "pass" else "reported findings"
+    # Only pass or fail is known: a failed run may mean findings or a broken job, so say no more.
+    word = "passed" if status == "pass" else "failed"
     return _entry(pid, name, category, gate, status, f"The last workflow run {word}.")
 
 
@@ -413,12 +414,12 @@ def _pipeline(inputs: ReportInputs, tests, python_read, npm, threat_model, score
     out = []
 
     if tests is None:
-        out.append(_unavailable("pytest", "Exploit and regression tests", "tests", "blocking",
+        out.append(_unavailable("pytest", "Security and regression tests", "tests", "blocking",
                                 "the JUnit report was not found or could not be read"))
     else:
         bad = tests["failed"] + tests["errors"]
         out.append(_entry(
-            "pytest", "Exploit and regression tests", "tests", "blocking", "fail" if bad else "pass",
+            "pytest", "Security and regression tests", "tests", "blocking", "fail" if bad else "pass",
             f"{tests['passed']} passed, {tests['failed']} failed, "
             f"{_plural(tests['xfailed'], 'expected failure')}, "
             f"{tests['skipped']} skipped, {_plural(tests['errors'], 'error')}.", dict(tests)))
@@ -478,8 +479,10 @@ def _pipeline(inputs: ReportInputs, tests, python_read, npm, threat_model, score
         out.append(_unavailable("scorecard", "OpenSSF Scorecard", "supply-chain", "report-only",
                                 "the Scorecard report was not found or could not be read"))
     else:
+        # Scorecard rates practices from 0 to 10 and has no pass mark, so its status is
+        # informational ("info") and the dashboard shows the score instead of pass or fail.
         out.append(_entry(
-            "scorecard", "OpenSSF Scorecard", "supply-chain", "report-only", "pass",
+            "scorecard", "OpenSSF Scorecard", "supply-chain", "report-only", "info",
             f"Score {scorecard['score']} out of 10 across {_plural(len(scorecard['checks']), 'check')}.",
             {"score": scorecard["score"], "checks": len(scorecard["checks"])}))
     return out

@@ -204,7 +204,9 @@ def test_pytest_and_scorecard_and_threat_model_entries():
         "checks": [{"name": "Pinned-Dependencies", "score": 10}, {"name": "Code-Review", "score": -1},
                    {"name": "Maintained", "score": 0}],
     }
-    assert pipe(r, "scorecard")["status"] == "pass"
+    # Scorecard has no pass mark: its status is informational and the card shows the score.
+    assert pipe(r, "scorecard")["status"] == "info"
+    assert pipe(r, "scorecard")["counts"]["score"] == 7.4
     tm = pipe(r, "threat-model")
     assert tm["status"] == "pass" and tm["counts"] == {"elements": 3, "dataflows": 2, "boundaries": 1, "threats": 4}
 
@@ -213,6 +215,8 @@ def test_workflow_status_feeds_codeql_and_gitleaks():
     r = build_report(full_inputs())
     assert pipe(r, "codeql")["status"] == "pass"
     assert pipe(r, "gitleaks")["status"] == "fail"
+    assert pipe(r, "codeql")["summary"] == "The last workflow run passed."
+    assert pipe(r, "gitleaks")["summary"] == "The last workflow run failed."
     r = build_report(full_inputs(workflow_status=None))
     assert pipe(r, "codeql")["status"] == "unavailable"
     assert pipe(r, "gitleaks")["status"] == "unavailable"

@@ -24,6 +24,7 @@
     "hypotheses": {
       "total": 20,
       "untested": 20,
+      "under_review": 0,
       "confirmed": 0,
       "refuted": 0
     },
@@ -568,7 +569,7 @@
   "pipeline": [
     {
       "id": "pytest",
-      "name": "Exploit and regression tests",
+      "name": "Security and regression tests",
       "category": "tests",
       "status": "unavailable",
       "summary": "No data: the JUnit report was not found or could not be read.",
