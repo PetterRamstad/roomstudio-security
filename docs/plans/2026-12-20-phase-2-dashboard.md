@@ -43,13 +43,13 @@
     "findings": {"total": 1, "open": 1, "fixed": 0, "withheld": 0, "accepted": 0,
                  "by_severity": {"critical": 0, "high": 1, "medium": 0, "low": 0, "info": 0}},
     "tests": {"passed": 0, "failed": 0, "xfailed": 0, "xpassed": 0, "skipped": 0, "errors": 0},
-    "hypotheses": {"total": 20, "untested": 20, "confirmed": 0, "refuted": 0},
+    "hypotheses": {"total": 20, "untested": 20, "under_review": 0, "confirmed": 0, "refuted": 0},
     "threat_model": {"elements": 0, "dataflows": 0, "boundaries": 0, "threats": 0}
   },
   "findings": [ /* see Task 1 */ ],
   "hypotheses": [ /* id, title, priority, stride, status, asvs, api, other, threats */ ],
   "pipeline": [
-    {"id": "pytest", "name": "Exploit and regression tests", "category": "tests", "status": "pass|fail|unavailable",
+    {"id": "pytest", "name": "Security and regression tests", "category": "tests", "status": "pass|fail|info|unavailable",
      "summary": "short plain-English line", "counts": {}, "gate": "blocking|report-only", "details_url": "..."}
   ],
   "dependencies": {"python": [{"package": "pillow", "version": "11.1.0", "advisories": 56, "fix": "13.0.0"}], "npm": {"by_severity": {}}, "status": "ok|unavailable"},
