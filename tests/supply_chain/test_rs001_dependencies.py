@@ -2,6 +2,10 @@
 
 These tests assert the secure state. While the finding is open they run as
 strict expected failures; they pass once RoomStudio upgrades (phase 5).
+
+The version tests read the *installed* packages, so RoomStudio's
+backend/requirements.txt must be installed first, before requirements-dev.txt,
+as tests.yml and the README do.
 """
 from importlib.metadata import version
 
