@@ -516,6 +516,7 @@ def build_report(inputs: ReportInputs) -> dict:
             "hypotheses": {
                 "total": len(hypotheses),
                 "untested": hyp_status["untested"],
+                "under_review": hyp_status["under-review"],
                 "confirmed": hyp_status["confirmed"],
                 "refuted": hyp_status["refuted"],
             },

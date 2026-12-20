@@ -54,7 +54,7 @@ def test_summary_counts_from_fixtures():
         "by_severity": {"critical": 1, "high": 1, "medium": 0, "low": 1, "info": 0},
     }
     assert s["tests"] == {"passed": 2, "failed": 1, "xfailed": 1, "xpassed": 0, "skipped": 1, "errors": 1}
-    assert s["hypotheses"] == {"total": 3, "untested": 1, "confirmed": 1, "refuted": 1}
+    assert s["hypotheses"] == {"total": 3, "untested": 1, "under_review": 0, "confirmed": 1, "refuted": 1}
     assert s["threat_model"] == {"elements": 3, "dataflows": 2, "boundaries": 1, "threats": 4}
 
 
@@ -370,3 +370,13 @@ def test_summaries_use_correct_plurals():
     assert pipe(r, "scorecard")["summary"] == "Score 7.4 out of 10 across 3 checks."
     assert pipe(r, "npm-audit")["summary"] == "3 advisories: 2 high or critical, 1 lower severity."
     assert "advisorys" not in json.dumps(r)
+
+
+def test_under_review_hypotheses_are_counted_and_kept(tmp_path):
+    """A confirmed hypothesis whose finding is withheld is published as under-review."""
+    text = (FX / "hypotheses.yaml").read_text(encoding="utf-8").replace("status: confirmed", "status: under-review")
+    path = tmp_path / "hypotheses.yaml"
+    path.write_text(text, encoding="utf-8")
+    r = build_report(full_inputs(hypotheses=path))
+    assert r["summary"]["hypotheses"] == {"total": 3, "untested": 1, "under_review": 1, "confirmed": 0, "refuted": 1}
+    assert [h["status"] for h in r["hypotheses"]].count("under-review") == 1
