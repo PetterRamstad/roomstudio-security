@@ -229,3 +229,9 @@ README: phase 1 row "in progress", a short "Threat model" section linking `threa
 git add .github/workflows/threat-model.yml threat-model/README.md ops README.md
 git commit -m "ci(threat-model): fail on stale model outputs; add rules of engagement"
 ```
+
+---
+
+## Deferred
+
+Spec section 4 says pytm also generates a sequence diagram. This phase does not produce one: the sequence diagram is deferred to the threat model explorer in phase 7 (Dashboard v2), where it will be generated from the same `tm.py`.

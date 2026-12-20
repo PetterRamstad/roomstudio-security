@@ -7,7 +7,7 @@ RoomStudio is a FastAPI and React app that turns photos of a room into an intera
 | Phase | Scope | Status |
 |-------|-------|--------|
 | 0 | Foundations: repo hygiene, submodule, pytest harness, SAST, dependency and secret scanning in CI | in progress |
-| 1 | Threat model | in progress |
+| 1 | Threat model | done |
 | 2 | Dashboard v1 | planned |
 | 3 | Exploit tests | planned |
 | 4 | Fuzz and DAST | planned |
