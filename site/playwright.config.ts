@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// End-to-end tests run against the built site (run `npm run build` first), served by
-// `vite preview` under the GitHub Pages base path, so a wrong asset path fails here.
+// End-to-end tests run against the built site, served by `vite preview` under the GitHub
+// Pages base path, so a wrong asset path fails here. `npm run e2e` rebuilds first (the
+// pree2e script), so it never tests a stale dist; CI runs the same script.
 const BASE = '/roomstudio-security/';
 const PORT = 4173;
 

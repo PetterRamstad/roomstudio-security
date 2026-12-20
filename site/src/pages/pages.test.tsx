@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Finding, Report } from '../data';
@@ -131,11 +131,11 @@ describe('Overview', () => {
     expect(within(tile('Threats enumerated')).getByText('Not available in this build')).toBeTruthy();
   });
 
-  it('features the highest severity public finding with its summary rendered from markdown', () => {
+  it('features the highest severity public finding with its summary rendered from markdown', async () => {
     wrap(<Overview report={loaded()} />);
     const featured = screen.getByRole('region', { name: 'Featured finding' });
     expect(within(featured).getByText('Known-vulnerable Python dependencies')).toBeTruthy();
-    expect(within(featured).getByText('published advisories').tagName).toBe('STRONG');
+    expect((await within(featured).findByText('published advisories')).tagName).toBe('STRONG');
     expect(within(featured).getByRole('link', { name: /Read RS-001/ }).getAttribute('href')).toBe('#/findings/RS-001');
   });
 
@@ -226,8 +226,9 @@ describe('Findings', () => {
 });
 
 describe('FindingDetail', () => {
-  it('renders HTML in a finding body as text, never as elements', () => {
+  it('renders HTML in a finding body as text, never as elements', async () => {
     const { container } = wrap(<FindingDetail report={loaded()} id="RS-003" />);
+    await waitFor(() => expect(container.querySelector('[aria-busy="true"]')).toBeNull());
     expect(container.textContent).toContain('<script>alert(1)</script>');
     expect(container.textContent).toContain('<img src=x onerror=alert(1)>');
     expect(container.querySelector('script')).toBeNull();
@@ -235,8 +236,9 @@ describe('FindingDetail', () => {
     expect(container.querySelector('[onerror]')).toBeNull();
   });
 
-  it('shows the header facts, a pipe table, rewritten repo links and safe external links', () => {
+  it('shows the header facts, a pipe table, rewritten repo links and safe external links', async () => {
     const { container } = wrap(<FindingDetail report={loaded()} id="RS-001" />);
+    await waitFor(() => expect(container.querySelector('[aria-busy="true"]')).toBeNull());
     expect(screen.getByRole('heading', { level: 1, name: 'Known-vulnerable Python dependencies' })).toBeTruthy();
     expect(container.textContent).toContain('RS-001');
     expect(container.textContent).toContain('High');

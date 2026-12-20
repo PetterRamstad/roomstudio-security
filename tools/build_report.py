@@ -471,7 +471,7 @@ def _pipeline(inputs: ReportInputs, tests, python_read, npm, threat_model, score
             "threat-model", "Threat model", "design", "blocking", "pass",
             f"{_plural(threat_model['elements'], 'element')}, {_plural(threat_model['dataflows'], 'data flow')}, "
             f"{_plural(threat_model['boundaries'], 'trust boundary', 'trust boundaries')}, "
-            f"{_plural(threat_model['threats'], 'generated threat')}.",
+            f"{_plural(threat_model['threats'], 'threat')} enumerated (pytm candidates, including project threats).",
             dict(threat_model), f"{REPO_URL}/tree/main/threat-model"))
 
     if scorecard is None:

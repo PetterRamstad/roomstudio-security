@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && npm run check:dist",
+    "build": "npm run typecheck && vite build && npm run check:dist",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.e2e.json",
     "check:dist": "node scripts/check-dist.mjs",
-    "e2e": "playwright test"
+    "pree2e": "npm run build",
+    "e2e": "playwright test",
+    "prelhci": "npm run build",
+    "lhci": "lhci autorun"
   },
   "dependencies": {
     "@fontsource/archivo": "5.3.1",
@@ -22,9 +25,11 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
+    "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",

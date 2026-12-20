@@ -1,0 +1,260 @@
+name: dashboard
+
+# Regenerates the dashboard data from this commit, builds and tests the site, and
+# deploys it to GitHub Pages from main. The scanners here run in report mode: their
+# blocking gates live in tests.yml, deps.yml, sast.yml and secrets.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+
+# Pull requests cancel stale runs. Runs on main queue instead, so a deploy is never cut off.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read # read the latest CodeQL and Gitleaks runs on main
+    steps:
+      - name: Check out repository and RoomStudio submodule
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            roomstudio/backend/requirements.txt
+
+      # The threat-model tests render the data-flow diagram with Graphviz.
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
+      # Two installs in this order, as in tests.yml: RoomStudio pins an older pytest,
+      # and the dev requirements then replace it with the version this suite needs.
+      - name: Install RoomStudio runtime requirements
+        run: pip install -r roomstudio/backend/requirements.txt
+
+      - name: Install test and audit tooling
+        run: pip install -r requirements-dev.txt
+
+      - name: Create reports directory
+        run: mkdir -p reports
+
+      # Every input step below may fail without failing this job. build_report.py
+      # reads what each one wrote and marks a missing or unreadable report as
+      # unavailable, and a failing one as fail, so the dashboard stays honest.
+
+      # Also writes reports/finding-tests.json through the findings plugin.
+      - name: Run security tests
+        continue-on-error: true
+        run: python -m pytest --junitxml=reports/junit.xml
+
+      - name: Audit RoomStudio Python dependencies (full JSON report)
+        run: pip-audit -r roomstudio/backend/requirements.txt -f json -o reports/roomstudio-pip-audit.json || true
+
+      # npm audit exits non-zero when it finds anything; this step only records.
+      - name: Audit RoomStudio npm dependencies (full JSON report)
+        working-directory: roomstudio
+        run: npm audit --package-lock-only --json > ../reports/roomstudio-npm-audit.json || true
+
+      - name: Run Bandit on RoomStudio
+        run: bandit -r roomstudio/backend roomstudio/scripts -f sarif -o reports/bandit.sarif --exit-zero
+
+      # Same image and rulesets as sast.yml, run with docker so this job keeps its
+      # Python setup. It runs as the runner user, so the checkout and the SARIF file
+      # stay owned by one user and git does not refuse the repository.
+      - name: Run Semgrep on RoomStudio
+        continue-on-error: true
+        run: >
+          docker run --rm
+          --user "$(id -u):$(id -g)"
+          --env HOME=/tmp
+          --volume "$GITHUB_WORKSPACE:/src"
+          --workdir /src
+          semgrep/semgrep:1.190.0
+          semgrep scan
+          --config p/python
+          --config p/typescript
+          --config p/react
+          --config p/secrets
+          --metrics=off
+          --sarif --output reports/semgrep.sarif
+          roomstudio
+
+      - name: Fetch OpenSSF Scorecard results
+        continue-on-error: true
+        run: |
+          if ! curl --fail --silent --show-error --max-time 20 \
+              --output reports/scorecard.json \
+              https://api.securityscorecards.dev/projects/github.com/PetterRamstad/roomstudio-security; then
+            rm -f reports/scorecard.json
+            echo "::warning::Scorecard results could not be fetched; the dashboard shows them as unavailable."
+          fi
+
+      # CodeQL and Gitleaks leave no report file here, so their status comes from the
+      # newest finished push, scheduled or manual run of sast.yml and secrets.yml on main.
+      # A check is "pass" when all of its jobs succeeded and "fail" when any failed;
+      # anything else is left out, which the dashboard shows as unavailable.
+      - name: Record CodeQL and Gitleaks status from main
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          check_status() {
+            local workflow="$1" job_prefix="$2" run_id
+            run_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/${workflow}/runs?branch=main&status=completed&per_page=20" \
+              --jq '[.workflow_runs[] | select(.event != "pull_request" and (.conclusion == "success" or .conclusion == "failure"))][0].id // empty')" || return 1
+            [ -n "$run_id" ] || return 0
+            gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs?per_page=100" |
+              jq -r --arg prefix "$job_prefix" '
+                [.jobs[] | select(.name | startswith($prefix)) | .conclusion] as $c
+                | if ($c | length) == 0 then ""
+                  elif all($c[]; . == "success") then "pass"
+                  elif any($c[]; . == "failure") then "fail"
+                  else "" end'
+          }
+          codeql="$(check_status sast.yml codeql)" || { codeql=""; echo "::warning::Could not read the CodeQL status."; }
+          gitleaks="$(check_status secrets.yml gitleaks)" || { gitleaks=""; echo "::warning::Could not read the Gitleaks status."; }
+          jq -n --arg codeql "$codeql" --arg gitleaks "$gitleaks" \
+            '{codeql: $codeql, gitleaks: $gitleaks} | with_entries(select(.value != ""))' \
+            > reports/workflow-status.json
+          cat reports/workflow-status.json
+
+      # Must succeed: a broken report generator fails the job.
+      # site/public/data/report.json is overwritten in this workspace only; the
+      # committed copy stays as the sample data for local development.
+      - name: Build report.json
+        env:
+          REPO_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: >
+          python tools/build_report.py
+          --reports reports
+          --out site/public/data/report.json
+          --site-public site/public
+          --repo-commit "${REPO_COMMIT::7}"
+          --roomstudio-commit "$(git -C roomstudio rev-parse --short=7 HEAD)"
+
+      - name: Upload dashboard data
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dashboard-report
+          path: |
+            site/public/data/report.json
+            site/public/threat-model/dfd.svg
+          if-no-files-found: error
+          retention-days: 30
+
+  site:
+    needs: report
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit site dependencies (high and critical)
+        run: npm audit --audit-level=high
+
+      # Replaces the committed sample data with this run's report and diagram.
+      # The artifact's paths are relative to site/public, their common folder.
+      - name: Download dashboard data
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dashboard-report
+          path: site/public
+
+      - name: Run unit tests
+        run: npm test
+
+      # Type-checks the app and the e2e files, builds, then checks dist for CSP breaks.
+      - name: Build site
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      # npm run e2e and npm run lhci rebuild first (pree2e and prelhci), so they never
+      # test a stale dist. The build takes seconds, so the repeat costs little.
+      - name: Run end-to-end and axe tests
+        run: npm run e2e
+
+      # Uses the runner's Google Chrome with software WebGL (flags in lighthouserc.json).
+      # Reports are written to site/.lighthouseci; nothing is uploaded to a public server.
+      - name: Run Lighthouse CI
+        run: npm run lhci
+
+      - name: Upload Playwright and Lighthouse reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-reports
+          path: |
+            site/test-results/
+            site/.lighthouseci/reports/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload Pages artifact
+        if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/dist
+
+  deploy:
+    needs: site
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Fails with a clear message until Pages is set to "GitHub Actions" (ops/github.md).
+      - name: Check Pages configuration
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

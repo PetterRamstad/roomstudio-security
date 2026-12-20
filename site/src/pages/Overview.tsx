@@ -1,4 +1,4 @@
-import { AreaChart, Markdown, Panel, SeverityBadge, SeverityDonut, StatTile } from '../components';
+import { AreaChart, LazyMarkdown, Panel, SeverityBadge, SeverityDonut, StatTile } from '../components';
 import { type Finding, isWithheld, type Report, type Severity, type TimelineEvent } from '../data';
 import { formatDay } from '../format';
 import { FindingStatusChip, StatusChip, UNAVAILABLE_TEXT, WITHHELD_TEXT } from './parts';
@@ -161,7 +161,7 @@ function Featured({ finding }: { finding: Finding }) {
       {facts}
       <h3 className="featured__title">{finding.title}</h3>
       <div className="featured__summary">
-        <Markdown source={finding.summary_md} repoPath={`findings/${finding.id}.md`} headingShift={2} />
+        <LazyMarkdown source={finding.summary_md} repoPath={`findings/${finding.id}.md`} headingShift={2} />
       </div>
       <p className="panel__more">
         <a href={`#/findings/${finding.id}`}>Read {finding.id} in full</a>

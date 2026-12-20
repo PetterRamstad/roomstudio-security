@@ -191,7 +191,7 @@ export function fixtureReport(): Report {
         name: 'Threat model',
         category: 'design',
         status: 'pass',
-        summary: '17 elements, 22 data flows, 5 trust boundaries, 490 generated threats.',
+        summary: '17 elements, 22 data flows, 5 trust boundaries, 490 threats enumerated (pytm candidates, including project threats).',
         counts: { elements: 17, dataflows: 22, boundaries: 5, threats: 490 },
         gate: 'blocking',
         details_url: 'https://github.com/PetterRamstad/roomstudio-security/tree/main/threat-model',

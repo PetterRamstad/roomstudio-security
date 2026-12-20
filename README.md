@@ -8,7 +8,7 @@ RoomStudio is a FastAPI and React app that turns photos of a room into an intera
 |-------|-------|--------|
 | 0 | Foundations: repo hygiene, submodule, pytest harness, SAST, dependency and secret scanning in CI | done |
 | 1 | Threat model | done |
-| 2 | Dashboard v1 | planned |
+| 2 | Dashboard v1 | in progress |
 | 3 | Exploit tests | planned |
 | 4 | Fuzz and DAST | planned |
 | 5 | Fix and prove | planned |
@@ -16,6 +16,12 @@ RoomStudio is a FastAPI and React app that turns photos of a room into an intera
 | 7 | Dashboard v2 | planned |
 
 Phase details are in the design document.
+
+## Dashboard
+
+The dashboard is published at <https://petterramstad.github.io/roomstudio-security/>. It shows the findings with their severity and status, the result of every check in the pipeline, the dependency audit, the threat model with its data-flow diagram, and the method behind them. Findings that are still being fixed show only their ID, severity and status. The `dashboard` workflow regenerates the data on every push to `main` and every night: it runs the tests and scanners, turns their output into one `report.json` with `tools/build_report.py`, builds the static React site in `site/`, checks it with unit tests, Playwright and axe, and Lighthouse, and deploys it to GitHub Pages. The site makes no requests to other servers and loads no third-party scripts, fonts or trackers.
+
+To work on the site locally, run `npm ci` and `npm run dev` in `site/`. It reads the sample data committed in `site/public/data/report.json`.
 
 ## Threat model
 

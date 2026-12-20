@@ -1,4 +1,4 @@
-import { Markdown, Panel, SeverityBadge } from '../components';
+import { LazyMarkdown, Panel, SeverityBadge } from '../components';
 import { type FindingTest, isWithheld, type PublicFinding, type Report } from '../data';
 import { formatDay, repoUrl, safeRepoUrl } from '../format';
 import { ExternalLink, FindingStatusChip, PageHeader, WITHHELD_TEXT } from './parts';
@@ -118,7 +118,7 @@ function PublicDetail({ finding, report }: { finding: PublicFinding; report: Rep
 
       <div className="finding__layout">
         <Panel title="Write-up" className="reveal finding__body">
-          <Markdown source={finding.body_md} repoPath={source} headingShift={1} />
+          <LazyMarkdown source={finding.body_md} repoPath={source} headingShift={1} />
         </Panel>
         <div className="finding__side">
           <Panel title="Linked tests" className="reveal">

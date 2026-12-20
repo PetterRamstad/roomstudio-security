@@ -6,4 +6,5 @@ export { AreaChart, type AreaChartProps } from './AreaChart';
 export { BarChart, type BarChartProps } from './BarChart';
 export { SeverityDonut, type SeverityDonutProps } from './SeverityDonut';
 export { ScrollRegion, type ScrollRegionProps } from './ScrollRegion';
-export { Markdown, type MarkdownProps } from './Markdown';
+export { LazyMarkdown } from './LazyMarkdown';
+export type { MarkdownProps } from './Markdown';
