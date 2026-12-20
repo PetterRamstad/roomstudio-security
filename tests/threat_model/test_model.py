@@ -142,3 +142,28 @@ def test_committed_outputs_are_current(tmp_path):
         assert (tmp_path / name).read_bytes() == (MODEL_DIR / "out" / name).read_bytes(), (
             f"{name} is stale: run python threat-model/build.py threat-model/out"
         )
+
+
+def test_outputs_use_lf_line_endings(built_dir):
+    for name in DETERMINISTIC + ("dfd.svg",):
+        assert b"\r\n" not in (built_dir / name).read_bytes(), name
+
+
+def test_failed_render_leaves_out_dir_untouched(tmp_path, monkeypatch):
+    import subprocess
+
+    import pytest
+
+    build = load_build_module()
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "model.json").write_text("previous\n", encoding="utf-8")
+
+    def fail(*args, **kwargs):
+        raise subprocess.CalledProcessError(1, args[0])
+
+    monkeypatch.setattr(build.subprocess, "run", fail)
+    with pytest.raises(subprocess.CalledProcessError):
+        build.main(out)
+    assert sorted(p.name for p in out.iterdir()) == ["model.json"]
+    assert (out / "model.json").read_text(encoding="utf-8") == "previous\n"

@@ -13,8 +13,19 @@ Writes four files into the output directory:
 The merged threat library (pytm's own ``threats.json`` plus
 ``threats-extra.json``) goes to a temporary file that is deleted afterwards.
 Nothing else is written outside ``out_dir``, and nothing under ``roomstudio/``
-is touched. Outputs carry no timestamps and no absolute paths, so a rerun on
-unchanged input is byte-identical.
+is touched. Outputs carry no timestamps and no absolute paths, and every file
+is written with LF line endings on every platform, so a rerun on unchanged
+input is byte-identical.
+
+The SVG is rendered first. Only when Graphviz succeeds are the four outputs
+written, so a failed render leaves ``out_dir`` as it was.
+
+Determinism also depends on pytm 1.4.1 itself: ``TM.__init__`` calls
+``random.seed(0)`` on Python's global ``random`` module, which fixes the
+otherwise random parts of pytm's output. Side effect: building the model
+reseeds ``random`` for the whole process. Later phases that use ``random``
+(for example fuzzing) must seed their own ``random.Random`` instance instead
+of relying on the global one.
 
 STRIDE letters
 --------------
@@ -69,7 +80,7 @@ STRIDE_BY_PREFIX = {
     "DO": "D",
     "AC": "E",
 }
-STRIDE_BY_SID = {"DE04": "R", "DS04": "T", "AC05": "S", "HA01": "T"}
+STRIDE_BY_SID = {"DE04": "R", "DS04": "T", "AC05": "S"}
 
 
 def stride_for(sid: str, declared: str | None = None) -> str:
@@ -99,8 +110,13 @@ def _portable(text: str) -> str:
     return re.sub(re.escape(images) + r"[\\/]", "images/", text)
 
 
-def _dump(path: Path, data) -> None:
-    path.write_text(json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+def _json_text(data) -> str:
+    return json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
+
+
+def _write(path: Path, text: str) -> None:
+    """Write UTF-8 with LF line endings, also on Windows."""
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 _IMAGE_LINES = re.compile(r'^[ \t]*(?:image = "[^"]*";|imagescale = true;|fixedsize = shape;)\n', re.M)
@@ -118,7 +134,7 @@ def _merged_library(dest: Path) -> list:
     base = json.loads((Path(pytm.__file__).parent / "threatlib" / "threats.json").read_text(encoding="utf-8"))
     extra = json.loads((HERE / "threats-extra.json").read_text(encoding="utf-8"))
     merged = base + extra
-    dest.write_text(json.dumps(merged, sort_keys=True), encoding="utf-8")
+    _write(dest, json.dumps(merged, sort_keys=True))
     return merged
 
 
@@ -175,20 +191,24 @@ def main(out_dir: Path) -> None:
     out_dir = Path(out_dir)
     if shutil.which("dot") is None:
         sys.exit("Graphviz 'dot' not found on PATH; install graphviz to render dfd.svg")
-    out_dir.mkdir(parents=True, exist_ok=True)
     build_model = _load_tm_module().build_model
     with tempfile.TemporaryDirectory() as tmp:
         library = Path(tmp) / "threats.json"
         merged = _merged_library(library)
         tm = build_model(library)
         tm.resolve()
-        dot = tm.dfd()
-        _dump(out_dir / "findings.json", _findings_json(tm, merged))
-        _dump(out_dir / "model.json", _model_json(tm))
-    dot = _self_contained(_portable(dot))
-    svg = subprocess.run(["dot", "-Tsvg"], input=dot, capture_output=True, text=True, check=True).stdout
-    (out_dir / "dfd.dot").write_text(dot.rstrip("\n") + "\n", encoding="utf-8")
-    (out_dir / "dfd.svg").write_text(svg, encoding="utf-8")
+        outputs = {
+            "findings.json": _json_text(_findings_json(tm, merged)),
+            "model.json": _json_text(_model_json(tm)),
+            "dfd.dot": _self_contained(_portable(tm.dfd())).rstrip("\n") + "\n",
+        }
+        # Render to a temporary file first: if Graphviz fails, nothing in out_dir changes.
+        svg_tmp = Path(tmp) / "dfd.svg"
+        subprocess.run(["dot", "-Tsvg", "-o", str(svg_tmp)], input=outputs["dfd.dot"].encode("utf-8"), check=True)
+        outputs["dfd.svg"] = svg_tmp.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name, text in outputs.items():
+            _write(out_dir / name, text)
 
 
 if __name__ == "__main__":
