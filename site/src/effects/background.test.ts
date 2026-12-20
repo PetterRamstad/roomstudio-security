@@ -103,6 +103,95 @@ describe('startBackground', () => {
     expect(frames.pending()).toBe(0);
   });
 
+  describe('adaptive quality', () => {
+    /**
+     * A fake clock: each render costs `cost` ms of main-thread time, and each animation frame
+     * arrives `step` ms after the previous one (a GPU-bound device delivers frames late).
+     */
+    function runFrames(cost: number, step: number, count: number) {
+      stubMatchMedia(false);
+      const frames = stubAnimationFrames();
+      let now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const renderer = stubRenderer();
+      renderer.render.mockImplementation(() => {
+        now += cost;
+      });
+      const removed = vi.spyOn(window, 'removeEventListener');
+      const handle = startBackground(canvas, { createRenderer: () => renderer });
+      for (let i = 0; i < count && frames.pending() > 0; i++) {
+        now += step;
+        frames.flush();
+      }
+      return { frames, renderer, removed, handle };
+    }
+
+    function expectStill({ frames, renderer, removed, handle }: ReturnType<typeof runFrames>) {
+      expect(frames.pending()).toBe(0);
+      expect(canvas.classList.contains('bg-static')).toBe(true);
+      // 21 animated frames (0 to 20, the last one closing the sample window) and one still frame.
+      expect(renderer.render).toHaveBeenCalledTimes(22);
+      const types = removed.mock.calls.map(([type]) => type);
+      expect(types).toEqual(expect.arrayContaining(['pointermove', 'click']));
+      expect(types).not.toContain('resize');
+
+      // It stays a still frame: a resize redraws once and schedules nothing.
+      const calls = frames.raf.mock.calls.length;
+      window.dispatchEvent(new Event('resize'));
+      expect(renderer.render).toHaveBeenCalledTimes(23);
+      expect(frames.raf.mock.calls.length).toBe(calls);
+      handle.stop();
+    }
+
+    it('stops animating after the sample window when each frame costs 60 ms of main-thread time', () => {
+      expectStill(runFrames(60, 34, 200));
+    });
+
+    it('stops animating when frames arrive too late, as with software WebGL', () => {
+      expectStill(runFrames(1, 50, 200));
+    });
+
+    it('stops animating when draws land about 42 ms apart although callbacks come sooner', () => {
+      // After each draw the busy GPU delays the next callback to 25 ms, too soon to draw again,
+      // and the one after that comes a 60 Hz frame later: about 24 frames per second.
+      stubMatchMedia(false);
+      const frames = stubAnimationFrames();
+      let now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const renderer = stubRenderer();
+      const handle = startBackground(canvas, { createRenderer: () => renderer });
+      let drawsSeen = 0;
+      for (let i = 0; i < 200 && frames.pending() > 0; i++) {
+        const drew = renderer.render.mock.calls.length > drawsSeen;
+        drawsSeen = renderer.render.mock.calls.length;
+        now += drew ? 25 : 1000 / 60;
+        frames.flush();
+      }
+      expect(frames.pending()).toBe(0);
+      expect(canvas.classList.contains('bg-static')).toBe(true);
+      handle.stop();
+    });
+
+    it('keeps animating with 5 ms frames on a 60 Hz display, drawing about 30 frames per second', () => {
+      const { frames, renderer, handle } = runFrames(5, 1000 / 60, 120);
+      expect(frames.pending()).toBe(1);
+      expect(canvas.classList.contains('bg-static')).toBe(false);
+      // 120 display frames, two seconds, draw about 60 times.
+      expect(renderer.render.mock.calls.length).toBeGreaterThanOrEqual(58);
+      expect(renderer.render.mock.calls.length).toBeLessThanOrEqual(62);
+      handle.stop();
+      expect(frames.pending()).toBe(0);
+    });
+
+    it('keeps animating on a 30 Hz display', () => {
+      const { frames, renderer, handle } = runFrames(1, 1000 / 30, 60);
+      expect(frames.pending()).toBe(1);
+      expect(canvas.classList.contains('bg-static')).toBe(false);
+      expect(renderer.render).toHaveBeenCalledTimes(60);
+      handle.stop();
+    });
+  });
+
   it('without WebGL adds no-webgl to <html>, does not throw and returns a no-op handle', () => {
     stubMatchMedia(false);
     const frames = stubAnimationFrames();

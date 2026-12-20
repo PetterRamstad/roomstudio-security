@@ -56,9 +56,12 @@ jobs:
       - name: Create reports directory
         run: mkdir -p reports
 
-      # Every input step below may fail without failing this job. build_report.py
-      # reads what each one wrote and marks a missing or unreadable report as
-      # unavailable, and a failing one as fail, so the dashboard stays honest.
+      # The tests, the audits, Semgrep, Scorecard and the status lookup below may fail
+      # without failing this job. build_report.py reads what each one wrote and marks a
+      # missing or unreadable report as unavailable, and a failing one as fail, so the
+      # dashboard stays honest. Bandit is the exception, by design: --exit-zero means its
+      # findings never fail the job, but a Bandit crash does, as in sast.yml, so a
+      # broken scanner cannot go unnoticed.
 
       # Also writes reports/finding-tests.json through the findings plugin.
       - name: Run security tests
@@ -141,6 +144,9 @@ jobs:
       # Must succeed: a broken report generator fails the job.
       # site/public/data/report.json is overwritten in this workspace only; the
       # committed copy stays as the sample data for local development.
+      # On pull requests the checkout is GitHub's merge commit, but the report records the
+      # pull request's head commit, which is the one a reader can look up. The site job
+      # checks the downloaded report against the same expression.
       - name: Build report.json
         env:
           REPO_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -198,6 +204,14 @@ jobs:
           name: dashboard-report
           path: site/public
 
+      # Guards against building the site from the sample data or another run's report.
+      - name: Check the dashboard data belongs to this commit
+        env:
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          jq -e --arg c "${SHA::7}" '.generated.repo_commit == $c' public/data/report.json
+          test -s public/threat-model/dfd.svg
+
       - name: Run unit tests
         run: npm test
 
@@ -214,8 +228,21 @@ jobs:
         run: npm run e2e
 
       # Uses the runner's Google Chrome with software WebGL (flags in lighthouserc.json).
-      # Reports are written to site/.lighthouseci; nothing is uploaded to a public server.
+      # Reports are written to site/.lighthouseci/reports, one per route, named
+      # route-<hash route>.report.html (route-.report.html is #/), plus manifest.json
+      # with every run's scores. Nothing is uploaded to a public server.
+      #
+      # Thresholds: accessibility, best practices and SEO at least 0.95 on every route.
+      # Performance is asserted per group (#/ alone, and every other route), each at the
+      # group's lowest measured median rounded down to 0.05, minus 0.10 of headroom for
+      # SwiftShader variance, never below 0.40. Medians of 5 runs.
+      # Measured locally on 2026-12-20 (median of 5, after adaptive quality): #/ 0.56,
+      # lowest other route 0.56, so both groups assert 0.45 (0.55 - 0.10).
+      # Recalibrate both from manifest.json in the site-reports artifact of the first
+      # run on main, since GitHub's runners measure differently from the build sandbox.
       - name: Run Lighthouse CI
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
         run: npm run lhci
 
       - name: Upload Playwright and Lighthouse reports

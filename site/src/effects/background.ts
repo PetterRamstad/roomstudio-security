@@ -3,6 +3,8 @@
 // light up under the pointer with a fading trail, a sonar ring on click, a slow radar sweep
 // and a camera that glides as the page scrolls. It respects reduced motion, pauses while the
 // tab is hidden, caps the pixel ratio at 1.5, and leaves a CSS gradient when WebGL is missing.
+// It runs at about 30 frames per second, and a device too slow to animate it smoothly gets one
+// still frame instead (see FRAME_BUDGET_MS).
 import {
   Color,
   Mesh,
@@ -42,6 +44,27 @@ const HEIGHT = 1.15;
 const TRAIL = 8;
 const SWEEP_SPEED = 0.42; // radians per second, about 15 s per turn
 const SONAR_LIFE = 3.2; // seconds
+
+// Adaptive quality. The loop draws at most about 30 frames per second. Drawn frames SAMPLE_FROM
+// to SAMPLE_TO are timed, skipping the first ones, which compile the shader. Two signals count:
+// - main-thread cost of the tick and render call, over FRAME_BUDGET_MS;
+// - the interval between drawn frames, over DRAW_INTERVAL_BUDGET_MS (under 25 frames per second
+//   against the 30 we aim for). With software WebGL the GPU process does the drawing, so the
+//   tick stays cheap but frames arrive late (about 47 ms apart with SwiftShader at 1440 by 900).
+// If either median is over budget, the device cannot animate the shader smoothly, so the loop
+// stops after one still frame and drops its pointer and click listeners, as with reduced motion.
+const FRAME_INTERVAL_MS = 1000 / 30;
+const FRAME_SLACK_MS = 4; // rAF timing jitters; this keeps a 60 Hz display at every other frame
+const SAMPLE_FROM = 5;
+const SAMPLE_TO = 20;
+const FRAME_BUDGET_MS = 28;
+const DRAW_INTERVAL_BUDGET_MS = 40;
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+}
 
 // Clicks on these never send a sonar ring: controls keep their own behaviour.
 // `main` has tabindex="-1" only so the router can focus it, so only non-negative tabindex counts.
@@ -352,8 +375,19 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
     };
   }
 
-  listen('resize', resize);
-  listen('pointermove', (e) => {
+  let still = false; // true once adaptive quality has fallen back to a still frame
+  listen('resize', () => {
+    resize();
+    if (still) draw();
+  });
+
+  // Listeners that only matter while animating; going still removes them.
+  const live: (() => void)[] = [];
+  const listenLive = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void) => {
+    window.addEventListener(type, fn, { passive: true });
+    live.push(() => window.removeEventListener(type, fn));
+  };
+  listenLive('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     pointer = { x: e.clientX, y: e.clientY };
   });
@@ -361,8 +395,8 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
     pointer = null;
   };
   document.documentElement.addEventListener('pointerleave', leave);
-  cleanups.push(() => document.documentElement.removeEventListener('pointerleave', leave));
-  listen('click', (e) => {
+  live.push(() => document.documentElement.removeEventListener('pointerleave', leave));
+  listenLive('click', (e) => {
     if (e.button !== 0 || !isBackgroundClick(e.target)) return;
     if (window.getSelection()?.isCollapsed === false) return;
     const p = toTerrain(e.clientX, e.clientY);
@@ -371,11 +405,32 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
 
   let frame = 0;
   let last = performance.now();
+  let lastDraw = -Infinity;
   let stopped = false;
+  let drawn = 0;
+  const costs: number[] = [];
+  const intervals: number[] = [];
+
+  const goStill = () => {
+    still = true;
+    stopped = true;
+    pause();
+    live.forEach((fn) => fn());
+    live.length = 0;
+    // Freeze without the pointer glow, trail or sonar, which would otherwise hang in the frame.
+    uniforms.uPointer.value.z = 0;
+    uniforms.uTrail.value.forEach((t) => (t.z = -99));
+    uniforms.uSonar.value.z = -99;
+    draw();
+    canvas.classList.add('bg-static');
+  };
 
   const tick = () => {
     frame = 0;
     const now = performance.now();
+    const interval = now - lastDraw;
+    if (interval < FRAME_INTERVAL_MS - FRAME_SLACK_MS) return schedule();
+    lastDraw = now;
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
     time += dt;
@@ -405,6 +460,13 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
     }
 
     draw();
+    if (drawn >= SAMPLE_FROM) {
+      costs.push(performance.now() - now);
+      intervals.push(interval);
+    }
+    if (drawn++ === SAMPLE_TO && (median(costs) > FRAME_BUDGET_MS || median(intervals) > DRAW_INTERVAL_BUDGET_MS)) {
+      return goStill();
+    }
     schedule();
   };
   const schedule = () => {
@@ -415,10 +477,11 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
     frame = 0;
   };
 
-  cleanups.push(
+  live.push(
     onVisibilityChange((visible) => {
       if (!visible) return pause();
       last = performance.now();
+      lastDraw = -Infinity; // the first frame back draws at once; its interval is one outlier sample
       schedule();
     }),
   );
@@ -428,6 +491,7 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
     stop() {
       stopped = true;
       pause();
+      live.forEach((fn) => fn());
       cleanups.forEach((fn) => fn());
       geometry.dispose();
       material.dispose();
