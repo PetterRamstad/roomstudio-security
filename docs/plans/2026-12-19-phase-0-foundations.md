@@ -403,7 +403,7 @@ Expected: no output (exit 0).
 
 - [ ] **Step 9: Write `ops/github.md`**
 
-Record of repository security settings, one checkbox each. The controller (not the task implementer) applies them through the GitHub API with the owner's approval and ticks them; account-level items (2FA) stay for the owner: passkey or security-key 2FA; on both repos enable private vulnerability reporting, secret scanning push protection, Dependabot alerts; on `roomstudio-security` branch protection for `main` requiring PRs and the checks `pytest`, `audit`, `codeql (python)`, `codeql (javascript-typescript)`, `gitleaks`; enable GitHub Pages with source "GitHub Actions" (used in phase 2).
+Checklist of repository security settings for the owner to apply in the GitHub UI (repository settings cannot be changed from this build environment), one checkbox each, with the exact menu path for each item: passkey or security-key 2FA; on both repos enable private vulnerability reporting, secret scanning push protection, Dependabot alerts; on `roomstudio-security` branch protection for `main` requiring PRs and the checks `pytest`, `audit`, `codeql (python)`, `codeql (javascript-typescript)`, `gitleaks`; enable GitHub Pages with source "GitHub Actions" (used in phase 2).
 
 - [ ] **Step 10: Commit, push the branch, open a PR, and confirm CI** (controller step; merging happens after the final review)
 
