@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 
@@ -29,6 +29,16 @@ describe('App shell', () => {
     expect(within(nav).getAllByRole('link')).toHaveLength(5);
     expect(within(nav).getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe('page');
     expect(within(nav).getByRole('link', { name: 'Findings' }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('skip link moves focus to main without changing the route', async () => {
+    stubFetch(async () => new Response(JSON.stringify(report)));
+    window.location.hash = '#/pipeline';
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Skip to content' }));
+    expect(window.location.hash).toBe('#/pipeline');
+    expect(document.activeElement).toBe(screen.getByRole('main'));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Pipeline');
   });
 
   it('shows last generated time and both commit SHAs from the report', async () => {
