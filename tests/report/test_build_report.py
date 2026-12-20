@@ -84,12 +84,19 @@ def test_empty_npm_audit_passes():
 def test_withheld_finding_has_no_details():
     r = build_report(full_inputs())
     f = next(x for x in r["findings"] if x["id"] == "RS-002")
-    assert f == {"id": "RS-002", "severity": "critical", "status": "withheld", "found": "2026-12-20", "withheld": True}
+    assert f == {"id": "RS-002", "severity": "critical", "status": "withheld", "withheld": True}
     blob = json.dumps(r)
     for leaked in ("SECRET-TITLE", "SECRET-SUMMARY", "secret-advisory", "tests/secret.py", "CWE", "V5.1.1", "API1:2023"):
         assert leaked not in blob
-    # the withheld finding appears in the timeline by id and date only
-    assert {"date": "2026-12-20", "event": "found", "finding": "RS-002"} in r["timeline"]
+    # a withheld finding's dates are details too: no found date and no timeline events
+    assert "2026-12-20" not in json.dumps(f)
+
+
+def test_no_timeline_event_references_a_withheld_finding():
+    r = build_report(full_inputs())
+    withheld = {x["id"] for x in r["findings"] if x["status"] == "withheld"}
+    assert withheld == {"RS-002"}
+    assert [e for e in r["timeline"] if e["finding"] in withheld] == []
 
 
 def test_open_finding_entry_shape():
@@ -125,7 +132,6 @@ def test_timeline_from_finding_dates():
         {"date": "2026-12-10", "event": "found", "finding": "RS-003"},
         {"date": "2026-12-15", "event": "fixed", "finding": "RS-003"},
         {"date": "2026-12-19", "event": "found", "finding": "RS-001"},
-        {"date": "2026-12-20", "event": "found", "finding": "RS-002"},
     ]
 
 

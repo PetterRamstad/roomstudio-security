@@ -41,7 +41,7 @@ const COUNT_LABELS: Record<string, string> = {
   elements: 'Elements',
   dataflows: 'Data flows',
   boundaries: 'Trust boundaries',
-  threats: 'Generated threats',
+  threats: 'Threats enumerated',
   score: 'Score',
   checks: 'Checks',
 };

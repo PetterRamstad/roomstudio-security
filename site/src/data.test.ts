@@ -87,6 +87,13 @@ describe('loadReport', () => {
     expect(JSON.stringify(report)).not.toContain('test_secret_name');
   });
 
+  it('drops timeline events of withheld findings, so their dates never reach a page', async () => {
+    const report = await loadReport(fetchReturning(JSON.stringify(minimal)));
+    expect(report.timeline.some((e) => e.finding === 'RS-002')).toBe(false);
+    expect(JSON.stringify(report)).not.toContain('2026-12-18');
+    expect(report.timeline).toHaveLength(minimal.timeline.length - 1);
+  });
+
   it('keeps public findings intact', async () => {
     const report = await loadReport(fetchReturning(JSON.stringify(minimal)));
     expect(report.findings.find((f) => f.id === 'RS-001')).toEqual(minimal.findings[0]);

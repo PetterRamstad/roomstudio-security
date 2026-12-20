@@ -89,9 +89,8 @@ describe('unfixedOverTime', () => {
       { date: '2026-12-10', value: 1 },
       { date: '2026-12-12', value: 2 },
       { date: '2026-12-15', value: 1 },
-      { date: '2026-12-18', value: 2 },
-      { date: '2026-12-19', value: 3 },
-      { date: '2026-12-20', value: 3 },
+      { date: '2026-12-19', value: 2 },
+      { date: '2026-12-20', value: 2 },
     ]);
     expect(unfixedOverTime([], r.generated.at)).toEqual([]);
   });
@@ -100,15 +99,20 @@ describe('unfixedOverTime', () => {
 describe('Overview', () => {
   it('shows the hero line and stat tiles from the summary', () => {
     const { container } = wrap(<Overview report={loaded()} />);
-    expect(screen.getByRole('heading', { level: 1, name: /threat-modeled, attacked and hardened, with evidence/ })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'RoomStudio Security: Threat-modeled, attacked and hardened, with evidence' }),
+    ).toBeTruthy();
     const tile = (label: string) => screen.getByText(label, { selector: 'dt' }).closest('.stat-tile') as HTMLElement;
     expect(within(tile('Open findings')).getByText('1')).toBeTruthy();
     expect(within(tile('Fixed findings')).getByText('1')).toBeTruthy();
     expect(within(tile('Fixed findings')).getByText('of 4 total')).toBeTruthy();
     expect(within(tile('Tests passing')).getByText('12')).toBeTruthy();
+    expect(within(tile('Tests passing')).getByText('of 16 run, 4 expected to fail')).toBeTruthy();
     expect(within(tile('Hypotheses tested')).getByText('3')).toBeTruthy();
     expect(within(tile('Hypotheses tested')).getByText('of 20')).toBeTruthy();
-    expect(within(tile('Threats modelled')).getByText('490')).toBeTruthy();
+    expect(within(tile('Threats enumerated')).getByText('490')).toBeTruthy();
+    expect(within(tile('Threats enumerated')).getByText('pytm candidates, including project threats')).toBeTruthy();
+    expect(container.textContent).not.toMatch(/modell/);
     expectNoSecrets(container);
   });
 
@@ -124,7 +128,7 @@ describe('Overview', () => {
     expect(container.textContent).not.toMatch(/verified controls/i);
     const tile = (label: string) => screen.getByText(label, { selector: 'dt' }).closest('.stat-tile') as HTMLElement;
     expect(within(tile('Tests passing')).getByText('Not available in this build')).toBeTruthy();
-    expect(within(tile('Threats modelled')).getByText('Not available in this build')).toBeTruthy();
+    expect(within(tile('Threats enumerated')).getByText('Not available in this build')).toBeTruthy();
   });
 
   it('features the highest severity public finding with its summary rendered from markdown', () => {
@@ -138,13 +142,40 @@ describe('Overview', () => {
   it('charts severity and findings over time, and lists one status chip per pipeline tool', () => {
     wrap(<Overview report={loaded()} />);
     expect(screen.getByRole('img', { name: /Findings by severity: 1 critical, 1 high, 1 medium, 1 low, 0 info/ })).toBeTruthy();
-    expect(screen.getByRole('img', { name: /Unfixed findings over time/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /Open and accepted findings over time/ })).toBeTruthy();
     const strip = screen.getByRole('region', { name: 'Pipeline' });
     const items = within(strip).getAllByRole('listitem');
     expect(items).toHaveLength(5);
     expect(items[0]!.textContent).toMatch(/Exploit and regression tests.*Pass/);
     expect(items[2]!.textContent).toMatch(/npm dependency audit.*No data/);
     expect(items[3]!.textContent).toMatch(/Bandit.*Fail/);
+  });
+
+  it('never shows a withheld finding in the timeline chart, its label or its hidden table', () => {
+    // Even if a withheld event got past the loader, the Overview leaves it out.
+    const report = loaded();
+    report.timeline.push({ date: '2026-12-18', event: 'found', finding: 'RS-002' });
+    const { container } = wrap(<Overview report={report} />);
+    const chart = screen.getByRole('region', { name: 'Unfixed findings over time' });
+    expect(chart.textContent).not.toContain('2026-12-18');
+    expect(chart.textContent).not.toContain('RS-002');
+    expect(within(chart).getByRole('img').getAttribute('aria-label')).not.toContain('2026-12-18');
+    expect(chart.querySelectorAll('table tbody tr')).toHaveLength(5);
+    expect(container.textContent).not.toContain('2026-12-18');
+    expect(chart.textContent).toMatch(/withheld findings are not counted/);
+  });
+
+  it('says why nothing is featured when every finding is withheld', () => {
+    wrap(
+      <Overview
+        report={loaded((r) => {
+          r.findings = [r.findings[1]!];
+        })}
+      />,
+    );
+    const featured = screen.getByRole('region', { name: 'Featured finding' });
+    expect(featured.textContent).toMatch(/Every finding recorded so far is withheld until it is fixed/);
+    expect(featured.textContent).not.toMatch(/No findings have been recorded/);
   });
 
   it('keeps heading order', () => {
@@ -215,7 +246,10 @@ describe('FindingDetail', () => {
     );
     expect(container.textContent).toContain('V15');
     expect(container.textContent).toContain('API8:2023');
+    expect(container.textContent).toContain('OWASP API Top 10 2023');
     expect(container.textContent).toContain('Not scored yet');
+    const evidence = screen.getByRole('region', { name: 'Evidence' });
+    for (const link of evidence.querySelectorAll('a')) expect(link.getAttribute('href')!.startsWith(`${REPO}/`)).toBe(true);
 
     const table = screen.getByRole('table', { name: /Package/ });
     expect(within(table).getAllByRole('row')).toHaveLength(3);
@@ -332,13 +366,29 @@ describe('ThreatModel', () => {
     expect(img.style.transform).toBe('scale(1)');
   });
 
+  it('keeps zoom buttons focusable at their limits and ignores clicks there', () => {
+    wrap(<ThreatModel report={loaded()} />);
+    const img = screen.getByRole('img', { name: /Data-flow diagram/ });
+    const out = screen.getByRole('button', { name: 'Zoom out' });
+    out.focus();
+    fireEvent.click(out);
+    fireEvent.click(out);
+    expect(img.style.transform).toBe('scale(0.5)');
+    expect(out.getAttribute('aria-disabled')).toBe('true');
+    expect(out.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(out);
+    expect(img.style.transform).toBe('scale(0.5)');
+    expect(document.activeElement).toBe(out);
+    expect(screen.getByRole('button', { name: 'Zoom in' }).getAttribute('aria-disabled')).toBe('false');
+  });
+
   it('shows the model counts and the hypothesis register', () => {
     const { container } = wrap(<ThreatModel report={loaded()} />);
     const tile = (label: string) => screen.getByText(label, { selector: 'dt' }).closest('.stat-tile') as HTMLElement;
     expect(within(tile('Elements')).getByText('17')).toBeTruthy();
     expect(within(tile('Data flows')).getByText('22')).toBeTruthy();
     expect(within(tile('Trust boundaries')).getByText('5')).toBeTruthy();
-    expect(within(tile('Generated threats')).getByText('490')).toBeTruthy();
+    expect(within(tile('Threats enumerated')).getByText('490')).toBeTruthy();
     const table = screen.getByRole('table', { name: /Hypotheses/ });
     const h01 = within(table).getByText('H-01').closest('tr')!;
     expect(h01.textContent).toContain('Critical');
@@ -372,6 +422,11 @@ describe('Methodology', () => {
       expect(text).toContain(phrase);
     }
     expect(text).not.toContain('\u2014');
+    expect(text).toContain('Only the ID, severity and status are published');
+    expect(text).toContain('no dates or timeline entries until it is fixed');
+    expect(text).toMatch(/Gitleaks/);
+    expect(text).toMatch(/where relevant/i);
+    expect(text).not.toMatch(/modell/);
     expectHeadingOrder(container);
   });
 });

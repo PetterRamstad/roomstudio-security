@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import ReactMarkdown, { defaultUrlTransform, type Components } from 'react-markdown';
 import { REPO_URL, safeRepoUrl } from '../format';
 import { ScrollRegion } from './ScrollRegion';
@@ -111,7 +111,7 @@ const INLINE: Components = {
 function Inline({ text, urlTransform }: { text: string; urlTransform: (url: string) => string }) {
   return (
     <ReactMarkdown
-      allowedElements={['code', 'strong', 'em', 'a', 'del']}
+      allowedElements={['code', 'strong', 'em', 'a']}
       unwrapDisallowed
       components={INLINE}
       urlTransform={urlTransform}
@@ -122,11 +122,12 @@ function Inline({ text, urlTransform }: { text: string; urlTransform: (url: stri
 }
 
 export function Markdown({ source, repoPath, headingShift = 0 }: MarkdownProps) {
-  const urlTransform = urlTransformFor(repoPath);
-  const comps = components(headingShift);
+  const urlTransform = useMemo(() => urlTransformFor(repoPath), [repoPath]);
+  const comps = useMemo(() => components(headingShift), [headingShift]);
+  const blocks = useMemo(() => splitTables(source), [source]);
   return (
     <div className="markdown">
-      {splitTables(source).map((block, i) =>
+      {blocks.map((block, i) =>
         block.kind === 'md' ? (
           <ReactMarkdown key={i} components={comps} urlTransform={urlTransform}>
             {block.text}

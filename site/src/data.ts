@@ -184,7 +184,8 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 /**
  * A light shape check: the keys and arrays the pages rely on must exist, so a malformed
  * file shows the error panel instead of crashing a page. Withheld findings are reduced to
- * id, severity and status here, as defence in depth if the generator ever leaks more.
+ * id, severity and status here, and their timeline events dropped, as defence in depth if the
+ * generator ever leaks more.
  */
 export function normalizeReport(data: unknown): Report {
   const fail = (what: string): never => {
@@ -218,7 +219,12 @@ export function normalizeReport(data: unknown): Report {
     }
     return raw as unknown as PublicFinding;
   });
-  return { ...(r as unknown as Report), findings };
+  // A withheld finding has no dates: drop any timeline event that names one.
+  const withheld = new Set(findings.filter(isWithheld).map((f) => f.id));
+  const timeline = (r.timeline as unknown[]).filter(
+    (e): e is TimelineEvent => isObject(e) && typeof e.finding === 'string' && !withheld.has(e.finding),
+  );
+  return { ...(r as unknown as Report), findings, timeline };
 }
 
 export const isWithheld = (f: Finding): f is WithheldFinding => f.status === 'withheld';

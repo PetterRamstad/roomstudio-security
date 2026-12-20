@@ -36,6 +36,9 @@ export function ThreatModel({ report }: { report: Report }) {
   const [zoom, setZoom] = useState(1);
   const change = (delta: number) =>
     setZoom((z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round((z + delta) * 100) / 100)));
+  // aria-disabled instead of disabled: a disabled button drops keyboard focus mid-use.
+  const atMin = zoom <= ZOOM_MIN;
+  const atMax = zoom >= ZOOM_MAX;
 
   return (
     <div className="page">
@@ -49,7 +52,7 @@ export function ThreatModel({ report }: { report: Report }) {
           <StatTile label="Elements" value={tm.elements} />
           <StatTile label="Data flows" value={tm.dataflows} />
           <StatTile label="Trust boundaries" value={tm.boundaries} sub="boxes in the diagram" />
-          <StatTile label="Generated threats" value={tm.threats} sub="emitted by pytm" />
+          <StatTile label="Threats enumerated" value={tm.threats} sub="pytm candidates, including project threats" />
           <StatTile label="Hypotheses tested" value={hs.total - hs.untested} sub={`of ${hs.total}`} />
         </section>
       ) : (
@@ -60,18 +63,18 @@ export function ThreatModel({ report }: { report: Report }) {
 
       <Panel title="Data-flow diagram" className="reveal">
         <div className="zoom-bar">
-          <button type="button" className="button" onClick={() => change(-ZOOM_STEP)} disabled={zoom <= ZOOM_MIN}>
+          <button type="button" className="button" onClick={() => !atMin && change(-ZOOM_STEP)} aria-disabled={atMin}>
             <span aria-hidden="true">&minus;</span>
             <span className="visually-hidden">Zoom out</span>
           </button>
           <output className="zoom-bar__level" aria-live="polite">
             {Math.round(zoom * 100)}%
           </output>
-          <button type="button" className="button" onClick={() => change(ZOOM_STEP)} disabled={zoom >= ZOOM_MAX}>
+          <button type="button" className="button" onClick={() => !atMax && change(ZOOM_STEP)} aria-disabled={atMax}>
             <span aria-hidden="true">+</span>
             <span className="visually-hidden">Zoom in</span>
           </button>
-          <button type="button" className="button button--text" onClick={() => setZoom(1)} disabled={zoom === 1}>
+          <button type="button" className="button button--text" onClick={() => setZoom(1)} aria-disabled={zoom === 1}>
             Reset zoom
           </button>
         </div>

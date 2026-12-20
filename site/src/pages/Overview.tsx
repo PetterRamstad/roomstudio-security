@@ -17,7 +17,10 @@ export function pickFeatured(findings: Finding[]): Finding | undefined {
   return visible[0] ?? findings.find((f) => f.id === 'RS-001');
 }
 
-/** Findings found minus findings fixed, as of each dated event and the report's own date. */
+/**
+ * Findings found minus findings fixed (so open plus accepted), as of each dated event and the
+ * report's own date. Callers pass only events of findings that are not withheld.
+ */
 export function unfixedOverTime(timeline: TimelineEvent[], generatedAt: string): { date: string; value: number }[] {
   const byDate = new Map<string, number>();
   let unfixed = 0;
@@ -35,10 +38,16 @@ export function unfixedOverTime(timeline: TimelineEvent[], generatedAt: string):
 
 export function Overview({ report }: { report: Report }) {
   const { findings: fs, tests, hypotheses: hs, threat_model: tm } = report.summary;
-  const testTotal = tests ? Object.values(tests).reduce((a, b) => a + b, 0) : 0;
+  // Tests that ran: everything except skipped.
+  const testsRun = tests ? tests.passed + tests.failed + tests.xfailed + tests.xpassed + tests.errors : 0;
   const tested = hs.total - hs.untested;
   const featured = pickFeatured(report.findings);
-  const unfixed = unfixedOverTime(report.timeline, report.generated.at);
+  // Withheld findings have no published dates, so they never count towards the chart.
+  const withheld = new Set(report.findings.filter(isWithheld).map((f) => f.id));
+  const unfixed = unfixedOverTime(
+    report.timeline.filter((e) => !withheld.has(e.finding)),
+    report.generated.at,
+  );
   const latest = unfixed[unfixed.length - 1];
 
   return (
@@ -48,7 +57,7 @@ export function Overview({ report }: { report: Report }) {
           <span className="hero__kicker">
             RoomStudio Security<span className="visually-hidden">:</span>
           </span>{' '}
-          <span className="hero__claim">threat-modeled, attacked and hardened, with evidence</span>
+          <span className="hero__claim">Threat-modeled, attacked and hardened, with evidence</span>
         </h1>
         <p className="page-head__lead">
           A public security audit of RoomStudio, a self-hosted AI interior design app. Every number here is generated from
@@ -68,7 +77,7 @@ export function Overview({ report }: { report: Report }) {
           <StatTile
             label="Tests passing"
             value={tests.passed}
-            sub={`of ${testTotal} run, ${tests.xfailed} expected to fail`}
+            sub={`of ${testsRun} run, ${tests.xfailed} expected to fail`}
             tone={tests.failed + tests.errors > 0 ? 'fail' : 'pass'}
           />
         ) : (
@@ -76,9 +85,9 @@ export function Overview({ report }: { report: Report }) {
         )}
         <StatTile label="Hypotheses tested" value={tested} sub={`of ${hs.total}`} />
         {tm ? (
-          <StatTile label="Threats modelled" value={tm.threats} sub={`${tm.elements} elements, ${tm.dataflows} data flows`} />
+          <StatTile label="Threats enumerated" value={tm.threats} sub="pytm candidates, including project threats" />
         ) : (
-          <StatTile label="Threats modelled" value={UNAVAILABLE_TEXT} tone="muted" />
+          <StatTile label="Threats enumerated" value={UNAVAILABLE_TEXT} tone="muted" />
         )}
       </section>
 
@@ -89,15 +98,24 @@ export function Overview({ report }: { report: Report }) {
         <Panel title="Unfixed findings over time" className="reveal">
           {latest ? (
             <p className="chart-latest">
-              <span className="chart-latest__value">{latest.value}</span> unfixed on {formatDay(latest.date)}
+              <span className="chart-latest__value">{latest.value}</span> open or accepted on {formatDay(latest.date)}
             </p>
           ) : null}
-          <AreaChart series={unfixed} label="Unfixed findings over time (found minus fixed)" />
+          <AreaChart
+            series={unfixed}
+            label="Open and accepted findings over time (found minus fixed; withheld findings are not counted)"
+          />
         </Panel>
       </div>
 
       <Panel title="Featured finding" glow className="reveal">
-        {featured ? <Featured finding={featured} /> : <p>No findings have been recorded yet.</p>}
+        {featured ? (
+          <Featured finding={featured} />
+        ) : report.findings.length > 0 ? (
+          <p>Every finding recorded so far is withheld until it is fixed, so none can be featured yet.</p>
+        ) : (
+          <p>No findings have been recorded yet.</p>
+        )}
       </Panel>
 
       <Panel title="Pipeline" className="reveal">

@@ -3,9 +3,9 @@
 The dashboard reads only this file, so it must stay honest: every number comes
 from a real input, and an input that is missing or unreadable is reported as
 ``unavailable`` instead of being filled with zeros. Findings with status
-``withheld`` are reduced to id, severity, status and found date; nothing else
-about them (title, text, tests, CWE, mappings, advisory link) may reach the
-output (design spec section 9).
+``withheld`` are reduced to id and severity and status; nothing else about
+them (dates, timeline events, title, text, tests, CWE, mappings, advisory link)
+may reach the output (design spec section 9).
 
 Usage:
     python tools/build_report.py --reports reports --out site/public/data/report.json \
@@ -303,28 +303,27 @@ def _finding_entries(inputs: ReportInputs):
         f = findings[fid]
         found = f.found.isoformat()
         if f.status == "withheld":
-            entries.append(
-                {"id": f.id, "severity": f.severity, "status": f.status, "found": found, "withheld": True}
-            )
-        else:
-            entries.append(
-                {
-                    "id": f.id,
-                    "severity": f.severity,
-                    "status": f.status,
-                    "found": found,
-                    "fixed_in": f.fixed_in,
-                    "advisory": f.advisory,
-                    "title": f.title,
-                    "summary_md": _summary_md(f.body),
-                    "body_md": f.body.strip(),
-                    "cvss": f.cvss,
-                    "cwe": f.cwe,
-                    "asvs": list(f.asvs),
-                    "api": list(f.api),
-                    "tests": tests.get(f.id, []),
-                }
-            )
+            # Only id, severity and status are published; no dates and no timeline events.
+            entries.append({"id": f.id, "severity": f.severity, "status": f.status, "withheld": True})
+            continue
+        entries.append(
+            {
+                "id": f.id,
+                "severity": f.severity,
+                "status": f.status,
+                "found": found,
+                "fixed_in": f.fixed_in,
+                "advisory": f.advisory,
+                "title": f.title,
+                "summary_md": _summary_md(f.body),
+                "body_md": f.body.strip(),
+                "cvss": f.cvss,
+                "cwe": f.cwe,
+                "asvs": list(f.asvs),
+                "api": list(f.api),
+                "tests": tests.get(f.id, []),
+            }
+        )
         timeline.append((found, 0, f.id, "found"))
         if f.status == "fixed" and f.fixed is not None:
             timeline.append((f.fixed.isoformat(), 1, f.id, "fixed"))

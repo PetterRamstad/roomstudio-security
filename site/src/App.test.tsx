@@ -109,4 +109,21 @@ describe('App shell', () => {
     fireEvent(window, new HashChangeEvent('hashchange'));
     expect(document.title).toBe('Pipeline | RoomStudio Security');
   });
+
+  it('shows an error panel instead of a blank app when a page cannot render the data', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const broken = fixtureReport();
+    (broken.hypotheses[0] as unknown as { stride: unknown }).stride = 'S';
+    stubFetch(async () => new Response(JSON.stringify(broken)));
+    window.location.hash = '#/threat-model';
+    render(<App />);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/could not be shown/i);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Threat model');
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeTruthy();
+    window.location.hash = '#/methodology';
+    fireEvent(window, new HashChangeEvent('hashchange'));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Disclosure policy' })).toBeTruthy();
+    spy.mockRestore();
+  });
 });

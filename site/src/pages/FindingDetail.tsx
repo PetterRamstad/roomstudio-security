@@ -1,6 +1,6 @@
 import { Markdown, Panel, SeverityBadge } from '../components';
 import { type FindingTest, isWithheld, type PublicFinding, type Report } from '../data';
-import { formatDay, repoUrl } from '../format';
+import { formatDay, repoUrl, safeRepoUrl } from '../format';
 import { ExternalLink, FindingStatusChip, PageHeader, WITHHELD_TEXT } from './parts';
 
 const OUTCOMES: Record<string, { label: string; tone: string }> = {
@@ -102,7 +102,7 @@ function PublicDetail({ finding, report }: { finding: PublicFinding; report: Rep
             <dd className="mono">{finding.asvs.length ? finding.asvs.join(', ') : 'None mapped'}</dd>
           </div>
           <div>
-            <dt>OWASP API 2023</dt>
+            <dt>OWASP API Top 10 2023</dt>
             <dd className="mono">{finding.api.length ? finding.api.join(', ') : 'None mapped'}</dd>
           </div>
           <div>
@@ -141,11 +141,11 @@ function PublicDetail({ finding, report }: { finding: PublicFinding; report: Rep
           <Panel title="Evidence" className="reveal">
             <ul className="link-list">
               <li>
-                <ExternalLink href={repoUrl(`blob/main/${source}`)}>Write-up source</ExternalLink>
+                <ExternalLink href={safeRepoUrl(repoUrl(`blob/main/${source}`))}>Write-up source</ExternalLink>
               </li>
               {testFiles.map((file) => (
                 <li key={file}>
-                  <ExternalLink href={repoUrl(`blob/main/${file}`)}>
+                  <ExternalLink href={safeRepoUrl(repoUrl(`blob/main/${file}`))}>
                     <span className="mono">{file}</span>
                   </ExternalLink>
                 </li>

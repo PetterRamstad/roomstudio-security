@@ -42,10 +42,10 @@ export function Methodology() {
           <li>The exploit test moves into this public repository and the finding page goes live in full.</li>
         </ol>
         <p>
-          Until then the dashboard shows only the ID, severity, status and the words "{WITHHELD_TEXT}". The published
-          data file leaves out the title, write-up and tests, and the site drops anything beyond those three facts if
-          more ever arrives. Advisories that are already
-          public, such as known vulnerabilities in dependencies, are shown straight away.
+          Until then the finding appears with the words "{WITHHELD_TEXT}". Only the ID, severity and status are published: a
+          withheld finding has no dates or timeline entries until it is fixed, and the site drops anything more if it
+          ever arrives. Advisories that are already public, such as known vulnerabilities in dependencies, are shown
+          straight away.
         </p>
         <p>
           To report a vulnerability, use GitHub private vulnerability reporting on the affected repository.{' '}
@@ -56,7 +56,7 @@ export function Methodology() {
       <Panel title="How severity is scored" className="reveal">
         <p>
           Each finding is rated critical, high, medium, low or info. Hypotheses use the same scale as a testing
-          priority. Every finding also records the standards it maps to:
+          priority. Findings record the standards they map to, where each one applies:
         </p>
         <dl className="standards">
           <div>
@@ -77,7 +77,7 @@ export function Methodology() {
           </div>
           <div>
             <dt>OWASP Top 10 for Agentic Applications 2026</dt>
-            <dd>Used for the agent workflow engine.</dd>
+            <dd>Where relevant, for findings in the agent workflow engine.</dd>
           </div>
         </dl>
         <p>When a weakness is known to exist but not yet shown to be reachable, the write-up says so plainly.</p>
@@ -96,9 +96,10 @@ export function Methodology() {
             hypothesis becomes a finding only when a test proves it.
           </li>
           <li>
-            <strong>Scorecard and CodeQL status come from CI.</strong> Neither leaves a report file in the build, so their
-            status is read from the CI workflow and the Scorecard service when the report is generated. A build without
-            that information shows them as no data.
+            <strong>CodeQL, Gitleaks and Scorecard status come from CI.</strong> CodeQL and Gitleaks leave no report
+            file in the build, so their status is read from their latest CI workflow runs, and the Scorecard result is
+            fetched from the OpenSSF Scorecard service, when the report is generated in CI. A build without that
+            information shows them as no data.
           </li>
           <li>
             <strong>The numbers are only as fresh as the report.</strong> The footer shows when it was generated and from

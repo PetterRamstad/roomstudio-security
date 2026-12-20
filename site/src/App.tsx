@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { loadReport, type Report, ReportError } from './data';
 import { revealOnScroll } from './effects/reveal';
 import { formatUtc } from './format';
-import { FindingDetail, Findings, Methodology, NotFound, Overview, Pipeline, ThreatModel } from './pages';
+import { FindingDetail, Findings, Methodology, NotFound, Overview, PageBoundary, Pipeline, ThreatModel } from './pages';
 import { NAV, type Page, type Route, useRoute } from './router';
 
 type Load = { state: 'loading' } | { state: 'ready'; report: Report } | { state: 'error'; message: string };
@@ -121,7 +121,9 @@ export function App() {
         {route.page === 'not-found' ? (
           <NotFound />
         ) : load.state === 'ready' ? (
-          <PageView route={route} report={load.report} />
+          <PageBoundary key={`${route.page}/${route.params.id ?? ''}`} title={title}>
+            <PageView route={route} report={load.report} />
+          </PageBoundary>
         ) : (
           <>
             <h1 className="page-head__title">{title}</h1>

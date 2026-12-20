@@ -816,15 +816,14 @@ abbr[title] {
   cursor: pointer;
 }
 
-.button:hover:not(:disabled) {
+.button:hover:not([aria-disabled='true']) {
   border-color: rgba(183, 155, 255, 0.6);
   background: rgba(139, 92, 246, 0.2);
 }
 
-.button:disabled {
+.button[aria-disabled='true'] {
   color: var(--text-3);
   cursor: default;
-  opacity: 0.6;
 }
 
 .button--text {

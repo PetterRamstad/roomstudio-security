@@ -124,6 +124,8 @@ test.describe('with a report that tries to leak or inject', () => {
       const text = await page.locator('main').innerText();
       expect(text).not.toContain('SECRET');
       expect(text).not.toContain('test_secret_name');
+      // Its found date is a detail too, in visible text or the charts' hidden tables.
+      expect(await page.locator('main').textContent()).not.toContain('2026-12-18');
     }
     await expect(page.getByRole('heading', { level: 1, name: 'RS-002' })).toBeVisible();
     await expect(page.getByText('Details withheld until fixed')).toBeVisible();
