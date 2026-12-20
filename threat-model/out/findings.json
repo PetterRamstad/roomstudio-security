@@ -2786,6 +2786,69 @@
     "target": "RoomStudio frontend"
   },
   {
+    "description": "Loopback trust bypassed through a local reverse proxy",
+    "severity": "Very High",
+    "sid": "RS01",
+    "stride": "S",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "DNS rebinding lets a hostile page reach the loopback API as same-origin",
+    "severity": "Medium",
+    "sid": "RS02",
+    "stride": "E",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Uploaded photos keep EXIF metadata, including GPS location",
+    "severity": "Medium",
+    "sid": "RS03",
+    "stride": "I",
+    "target": "Artifact store"
+  },
+  {
+    "description": "Agent workflow steps run out of order, twice, or on another user's plan",
+    "severity": "Medium",
+    "sid": "RS04",
+    "stride": "T",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "Model code and weights are trusted from disk without integrity checks",
+    "severity": "High",
+    "sid": "RS05",
+    "stride": "E",
+    "target": "DINOv3 vision"
+  },
+  {
+    "description": "Model code and weights are trusted from disk without integrity checks",
+    "severity": "High",
+    "sid": "RS05",
+    "stride": "E",
+    "target": "Model weights and checkouts"
+  },
+  {
+    "description": "No security event logging for failed authentication, rejected uploads or rate limits",
+    "severity": "Medium",
+    "sid": "RS06",
+    "stride": "R",
+    "target": "RoomStudio API"
+  },
+  {
+    "description": "CI workflows depend on actions pinned by tag and have no automated dependency updates",
+    "severity": "Medium",
+    "sid": "RS07",
+    "stride": "T",
+    "target": "GitHub and CI"
+  },
+  {
+    "description": "Development server exposed through the tunnel instead of a production build",
+    "severity": "Medium",
+    "sid": "RS08",
+    "stride": "I",
+    "target": "RoomStudio frontend"
+  },
+  {
     "description": "XSS Targeting Non-Script Elements",
     "severity": "Very High",
     "sid": "SC02",
