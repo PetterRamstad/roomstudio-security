@@ -22,11 +22,14 @@ def make_project(
         }
         if fixed_in:
             front["fixed_in"] = fixed_in
+        # A withheld file may hold only the placeholder title and no body (tools/findings.py).
+        if status == "withheld":
+            front["title"] = "Withheld"
         findings = pytester.mkdir("findings") if not (pytester.path / "findings").exists() else (
             pytester.path / "findings"
         )
         (findings / "RS-001.md").write_text(
-            f"---\n{yaml.safe_dump(front)}---\nBody.\n", encoding="utf-8"
+            f"---\n{yaml.safe_dump(front)}---\n{'' if status == 'withheld' else 'Body.'}\n", encoding="utf-8"
         )
     pytester.makeconftest('pytest_plugins = ["tests.plugins.findings_plugin"]')
     pytester.makepyfile(

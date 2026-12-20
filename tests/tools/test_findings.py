@@ -154,3 +154,45 @@ def test_optional_fixed_date(tmp_path):
     assert parse_finding(write(tmp_path, "RS-001.md", VALID)).fixed is None
     with pytest.raises(FindingError, match="'fixed'"):
         parse_finding(write(tmp_path, "RS-001.md", {**VALID, "fixed": "soon"}))
+
+
+# ---- a withheld finding file is public on GitHub, so it may hold only the placeholder ----
+
+WITHHELD = {**VALID, "title": "Withheld", "status": "withheld"}
+
+
+@pytest.mark.parametrize("body", ["", "\n", "  \n\t\n"])
+def test_withheld_placeholder_with_empty_body_is_valid(tmp_path, body):
+    f = parse_finding(write(tmp_path, "RS-001.md", WITHHELD, body=body))
+    assert f.status == "withheld" and f.title == "Withheld"
+
+
+def test_withheld_accepts_empty_optional_fields(tmp_path):
+    fm = {**WITHHELD, "cwe": None, "cvss": "", "asvs": [], "api": [], "advisory": None}
+    assert parse_finding(write(tmp_path, "RS-001.md", fm, body="")).status == "withheld"
+
+
+def test_withheld_rejects_a_real_title(tmp_path):
+    fm = {**WITHHELD, "title": "SQL injection in /api/rooms"}
+    with pytest.raises(FindingError, match="withheld.*title"):
+        parse_finding(write(tmp_path, "RS-001.md", fm, body=""))
+
+
+def test_withheld_rejects_a_body(tmp_path):
+    with pytest.raises(FindingError, match="withheld.*body"):
+        parse_finding(write(tmp_path, "RS-001.md", WITHHELD, body="## Summary\n\nThe API trusts any caller."))
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("cwe", 89),
+        ("cvss", "CVSS:4.0/AV:N/AC:L"),
+        ("asvs", ["V5.1.1"]),
+        ("api", ["API1:2023"]),
+        ("advisory", "https://github.com/PetterRamstad/RoomStudio/security/advisories/GHSA-xxxx"),
+    ],
+)
+def test_withheld_rejects_each_leaking_field(tmp_path, field, value):
+    with pytest.raises(FindingError, match=f"withheld.*{field}"):
+        parse_finding(write(tmp_path, "RS-001.md", {**WITHHELD, field: value}, body=""))

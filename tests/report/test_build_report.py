@@ -85,11 +85,47 @@ def test_withheld_finding_has_no_details():
     r = build_report(full_inputs())
     f = next(x for x in r["findings"] if x["id"] == "RS-002")
     assert f == {"id": "RS-002", "severity": "critical", "status": "withheld", "withheld": True}
+    assert "tests/secret.py" not in json.dumps(r)
+    # a withheld finding's dates are details too: no found date and no timeline events
+    assert "2026-12-20" not in json.dumps(f)
+
+
+def test_withheld_details_never_reach_the_report_even_if_parsed(monkeypatch):
+    """Defence in depth: the parser rejects a leaky withheld file, but the generator strips anyway."""
+    import tools.build_report as br
+    from tools.findings import load_findings
+
+    real = load_findings(FX / "findings")
+    leaky = replace(
+        real["RS-002"],
+        title="SECRET-TITLE-DO-NOT-LEAK",
+        body="## Summary\n\nSECRET-SUMMARY-DO-NOT-LEAK exploit via /api/secret.",
+        cwe=79,
+        cvss="CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        asvs=("V5.1.1",),
+        api=("API1:2023",),
+        advisory="https://example.invalid/secret-advisory",
+    )
+    monkeypatch.setattr(br, "load_findings", lambda _d: {**real, "RS-002": leaky})
+    r = build_report(full_inputs())
+    f = next(x for x in r["findings"] if x["id"] == "RS-002")
+    assert f == {"id": "RS-002", "severity": "critical", "status": "withheld", "withheld": True}
     blob = json.dumps(r)
     for leaked in ("SECRET-TITLE", "SECRET-SUMMARY", "secret-advisory", "tests/secret.py", "CWE", "V5.1.1", "API1:2023"):
         assert leaked not in blob
     # a withheld finding's dates are details too: no found date and no timeline events
     assert "2026-12-20" not in json.dumps(f)
+
+
+def test_leaky_withheld_file_fails_the_build(tmp_path):
+    from tools.findings import FindingError
+
+    d = tmp_path / "findings"
+    shutil.copytree(FX / "findings", d)
+    p = d / "RS-002.md"
+    p.write_text(p.read_text(encoding="utf-8") + "\nSECRET body\n", encoding="utf-8")
+    with pytest.raises(FindingError, match="RS-002.md: a withheld finding"):
+        build_report(full_inputs(findings_dir=d))
 
 
 def test_no_timeline_event_references_a_withheld_finding():

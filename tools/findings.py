@@ -15,6 +15,9 @@ STATUSES = ("open", "withheld", "fixed", "accepted")
 ID_RE = re.compile(r"RS-[0-9]{3}")
 SHA_RE = re.compile(r"[0-9a-fA-F]{7,40}")
 _REQUIRED = ("id", "title", "severity", "status", "found")
+# A withheld finding may carry only these placeholders (see _check_withheld_placeholder).
+WITHHELD_TITLE = "Withheld"
+WITHHELD_EMPTY_FIELDS = ("cwe", "cvss", "asvs", "api", "advisory")
 
 
 class FindingError(ValueError):
@@ -77,6 +80,30 @@ def _optional_str(path: Path, field: str, value: object) -> str | None:
     raise FindingError(f"{path.name}: field '{field}' must be a string")
 
 
+def _check_withheld_placeholder(path: Path, data: dict, body: str) -> None:
+    """A withheld finding's file is public on GitHub, so it may hold only the placeholder.
+
+    The dashboard hides the details, but the Markdown source is published as it is. Until the
+    fix lands, the real write-up lives in the private draft advisory (design spec section 9).
+    """
+    if data["title"] != WITHHELD_TITLE:
+        raise FindingError(
+            f"{path.name}: a withheld finding is public on GitHub, so its title must be the "
+            f"placeholder {WITHHELD_TITLE!r}, got {data['title']!r}"
+        )
+    if body.strip():
+        raise FindingError(
+            f"{path.name}: a withheld finding is public on GitHub, so its body must be empty; "
+            "keep the write-up in the private draft advisory until the fix lands"
+        )
+    for field in WITHHELD_EMPTY_FIELDS:
+        if data.get(field) not in (None, "", []):
+            raise FindingError(
+                f"{path.name}: a withheld finding is public on GitHub, so field '{field}' "
+                "must be absent or empty until the fix lands"
+            )
+
+
 def parse_finding(path: Path) -> Finding:
     path = Path(path)
     text = path.read_bytes().decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
@@ -110,11 +137,14 @@ def parse_finding(path: Path) -> Finding:
             f"got {data['status']!r}"
         )
 
+    if data["status"] == "withheld":
+        _check_withheld_placeholder(path, data, body)
+
     cwe = data.get("cwe")
     if cwe is not None and (isinstance(cwe, bool) or not isinstance(cwe, int)):
         raise FindingError(f"{path.name}: field 'cwe' must be an integer")
 
-    cvss = _optional_str(path, "cvss", data.get("cvss"))
+    cvss = _optional_str(path, "cvss", data.get("cvss")) or None
     if cvss is not None and not cvss.startswith("CVSS:4.0/"):
         raise FindingError(f"{path.name}: field 'cvss' must start with CVSS:4.0/, got {cvss!r}")
 

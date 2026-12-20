@@ -4,6 +4,10 @@ id: RS-000
 title: Short, specific title of the weakness
 severity: medium          # critical | high | medium | low | info
 status: open              # open | withheld | fixed | accepted
+# withheld: this file is public on GitHub, so a withheld finding may hold only the placeholder.
+#   The title must be exactly "Withheld", the Markdown body must be empty, and cwe, cvss, asvs,
+#   api and advisory must be absent or empty. tools/findings.py rejects anything more. Keep the
+#   write-up in the private draft advisory and fill this file in when the fix lands.
 found: 2026-01-01         # YYYY-MM-DD
 # cwe: 79                 # CWE number, integer
 # cvss: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
