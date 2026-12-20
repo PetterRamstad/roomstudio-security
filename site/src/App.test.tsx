@@ -35,7 +35,9 @@ describe('App shell', () => {
     stubFetch(async () => new Response(JSON.stringify(report)));
     window.location.hash = '#/pipeline';
     render(<App />);
-    fireEvent.click(screen.getByRole('link', { name: 'Skip to content' }));
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    fireEvent(screen.getByRole('link', { name: 'Skip to content' }), click);
+    expect(click.defaultPrevented).toBe(true);
     expect(window.location.hash).toBe('#/pipeline');
     expect(document.activeElement).toBe(screen.getByRole('main'));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Pipeline');
