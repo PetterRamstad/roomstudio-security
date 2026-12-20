@@ -5,8 +5,12 @@ from ._loader import MODEL_DIR, load_build_module, load_tm_module
 EXPECTED = {"Owner", "Invited user", "Internet attacker", "Malicious website", "Tailscale Serve",
             "RoomStudio API", "RoomStudio frontend", "SwarmUI", "InSpatio worker", "DINOv3 vision",
             "SQLite database", "Artifact store", "Model weights and checkouts",
-            "Package registries (PyPI, npm)", "GitHub and CI"}
-BOUNDARIES = {"Internet", "Tailnet", "Owner PC", "Owner browser"}
+            "Package registries (PyPI, npm)", "GitHub and CI", "Image decoding (Pillow)",
+            "Frontend server (Vite)"}
+BOUNDARIES = {"Internet", "Tailnet", "Owner PC", "Owner browser", "RoomStudio backend"}
+IN_BACKEND = {"RoomStudio API", "Image decoding (Pillow)", "DINOv3 vision"}
+IN_OWNER_PC = {"Owner", "Tailscale Serve", "Frontend server (Vite)", "SwarmUI", "InSpatio worker",
+               "SQLite database", "Artifact store", "Model weights and checkouts"}
 DETERMINISTIC = ("dfd.dot", "findings.json", "model.json")
 
 
@@ -16,6 +20,27 @@ def test_model_has_expected_elements(model_json):
 
 def test_expected_boundaries_exist(model_json):
     assert BOUNDARIES <= {b["name"] for b in model_json["boundaries"]}
+
+
+def test_nested_boundaries_sit_inside_owner_pc(model_json):
+    parents = {b["name"]: b["parent"] for b in model_json["boundaries"]}
+    assert parents["RoomStudio backend"] == "Owner PC" and parents["Owner browser"] == "Owner PC"
+    assert {parents[b] for b in ("Internet", "Tailnet", "Owner PC")} == {""}
+
+
+def test_backend_boundary_holds_api_and_in_process_parts(model_json):
+    where = {e["name"]: e["boundary"] for e in model_json["elements"]}
+    assert {n for n, b in where.items() if b == "RoomStudio backend"} == IN_BACKEND
+    assert {n for n, b in where.items() if b == "Owner PC"} == IN_OWNER_PC
+
+
+def test_spec_boundaries_2_5_6_are_crossed_by_flows(model_json):
+    where = {e["name"]: e["boundary"] for e in model_json["elements"]}
+    pairs = {(f["source"], f["sink"]) for f in model_json["dataflows"]}
+    for outside, inside in [("Tailscale Serve", "RoomStudio API"), ("SwarmUI", "RoomStudio API"),
+                            ("Model weights and checkouts", "DINOv3 vision")]:
+        assert (outside, inside) in pairs and where[outside] != where[inside], (outside, inside)
+    assert ("RoomStudio API", "InSpatio worker") in pairs
 
 
 def test_every_element_is_in_a_boundary(model_json):
@@ -88,7 +113,7 @@ def test_dot_and_svg_reference_no_image_files(built_dir):
 
 
 def test_image_decoding_and_hostile_upload_path_is_modelled(model_json):
-    assert any(e["name"] == "Image decoding (Pillow)" and e["boundary"] == "Owner PC" for e in model_json["elements"])
+    assert any(e["name"] == "Image decoding (Pillow)" and e["boundary"] == "RoomStudio backend" for e in model_json["elements"])
     assert any(f["source"] == "RoomStudio API" and f["sink"] == "Image decoding (Pillow)" for f in model_json["dataflows"])
     for src in ("Invited user", "Internet attacker"):
         assert any(f["source"] == src and "Uploaded images (untrusted bytes)" in f["data"] for f in model_json["dataflows"])
@@ -102,6 +127,21 @@ def test_responses_are_modelled(model_json):
 def test_owner_reaches_frontend_on_loopback_http(model_json):
     (flow,) = [f for f in model_json["dataflows"] if f["source"] == "Owner" and f["sink"] == "RoomStudio frontend"]
     assert flow["protocol"] == "HTTP" and not flow["encrypted"]
+
+
+def test_frontend_server_reaches_browsers_through_serve(model_json):
+    (server,) = [e for e in model_json["elements"] if e["name"] == "Frontend server (Vite)"]
+    assert server["type"] == "Server" and server["boundary"] == "Owner PC"
+    flows = {(f["source"], f["sink"]): f for f in model_json["dataflows"]}
+    for pair in [("Tailscale Serve", "Frontend server (Vite)"), ("Frontend server (Vite)", "Tailscale Serve"),
+                 ("Frontend server (Vite)", "RoomStudio frontend")]:
+        assert pair in flows and flows[pair]["protocol"] == "HTTP", pair
+
+
+def test_model_files_flow_into_dinov3(model_json):
+    (flow,) = [f for f in model_json["dataflows"] if "Model code and weights" in f["data"]]
+    assert (flow["source"], flow["sink"], flow["name"]) == (
+        "Model weights and checkouts", "DINOv3 vision", "DINOv3 vision loads model code and weights")
 
 
 def test_project_threat_declares_its_own_stride(tmp_path):

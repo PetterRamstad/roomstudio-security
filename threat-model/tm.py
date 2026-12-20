@@ -7,7 +7,14 @@ them verbatim, so rename nothing without updating both.
 
 The deployment drawn here is the one in the design spec (section 3.3): the
 owner's Windows PC runs RoomStudio on loopback, and Tailscale Serve is the only
-door from the tailnet.
+door from the tailnet. Tailscale Serve publishes two loopback services: the
+RoomStudio API and the server that delivers the frontend to browsers.
+
+Boundaries follow spec section 4.3. The "RoomStudio backend" box inside the
+owner's PC holds the API process and what runs inside it (image decoding and
+the DINOv3 model), so the flows from the tunnel (boundary 2), to the local
+services (boundary 5) and to the model files on disk (boundary 6) each cross a
+drawn line.
 """
 
 from __future__ import annotations
@@ -44,6 +51,7 @@ def build_model(threats_file: Path) -> TM:
     tailnet = Boundary("Tailnet")
     owner_pc = Boundary("Owner PC")
     owner_browser = Boundary("Owner browser", inBoundary=owner_pc)
+    backend = Boundary("RoomStudio backend", inBoundary=owner_pc)
 
     # Data classifications -----------------------------------------------
     room_photos = Data(
@@ -98,6 +106,11 @@ def build_model(threats_file: Path) -> TM:
         classification=Classification.SENSITIVE,
         isPII=True,
     )
+    app_files = Data(
+        "Frontend app files",
+        description="HTML, JavaScript and CSS of the frontend (and source maps when the development server runs)",
+        classification=Classification.PUBLIC,
+    )
     web_page = Data(
         "Cross-origin request",
         description="Request forged by a hostile page against the local API",
@@ -122,13 +135,21 @@ def build_model(threats_file: Path) -> TM:
     api = Server(
         "RoomStudio API",
         description="FastAPI backend bound to 127.0.0.1:8000",
-        inBoundary=owner_pc,
+        inBoundary=backend,
         OS="Windows 11",
         protocol="HTTP",
         port=8000,
         implementsAPI=True,
         usesSessionTokens=True,
         sourceFiles=["roomstudio/backend/app.py", "roomstudio/backend/routes/roomstudio.py"],
+    )
+    frontend_server = Server(
+        "Frontend server (Vite)",
+        description="Serves the frontend on 127.0.0.1:5173; the README starts it with npm run dev",
+        inBoundary=owner_pc,
+        OS="Windows 11",
+        protocol="HTTP",
+        port=5173,
     )
     frontend = Process(
         "RoomStudio frontend",
@@ -152,12 +173,12 @@ def build_model(threats_file: Path) -> TM:
     dino = Process(
         "DINOv3 vision",
         description="Vision model loaded through torch.hub from a local checkout",
-        inBoundary=owner_pc,
+        inBoundary=backend,
     )
     decoder = Process(
         "Image decoding (Pillow)",
         description="Parses uploaded image bytes inside the API process",
-        inBoundary=owner_pc,
+        inBoundary=backend,
     )
     sqlite = Datastore(
         "SQLite database",
@@ -203,6 +224,9 @@ def build_model(threats_file: Path) -> TM:
     flow(attacker, serve, "Internet attacker probes exposed service", "HTTPS", True, [api_token, api_json, uploads])
     flow(serve, api, "Tailscale Serve proxies to loopback", "HTTP", False, [room_photos, api_token, api_json, uploads], note="Loopback only; API sees every client as 127.0.0.1")
     flow(api, serve, "API responds to Tailscale Serve", "HTTP", False, [room_photos, gen_params, api_json], note="Loopback only")
+    flow(serve, frontend_server, "Tailscale Serve proxies to frontend server", "HTTP", False, [app_files], note="Loopback only")
+    flow(frontend_server, serve, "Frontend server responds to Tailscale Serve", "HTTP", False, [app_files], note="Loopback only")
+    flow(frontend_server, frontend, "Frontend server serves the app", "HTTP", False, [app_files], note="Loopback for the owner; through Tailscale Serve for invited users")
     flow(website, api, "Malicious website cross-origin request", "HTTP", False, [web_page], note="Sent by the owner's browser to localhost")
     flow(owner, frontend, "Owner uses the frontend", "HTTP", False, [room_photos, api_json], note="Local: the owner reaches the frontend on loopback")
     flow(frontend, api, "Frontend calls API", "HTTP", False, [room_photos, api_token, api_json], note="Loopback; bearer token held in memory")
@@ -214,7 +238,7 @@ def build_model(threats_file: Path) -> TM:
     flow(swarmui, api, "SwarmUI returns images to API", "HTTP", False, [gen_params])
     flow(api, inspatio, "API starts InSpatio worker", "Subprocess", False, [spatial_job])
     flow(api, dino, "API calls DINOv3 vision", "In-process call", False, [room_photos])
-    flow(dino, weights, "DINOv3 vision reads model weights", "File I/O", False, [model_files])
+    flow(weights, dino, "DINOv3 vision loads model code and weights", "File I/O", False, [model_files])
     flow(registries, owner, "Dependency install from package registries", "HTTPS", True, [packages])
     flow(owner, github, "Owner pushes to GitHub and CI", "HTTPS", True, [source_code])
 
