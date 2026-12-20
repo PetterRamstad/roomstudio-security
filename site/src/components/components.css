@@ -1,0 +1,284 @@
+/* Panel */
+.panel {
+  position: relative;
+  padding: var(--space-5);
+}
+
+.panel--glow {
+  border-color: rgba(255, 62, 165, 0.45);
+  box-shadow: var(--panel-highlight), var(--panel-shadow), 0 0 48px rgba(255, 62, 165, 0.18);
+}
+
+.panel__title {
+  margin: 0 0 var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Stat tile: on glass, so background contour lines never cross its numbers and labels. */
+.stat-tile.glass {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-m);
+}
+
+.stat-tile__list {
+  margin: 0;
+}
+
+.stat-tile__label {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stat-tile__value {
+  margin: var(--space-1) 0 0;
+  color: var(--text-1);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tile__sub {
+  margin: var(--space-1) 0 0;
+  color: var(--text-3);
+  font-size: var(--text-s);
+}
+
+.stat-tile--pass .stat-tile__value {
+  color: var(--status-pass);
+}
+
+.stat-tile--fail .stat-tile__value {
+  color: var(--status-fail);
+}
+
+.stat-tile--accent .stat-tile__value {
+  color: var(--pink);
+}
+
+/* A word instead of a number, such as "Not available in this build". */
+.stat-tile--muted .stat-tile__value {
+  margin-top: var(--space-2);
+  color: var(--text-2);
+  font-size: var(--text-m);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Severity badge */
+.severity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-3) 2px var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+
+.severity-badge__icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: currentColor;
+}
+
+.severity-badge--critical {
+  color: var(--sev-critical);
+}
+
+.severity-badge--high {
+  color: var(--sev-high);
+}
+
+.severity-badge--medium {
+  color: var(--sev-medium);
+}
+
+.severity-badge--low {
+  color: var(--sev-low);
+}
+
+.severity-badge--info {
+  color: var(--sev-info);
+}
+
+/* Charts */
+.chart {
+  margin: 0;
+}
+
+.chart__caption {
+  margin-top: var(--space-2);
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.chart__empty {
+  margin: 0;
+  padding: var(--space-6) 0;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.chart__grid line {
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart__baseline {
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 1;
+}
+
+.chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-1);
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.donut__svg {
+  display: block;
+  width: 160px;
+  height: 160px;
+  max-width: 100%;
+}
+
+.donut__track {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+
+.donut__value {
+  fill: var(--text-1);
+  font-family: var(--font-text);
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.area-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 480 / 200;
+}
+
+.area-chart__dot {
+  fill: var(--bg-0);
+  stroke: var(--pink);
+  stroke-width: 2;
+}
+
+.bar-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bar-chart__bar {
+  transition: height 0.6s ease, y 0.6s ease;
+}
+
+.bar-chart__value {
+  fill: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.bar-chart__label {
+  fill: var(--text-3);
+  font-size: 12px;
+}
+
+/* Severity donut */
+.severity-donut__graphic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.severity-donut .donut__svg {
+  flex: none;
+}
+
+.severity-donut__segment {
+  transition: stroke-dasharray 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.severity-donut__segment--critical {
+  stroke: var(--sev-critical);
+}
+
+.severity-donut__segment--high {
+  stroke: var(--sev-high);
+}
+
+.severity-donut__segment--medium {
+  stroke: var(--sev-medium);
+}
+
+.severity-donut__segment--low {
+  stroke: var(--sev-low);
+}
+
+.severity-donut__segment--info {
+  stroke: var(--sev-info);
+}
+
+.severity-donut__unit {
+  fill: var(--text-3);
+  font-family: var(--font-text);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.severity-donut__legend {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.severity-donut__legend li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-width: 150px;
+}
+
+.severity-donut__count {
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.severity-donut__legend li.is-zero .severity-donut__count {
+  color: var(--text-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .severity-donut__segment,
+  .donut__arc,
+  .bar-chart__bar {
+    transition: none;
+  }
+}

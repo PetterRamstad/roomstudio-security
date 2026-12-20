@@ -3,3 +3,9 @@ reports/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# dashboard
+site/node_modules/
+site/dist/
+site/test-results/
+site/.lighthouseci/
