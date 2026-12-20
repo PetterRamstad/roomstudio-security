@@ -94,37 +94,33 @@ digraph tm {
             margin = 0.02;
         ]
 
-        datastore_SQLitedatabase_9df04f8dae [
-            shape = none;
-            fixedsize = shape;
-            image = "images/datastore_black.png";
-            imagescale = true;
+        process_ImagedecodingPillow_9df04f8dae [
+            shape = circle;
             color = black;
             fontcolor = black;
-            xlabel = "SQLite database";
-            label = "";
+            label = "Image decoding\n(Pillow)";
+            margin = 0.02;
         ]
 
-        datastore_Artifactstore_65d0d57a00 [
-            shape = none;
-            fixedsize = shape;
-            image = "images/datastore_black.png";
-            imagescale = true;
+        datastore_SQLitedatabase_65d0d57a00 [
+            shape = cylinder;
             color = black;
             fontcolor = black;
-            xlabel = "Artifact store";
-            label = "";
+            label = "SQLite database";
         ]
 
-        datastore_Modelweightsandcheckouts_a22abb380b [
-            shape = none;
-            fixedsize = shape;
-            image = "images/datastore_black.png";
-            imagescale = true;
+        datastore_Artifactstore_a22abb380b [
+            shape = cylinder;
             color = black;
             fontcolor = black;
-            xlabel = "Model weights and\ncheckouts";
-            label = "";
+            label = "Artifact store";
+        ]
+
+        datastore_Modelweightsandcheckouts_4c7b12dcc9 [
+            shape = cylinder;
+            color = black;
+            fontcolor = black;
+            label = "Model weights and\ncheckouts";
         ]
 
     }
@@ -154,7 +150,7 @@ digraph tm {
             margin = 0.02;
         ]
 
-        externalentity_PackageregistriesPyPInpm_4c7b12dcc9 [
+        externalentity_PackageregistriesPyPInpm_96ac87fabf [
             shape = square;
             color = black;
             fontcolor = black;
@@ -162,7 +158,7 @@ digraph tm {
             margin = 0.02;
         ]
 
-        externalentity_GitHubandCI_96ac87fabf [
+        externalentity_GitHubandCI_b6d21685ee [
             shape = square;
             color = black;
             fontcolor = black;
@@ -198,6 +194,13 @@ digraph tm {
         label = "Invited user\nrequests over\ntailnet";
     ]
 
+    server_TailscaleServe_c76a0a7067 -> actor_Inviteduser_f8af758679 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "Tailscale Serve\nresponds to\ninvited user";
+    ]
+
     actor_Internetattacker_2c440ebe53 -> server_TailscaleServe_c76a0a7067 [
         color = black;
         fontcolor = black;
@@ -210,6 +213,13 @@ digraph tm {
         fontcolor = black;
         dir = forward;
         label = "Tailscale Serve\nproxies to\nloopback";
+    ]
+
+    server_RoomStudioAPI_c6f87088c2 -> server_TailscaleServe_c76a0a7067 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "API responds to\nTailscale Serve";
     ]
 
     actor_Maliciouswebsite_0291419f72 -> server_RoomStudioAPI_c6f87088c2 [
@@ -233,14 +243,28 @@ digraph tm {
         label = "Frontend calls API";
     ]
 
-    server_RoomStudioAPI_c6f87088c2 -> datastore_SQLitedatabase_9df04f8dae [
+    server_RoomStudioAPI_c6f87088c2 -> process_ImagedecodingPillow_9df04f8dae [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "API sends uploaded\nimages to Pillow";
+    ]
+
+    process_ImagedecodingPillow_9df04f8dae -> server_RoomStudioAPI_c6f87088c2 [
+        color = black;
+        fontcolor = black;
+        dir = forward;
+        label = "Pillow returns\ndecoded images to\nAPI";
+    ]
+
+    server_RoomStudioAPI_c6f87088c2 -> datastore_SQLitedatabase_65d0d57a00 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "API reads and\nwrites SQLite";
     ]
 
-    server_RoomStudioAPI_c6f87088c2 -> datastore_Artifactstore_65d0d57a00 [
+    server_RoomStudioAPI_c6f87088c2 -> datastore_Artifactstore_a22abb380b [
         color = black;
         fontcolor = black;
         dir = forward;
@@ -275,21 +299,21 @@ digraph tm {
         label = "API calls DINOv3\nvision";
     ]
 
-    process_DINOvvision_990b886585 -> datastore_Modelweightsandcheckouts_a22abb380b [
+    process_DINOvvision_990b886585 -> datastore_Modelweightsandcheckouts_4c7b12dcc9 [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "DINOv3 vision\nreads model\nweights";
     ]
 
-    externalentity_PackageregistriesPyPInpm_4c7b12dcc9 -> actor_Owner_d2006ce1bb [
+    externalentity_PackageregistriesPyPInpm_96ac87fabf -> actor_Owner_d2006ce1bb [
         color = black;
         fontcolor = black;
         dir = forward;
         label = "Dependency install\nfrom package\nregistries";
     ]
 
-    actor_Owner_d2006ce1bb -> externalentity_GitHubandCI_96ac87fabf [
+    actor_Owner_d2006ce1bb -> externalentity_GitHubandCI_b6d21685ee [
         color = black;
         fontcolor = black;
         dir = forward;

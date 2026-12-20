@@ -43,12 +43,36 @@
     {
       "classification": "SENSITIVE",
       "data": [
+        "API requests and responses",
+        "Generation requests and images",
+        "Room photos"
+      ],
+      "encrypted": false,
+      "name": "API responds to Tailscale Serve",
+      "protocol": "HTTP",
+      "sink": "Tailscale Serve",
+      "source": "RoomStudio API"
+    },
+    {
+      "classification": "SENSITIVE",
+      "data": [
         "Generation requests and images"
       ],
       "encrypted": false,
       "name": "API sends generation requests to SwarmUI",
       "protocol": "HTTP",
       "sink": "SwarmUI",
+      "source": "RoomStudio API"
+    },
+    {
+      "classification": "SENSITIVE",
+      "data": [
+        "Uploaded images (untrusted bytes)"
+      ],
+      "encrypted": false,
+      "name": "API sends uploaded images to Pillow",
+      "protocol": "In-process call",
+      "sink": "Image decoding (Pillow)",
       "source": "RoomStudio API"
     },
     {
@@ -112,7 +136,8 @@
       "classification": "SECRET",
       "data": [
         "API requests and responses",
-        "API token"
+        "API token",
+        "Uploaded images (untrusted bytes)"
       ],
       "encrypted": true,
       "name": "Internet attacker probes exposed service",
@@ -125,7 +150,8 @@
       "data": [
         "API requests and responses",
         "API token",
-        "Room photos"
+        "Room photos",
+        "Uploaded images (untrusted bytes)"
       ],
       "encrypted": true,
       "name": "Invited user requests over tailnet",
@@ -161,11 +187,22 @@
         "API requests and responses",
         "Room photos"
       ],
-      "encrypted": true,
+      "encrypted": false,
       "name": "Owner uses the frontend",
-      "protocol": "HTTPS",
+      "protocol": "HTTP",
       "sink": "RoomStudio frontend",
       "source": "Owner"
+    },
+    {
+      "classification": "SENSITIVE",
+      "data": [
+        "Room photos"
+      ],
+      "encrypted": false,
+      "name": "Pillow returns decoded images to API",
+      "protocol": "In-process call",
+      "sink": "RoomStudio API",
+      "source": "Image decoding (Pillow)"
     },
     {
       "classification": "SENSITIVE",
@@ -183,12 +220,26 @@
       "data": [
         "API requests and responses",
         "API token",
-        "Room photos"
+        "Room photos",
+        "Uploaded images (untrusted bytes)"
       ],
       "encrypted": false,
       "name": "Tailscale Serve proxies to loopback",
       "protocol": "HTTP",
       "sink": "RoomStudio API",
+      "source": "Tailscale Serve"
+    },
+    {
+      "classification": "SENSITIVE",
+      "data": [
+        "API requests and responses",
+        "Generation requests and images",
+        "Room photos"
+      ],
+      "encrypted": true,
+      "name": "Tailscale Serve responds to invited user",
+      "protocol": "HTTPS",
+      "sink": "Invited user",
       "source": "Tailscale Serve"
     }
   ],
@@ -207,6 +258,11 @@
       "boundary": "Internet",
       "name": "GitHub and CI",
       "type": "ExternalEntity"
+    },
+    {
+      "boundary": "Owner PC",
+      "name": "Image decoding (Pillow)",
+      "type": "Process"
     },
     {
       "boundary": "Owner PC",

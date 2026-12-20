@@ -92,6 +92,12 @@ def build_model(threats_file: Path) -> TM:
         description="Repository contents, CI configuration and CI results",
         classification=Classification.PUBLIC,
     )
+    uploads = Data(
+        "Uploaded images (untrusted bytes)",
+        description="Image files chosen by the sender; a hostile file is crafted to attack the decoder",
+        classification=Classification.SENSITIVE,
+        isPII=True,
+    )
     web_page = Data(
         "Cross-origin request",
         description="Request forged by a hostile page against the local API",
@@ -110,7 +116,6 @@ def build_model(threats_file: Path) -> TM:
         description="Terminates tailnet HTTPS and proxies to loopback",
         inBoundary=owner_pc,
         OS="Windows 11",
-        isHardened=True,
         protocol="HTTPS",
         port=443,
     )
@@ -147,6 +152,11 @@ def build_model(threats_file: Path) -> TM:
     dino = Process(
         "DINOv3 vision",
         description="Vision model loaded through torch.hub from a local checkout",
+        inBoundary=owner_pc,
+    )
+    decoder = Process(
+        "Image decoding (Pillow)",
+        description="Parses uploaded image bytes inside the API process",
         inBoundary=owner_pc,
     )
     sqlite = Datastore(
@@ -188,12 +198,16 @@ def build_model(threats_file: Path) -> TM:
         df.controls.isEncrypted = encrypted
         return df
 
-    flow(invited, serve, "Invited user requests over tailnet", "HTTPS", True, [room_photos, api_token, api_json], usesVPN=True)
-    flow(attacker, serve, "Internet attacker probes exposed service", "HTTPS", True, [api_token, api_json])
-    flow(serve, api, "Tailscale Serve proxies to loopback", "HTTP", False, [room_photos, api_token, api_json], note="Loopback only; API sees every client as 127.0.0.1")
+    flow(invited, serve, "Invited user requests over tailnet", "HTTPS", True, [room_photos, api_token, api_json, uploads], usesVPN=True)
+    flow(serve, invited, "Tailscale Serve responds to invited user", "HTTPS", True, [room_photos, gen_params, api_json], usesVPN=True)
+    flow(attacker, serve, "Internet attacker probes exposed service", "HTTPS", True, [api_token, api_json, uploads])
+    flow(serve, api, "Tailscale Serve proxies to loopback", "HTTP", False, [room_photos, api_token, api_json, uploads], note="Loopback only; API sees every client as 127.0.0.1")
+    flow(api, serve, "API responds to Tailscale Serve", "HTTP", False, [room_photos, gen_params, api_json], note="Loopback only")
     flow(website, api, "Malicious website cross-origin request", "HTTP", False, [web_page], note="Sent by the owner's browser to localhost")
-    flow(owner, frontend, "Owner uses the frontend", "HTTPS", True, [room_photos, api_json])
+    flow(owner, frontend, "Owner uses the frontend", "HTTP", False, [room_photos, api_json], note="Local: the owner reaches the frontend on loopback")
     flow(frontend, api, "Frontend calls API", "HTTP", False, [room_photos, api_token, api_json], note="Loopback; bearer token held in memory")
+    flow(api, decoder, "API sends uploaded images to Pillow", "In-process call", False, [uploads], note="Untrusted bytes cross into the image parser")
+    flow(decoder, api, "Pillow returns decoded images to API", "In-process call", False, [room_photos])
     flow(api, sqlite, "API reads and writes SQLite", "SQLite", False, [api_json])
     flow(api, artifacts, "API stores and serves artifacts", "File I/O", False, [room_photos])
     flow(api, swarmui, "API sends generation requests to SwarmUI", "HTTP", False, [gen_params])

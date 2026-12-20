@@ -11,6 +11,13 @@
     "severity": "Medium",
     "sid": "AA01",
     "stride": "S",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Authentication Abuse/ByPass",
+    "severity": "Medium",
+    "sid": "AA01",
+    "stride": "S",
     "target": "InSpatio worker"
   },
   {
@@ -47,6 +54,13 @@
     "sid": "AA02",
     "stride": "S",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Principal Spoof",
+    "severity": "Medium",
+    "sid": "AA02",
+    "stride": "S",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Principal Spoof",
@@ -144,6 +158,13 @@
     "severity": "Medium",
     "sid": "AC01",
     "stride": "E",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Privilege Abuse",
+    "severity": "Medium",
+    "sid": "AC01",
+    "stride": "E",
     "target": "InSpatio worker"
   },
   {
@@ -192,106 +213,134 @@
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "API calls DINOv3 vision"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "API reads and writes SQLite"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
     "target": "API sends generation requests to SwarmUI"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
+    "target": "API sends uploaded images to Pillow"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
     "target": "API starts InSpatio worker"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "API stores and serves artifacts"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "DINOv3 vision reads model weights"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "Dependency install from package registries"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "Frontend calls API"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "Internet attacker probes exposed service"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "Invited user requests over tailnet"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "Malicious website cross-origin request"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "Owner pushes to GitHub and CI"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "Owner uses the frontend"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
     "target": "SwarmUI returns images to API"
   },
   {
     "description": "Content Spoofing",
     "severity": "Medium",
     "sid": "AC05",
-    "stride": "E",
+    "stride": "S",
     "target": "Tailscale Serve proxies to loopback"
+  },
+  {
+    "description": "Content Spoofing",
+    "severity": "Medium",
+    "sid": "AC05",
+    "stride": "S",
+    "target": "Tailscale Serve responds to invited user"
   },
   {
     "description": "Using Malicious Files",
@@ -404,6 +453,13 @@
     "sid": "AC12",
     "stride": "E",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Privilege Escalation",
+    "severity": "High",
+    "sid": "AC12",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Privilege Escalation",
@@ -425,6 +481,13 @@
     "sid": "AC13",
     "stride": "E",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Hijacking a privileged process",
+    "severity": "Medium",
+    "sid": "AC13",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Hijacking a privileged process",
@@ -446,6 +509,13 @@
     "sid": "AC14",
     "stride": "E",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Catching exception throw/signal from privileged block",
+    "severity": "Very High",
+    "sid": "AC14",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Catching exception throw/signal from privileged block",
@@ -467,6 +537,13 @@
     "sid": "AC15",
     "stride": "E",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Schema Poisoning",
+    "severity": "High",
+    "sid": "AC15",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Schema Poisoning",
@@ -530,6 +607,13 @@
     "sid": "AC18",
     "stride": "E",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Session Hijacking - ClientSide",
+    "severity": "Very High",
+    "sid": "AC18",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Session Hijacking - ClientSide",
@@ -564,6 +648,13 @@
     "severity": "High",
     "sid": "AC20",
     "stride": "E",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Reusing Session IDs (aka Session Replay) - ClientSide",
+    "severity": "High",
+    "sid": "AC20",
+    "stride": "E",
     "target": "InSpatio worker"
   },
   {
@@ -579,6 +670,13 @@
     "sid": "AC21",
     "stride": "E",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Cross Site Request Forgery",
+    "severity": "Very High",
+    "sid": "AC21",
+    "stride": "E",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Cross Site Request Forgery",
@@ -642,6 +740,13 @@
     "sid": "CR03",
     "stride": "S",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Dictionary-based Password Attack",
+    "severity": "High",
+    "sid": "CR03",
+    "stride": "S",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Dictionary-based Password Attack",
@@ -746,7 +851,21 @@
     "severity": "High",
     "sid": "CR06",
     "stride": "S",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
     "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
+    "target": "API sends uploaded images to Pillow"
   },
   {
     "description": "Communication Channel Manipulation",
@@ -816,6 +935,13 @@
     "severity": "High",
     "sid": "CR06",
     "stride": "S",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Communication Channel Manipulation",
+    "severity": "High",
+    "sid": "CR06",
+    "stride": "S",
     "target": "SwarmUI returns images to API"
   },
   {
@@ -844,7 +970,21 @@
     "severity": "Medium",
     "sid": "CR08",
     "stride": "S",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
     "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "API sends uploaded images to Pillow"
   },
   {
     "description": "Client-Server Protocol Manipulation",
@@ -886,6 +1026,20 @@
     "severity": "Medium",
     "sid": "CR08",
     "stride": "S",
+    "target": "Owner uses the frontend"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Client-Server Protocol Manipulation",
+    "severity": "Medium",
+    "sid": "CR08",
+    "stride": "S",
     "target": "SwarmUI returns images to API"
   },
   {
@@ -914,7 +1068,21 @@
     "severity": "Medium",
     "sid": "DE01",
     "stride": "I",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
     "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "API sends uploaded images to Pillow"
   },
   {
     "description": "Interception",
@@ -991,6 +1159,13 @@
     "severity": "Medium",
     "sid": "DE01",
     "stride": "I",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
     "target": "SwarmUI returns images to API"
   },
   {
@@ -1001,11 +1176,25 @@
     "target": "Tailscale Serve proxies to loopback"
   },
   {
+    "description": "Interception",
+    "severity": "Medium",
+    "sid": "DE01",
+    "stride": "I",
+    "target": "Tailscale Serve responds to invited user"
+  },
+  {
     "description": "Double Encoding",
     "severity": "Medium",
     "sid": "DE02",
     "stride": "I",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Double Encoding",
+    "severity": "Medium",
+    "sid": "DE02",
+    "stride": "I",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Double Encoding",
@@ -1061,7 +1250,21 @@
     "severity": "Medium",
     "sid": "DE03",
     "stride": "I",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
     "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
+    "target": "API sends uploaded images to Pillow"
   },
   {
     "description": "Sniffing Attacks",
@@ -1131,6 +1334,13 @@
     "severity": "Medium",
     "sid": "DE03",
     "stride": "I",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Sniffing Attacks",
+    "severity": "Medium",
+    "sid": "DE03",
+    "stride": "I",
     "target": "SwarmUI returns images to API"
   },
   {
@@ -1173,6 +1383,13 @@
     "severity": "Medium",
     "sid": "DO01",
     "stride": "D",
+    "target": "Image decoding (Pillow)"
+  },
+  {
+    "description": "Flooding",
+    "severity": "Medium",
+    "sid": "DO01",
+    "stride": "D",
     "target": "InSpatio worker"
   },
   {
@@ -1216,6 +1433,13 @@
     "sid": "DO02",
     "stride": "D",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Excessive Allocation",
+    "severity": "Medium",
+    "sid": "DO02",
+    "stride": "D",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Excessive Allocation",
@@ -1285,7 +1509,21 @@
     "severity": "High",
     "sid": "DR01",
     "stride": "I",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
     "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "API sends uploaded images to Pillow"
   },
   {
     "description": "Unprotected Sensitive Data",
@@ -1314,6 +1552,20 @@
     "sid": "DR01",
     "stride": "I",
     "target": "Frontend calls API"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Owner uses the frontend"
+  },
+  {
+    "description": "Unprotected Sensitive Data",
+    "severity": "High",
+    "sid": "DR01",
+    "stride": "I",
+    "target": "Pillow returns decoded images to API"
   },
   {
     "description": "Unprotected Sensitive Data",
@@ -1375,21 +1627,21 @@
     "description": "XSS Targeting Error Pages",
     "severity": "Medium",
     "sid": "DS04",
-    "stride": "I",
+    "stride": "T",
     "target": "RoomStudio API"
   },
   {
     "description": "XSS Targeting Error Pages",
     "severity": "Medium",
     "sid": "DS04",
-    "stride": "I",
+    "stride": "T",
     "target": "SwarmUI"
   },
   {
     "description": "XSS Targeting Error Pages",
     "severity": "Medium",
     "sid": "DS04",
-    "stride": "I",
+    "stride": "T",
     "target": "Tailscale Serve"
   },
   {
@@ -1411,7 +1663,21 @@
     "severity": "Very High",
     "sid": "DS06",
     "stride": "I",
+    "target": "API responds to Tailscale Serve"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
     "target": "API sends generation requests to SwarmUI"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "API sends uploaded images to Pillow"
   },
   {
     "description": "Data Leak",
@@ -1481,6 +1747,13 @@
     "severity": "Very High",
     "sid": "DS06",
     "stride": "I",
+    "target": "Pillow returns decoded images to API"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
     "target": "SwarmUI returns images to API"
   },
   {
@@ -1489,6 +1762,13 @@
     "sid": "DS06",
     "stride": "I",
     "target": "Tailscale Serve proxies to loopback"
+  },
+  {
+    "description": "Data Leak",
+    "severity": "Very High",
+    "sid": "DS06",
+    "stride": "I",
+    "target": "Tailscale Serve responds to invited user"
   },
   {
     "description": "Path Traversal",
@@ -1538,6 +1818,13 @@
     "sid": "INP02",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Overflow Buffers",
+    "severity": "Very High",
+    "sid": "INP02",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Overflow Buffers",
@@ -1615,6 +1902,13 @@
     "sid": "INP07",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Buffer Manipulation",
+    "severity": "Very High",
+    "sid": "INP07",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Buffer Manipulation",
@@ -1636,6 +1930,13 @@
     "sid": "INP08",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Format String Injection",
+    "severity": "High",
+    "sid": "INP08",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Format String Injection",
@@ -1741,6 +2042,13 @@
     "sid": "INP12",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Client-side Injection-induced Buffer Overflow",
+    "severity": "High",
+    "sid": "INP12",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Client-side Injection-induced Buffer Overflow",
@@ -1762,6 +2070,13 @@
     "sid": "INP13",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Command Delimiters",
+    "severity": "High",
+    "sid": "INP13",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Command Delimiters",
@@ -1783,6 +2098,13 @@
     "sid": "INP14",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Input Data Manipulation",
+    "severity": "Medium",
+    "sid": "INP14",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Input Data Manipulation",
@@ -1909,6 +2231,13 @@
     "sid": "INP20",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "iFrame Overlay",
+    "severity": "High",
+    "sid": "INP20",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "iFrame Overlay",
@@ -1972,6 +2301,13 @@
     "sid": "INP23",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "File Content Injection",
+    "severity": "Very High",
+    "sid": "INP23",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "File Content Injection",
@@ -1993,6 +2329,13 @@
     "sid": "INP24",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Filter Failure through Buffer Overflow",
+    "severity": "High",
+    "sid": "INP24",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Filter Failure through Buffer Overflow",
@@ -2014,6 +2357,13 @@
     "sid": "INP25",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Resource Injection",
+    "severity": "High",
+    "sid": "INP25",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Resource Injection",
@@ -2035,6 +2385,13 @@
     "sid": "INP26",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Code Injection",
+    "severity": "High",
+    "sid": "INP26",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Code Injection",
@@ -2056,6 +2413,13 @@
     "sid": "INP27",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "XSS Targeting HTML Attributes",
+    "severity": "Medium",
+    "sid": "INP27",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "XSS Targeting HTML Attributes",
@@ -2077,6 +2441,13 @@
     "sid": "INP28",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "XSS Targeting URI Placeholders",
+    "severity": "High",
+    "sid": "INP28",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "XSS Targeting URI Placeholders",
@@ -2119,6 +2490,13 @@
     "sid": "INP29",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "XSS Using Doubled Characters",
+    "severity": "Medium",
+    "sid": "INP29",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "XSS Using Doubled Characters",
@@ -2161,6 +2539,13 @@
     "sid": "INP30",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "XSS Using Invalid Characters",
+    "severity": "Medium",
+    "sid": "INP30",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "XSS Using Invalid Characters",
@@ -2182,6 +2567,13 @@
     "sid": "INP31",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Command Injection",
+    "severity": "High",
+    "sid": "INP31",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Command Injection",
@@ -2203,6 +2595,13 @@
     "sid": "INP32",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "XML Injection",
+    "severity": "High",
+    "sid": "INP32",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "XML Injection",
@@ -2224,6 +2623,13 @@
     "sid": "INP33",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Remote Code Inclusion",
+    "severity": "High",
+    "sid": "INP33",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Remote Code Inclusion",
@@ -2266,6 +2672,13 @@
     "sid": "INP35",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Leverage Alternate Encoding",
+    "severity": "High",
+    "sid": "INP35",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Leverage Alternate Encoding",
@@ -2350,6 +2763,13 @@
     "sid": "INP41",
     "stride": "T",
     "target": "DINOv3 vision"
+  },
+  {
+    "description": "Argument Injection",
+    "severity": "High",
+    "sid": "INP41",
+    "stride": "T",
+    "target": "Image decoding (Pillow)"
   },
   {
     "description": "Argument Injection",

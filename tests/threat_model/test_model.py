@@ -68,16 +68,65 @@ def test_build_model_twice_is_identical(tmp_path):
         assert (a / name).read_bytes() == (b / name).read_bytes(), name
 
 
-def test_outputs_are_deterministic(tmp_path):
-    tm_module = load_tm_module()
-    lib = MODEL_DIR / "threats-extra.json"
+def test_outputs_are_deterministic_across_processes(tmp_path):
+    import subprocess
+    import sys
+
+    outs = []
+    for name in ("p1", "p2"):
+        out = tmp_path / name
+        subprocess.run([sys.executable, str(MODEL_DIR / "build.py"), str(out)], check=True, cwd=tmp_path)
+        outs.append(out)
+    for name in DETERMINISTIC + ("dfd.svg",):
+        assert (outs[0] / name).read_bytes() == (outs[1] / name).read_bytes(), name
+
+
+def test_dot_and_svg_reference_no_image_files(built_dir):
+    for name in ("dfd.dot", "dfd.svg"):
+        text = (built_dir / name).read_text(encoding="utf-8")
+        assert "image =" not in text and ".png" not in text, name
+
+
+def test_image_decoding_and_hostile_upload_path_is_modelled(model_json):
+    assert any(e["name"] == "Image decoding (Pillow)" and e["boundary"] == "Owner PC" for e in model_json["elements"])
+    assert any(f["source"] == "RoomStudio API" and f["sink"] == "Image decoding (Pillow)" for f in model_json["dataflows"])
+    for src in ("Invited user", "Internet attacker"):
+        assert any(f["source"] == src and "Uploaded images (untrusted bytes)" in f["data"] for f in model_json["dataflows"])
+
+
+def test_responses_are_modelled(model_json):
+    pairs = {(f["source"], f["sink"]) for f in model_json["dataflows"]}
+    assert ("RoomStudio API", "Tailscale Serve") in pairs and ("Tailscale Serve", "Invited user") in pairs
+
+
+def test_owner_reaches_frontend_on_loopback_http(model_json):
+    (flow,) = [f for f in model_json["dataflows"] if f["source"] == "Owner" and f["sink"] == "RoomStudio frontend"]
+    assert flow["protocol"] == "HTTP" and not flow["encrypted"]
+
+
+def test_project_threat_declares_its_own_stride(tmp_path):
+    import json
+
     import pytm
-    library = Path(pytm.__file__).parent / "threatlib" / "threats.json"
-    first = tm_module.build_model(library)
-    dot1 = first.dfd()
-    second = tm_module.build_model(library)  # TM.reset() runs inside
-    assert dot1 == second.dfd()
-    assert lib.read_text(encoding="utf-8").strip() == "[]"
+
+    build = load_build_module()
+    base = json.loads((Path(pytm.__file__).parent / "threatlib" / "threats.json").read_text(encoding="utf-8"))
+    rs = dict(next(t for t in base if t["SID"] == "INP03"), SID="RS01", stride="E", description="Synthetic RS threat")
+    lib = tmp_path / "lib.json"
+    lib.write_text(json.dumps(base + [rs]), encoding="utf-8")
+    tm = load_tm_module().build_model(lib)
+    tm.resolve()
+    rows = [f for f in build._findings_json(tm, base + [rs]) if f["sid"] == "RS01"]
+    assert rows and {f["stride"] for f in rows} == {"E"}
+
+
+def test_unmapped_prefix_without_declared_stride_fails_loudly():
+    import pytest
+
+    build = load_build_module()
+    with pytest.raises(KeyError):
+        build.stride_for("RS01")
+    assert build.stride_for("RS01", "T") == "T"
 
 
 def test_outputs_contain_no_absolute_paths(built_dir):
