@@ -3,6 +3,13 @@
 A test marked ``@pytest.mark.finding("RS-001")`` asserts the *secure* behavior.
 While the finding is open or withheld the test is a strict xfail, so the build
 goes red the moment the bug is fixed but the finding file still says open.
+
+Only a failing ``assert`` counts as "the vulnerability is still present". Any
+other exception (a fixture error, a NameError, a missing package) is reported
+as a failure or error, so a broken test cannot pass as an expected failure.
+Exploit tests must therefore fail through ``assert``; ``pytest.fail()`` counts
+as failed.
+
 Outcomes are written to ``reports/finding-tests.json`` for the dashboard and
 the proof workflow.
 """
@@ -62,7 +69,9 @@ def _outcome(report: pytest.TestReport) -> str | None:
             return "xpassed" if xfail else "passed"
         return "failed"  # a strict xpass is reported as a failure
     if report.when == "setup" and not report.passed:
-        return "failed" if report.failed else "skipped"
+        if report.skipped:
+            return "xfailed" if xfail else "skipped"
+        return "failed"
     return None
 
 
@@ -90,7 +99,8 @@ class _FindingTests:
                     f"{fid} is {finding.status}: if this test now passes, the bug is fixed; "
                     f"update findings/{fid}.md (status: fixed, fixed_in: <sha>)"
                 )
-                item.add_marker(pytest.mark.xfail(strict=True, reason=reason))
+                xfail_mark = pytest.mark.xfail(strict=True, raises=AssertionError, reason=reason)
+                item.add_marker(xfail_mark)
 
     def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
         fid = self._finding_of.get(report.nodeid)

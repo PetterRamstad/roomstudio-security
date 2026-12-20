@@ -172,3 +172,55 @@ def test_module_level_marker_with_parametrize(pytester):
     pytester.runpytest().assert_outcomes(xfailed=2)
     data = json.loads((pytester.path / "reports" / "finding-tests.json").read_text())
     assert len(data) == 2 and {d["outcome"] for d in data} == {"xfailed"}
+
+
+def test_fixture_error_in_open_finding_test_is_an_error_not_xfail(pytester):
+    make_project(pytester, status="open")
+    pytester.makepyfile(
+        test_x="""
+        import pytest
+
+        @pytest.fixture
+        def broken():
+            raise RuntimeError("fixture broke")
+
+        @pytest.mark.finding("RS-001")
+        def test_x(broken):
+            assert False
+        """
+    )
+    pytester.runpytest().assert_outcomes(errors=1)
+    data = json.loads((pytester.path / "reports" / "finding-tests.json").read_text())
+    assert data == [{"finding": "RS-001", "nodeid": "test_x.py::test_x", "outcome": "failed"}]
+
+
+def test_non_assert_exception_in_open_finding_test_fails(pytester):
+    make_project(pytester, status="open", test_body="undefined_name")
+    pytester.runpytest().assert_outcomes(failed=1)
+    data = json.loads((pytester.path / "reports" / "finding-tests.json").read_text())
+    assert data == [{"finding": "RS-001", "nodeid": "test_x.py::test_x", "outcome": "failed"}]
+
+
+def test_pytest_fail_in_open_finding_test_fails(pytester):
+    make_project(pytester, status="open", test_body='pytest.fail("not an assert")')
+    pytester.runpytest().assert_outcomes(failed=1)
+
+
+def test_assert_in_fixture_of_open_finding_test_is_recorded_as_xfailed(pytester):
+    make_project(pytester, status="open")
+    pytester.makepyfile(
+        test_x="""
+        import pytest
+
+        @pytest.fixture
+        def precondition():
+            assert False, "vulnerable setting is still present"
+
+        @pytest.mark.finding("RS-001")
+        def test_x(precondition):
+            pass
+        """
+    )
+    pytester.runpytest().assert_outcomes(xfailed=1)
+    data = json.loads((pytester.path / "reports" / "finding-tests.json").read_text())
+    assert data == [{"finding": "RS-001", "nodeid": "test_x.py::test_x", "outcome": "xfailed"}]
