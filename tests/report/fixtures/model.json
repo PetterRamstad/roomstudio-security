@@ -1,0 +1,1 @@
+{"elements":[{"name":"RoomStudio API"},{"name":"SwarmUI"},{"name":"Browser"}],"dataflows":[{"name":"upload"},{"name":"generate"}],"boundaries":[{"name":"Internet"}]}

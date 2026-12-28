@@ -3,7 +3,8 @@
 Each hypothesis (H-01 .. H-20, from design spec section 4.4) is linked to the
 threats the model emits, as ``(element name, SID)`` pairs that must appear in
 ``findings.json``. Phase 3 exploit tests move ``status`` from ``untested`` to
-``confirmed`` or ``refuted``. The optional ``other`` field holds mappings
+``confirmed`` or ``refuted``. A hypothesis whose finding is withheld uses
+``under-review`` instead of ``confirmed`` until the finding is published. The optional ``other`` field holds mappings
 outside OWASP API and ASVS, such as the OWASP Top 10 for Agentic Applications
 or an OpenSSF Scorecard check.
 """
@@ -17,7 +18,10 @@ from pathlib import Path
 import yaml
 
 PRIORITIES = ("critical", "high", "medium", "low")
-STATUSES = ("untested", "confirmed", "refuted")
+# under-review: a test has confirmed the hypothesis, but its finding is still withheld
+# (design spec section 9). "confirmed" would announce a live, unfixed weakness in a public
+# file, so the hypothesis stays under review until the finding is published in full.
+STATUSES = ("untested", "under-review", "confirmed", "refuted")
 STRIDE_LETTERS = frozenset("STRIDE")
 # Use with .fullmatch(): "$" with .match() would accept a trailing newline.
 ID_RE = re.compile(r"H-[0-9]{2}")

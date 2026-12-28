@@ -1,0 +1,27 @@
+- id: H-01
+  title: Upload parser crash
+  priority: high
+  stride: [D]
+  elements: [RoomStudio API]
+  threats: [[RoomStudio API, DS01]]
+  asvs: ["V5"]
+  api: ["API4:2023"]
+  other: ["ASI01"]
+  status: untested
+  rationale: why
+- id: H-02
+  title: Confirmed thing
+  priority: low
+  stride: [S, T]
+  elements: [RoomStudio API]
+  threats: [[RoomStudio API, AA01]]
+  status: confirmed
+  rationale: why
+- id: H-03
+  title: Refuted thing
+  priority: medium
+  stride: [I]
+  elements: [RoomStudio API]
+  threats: [[RoomStudio API, AA02]]
+  status: refuted
+  rationale: why

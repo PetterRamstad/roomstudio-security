@@ -162,6 +162,13 @@ def test_rejects_unknown_priority_and_status(tmp_path):
         load_hypotheses(write(tmp_path, VALID.replace("untested", "done")))
 
 
+@pytest.mark.parametrize("status", ["untested", "under-review", "confirmed", "refuted"])
+def test_accepts_each_status(tmp_path, status):
+    """under-review is for a confirmed hypothesis whose finding is still withheld (spec section 9)."""
+    [h] = load_hypotheses(write(tmp_path, VALID.replace("untested", status)))
+    assert h.status == status
+
+
 def test_rejects_missing_field(tmp_path):
     with pytest.raises(HypothesisError):
         load_hypotheses(write(tmp_path, VALID.replace("  rationale: Because.\n", "")))

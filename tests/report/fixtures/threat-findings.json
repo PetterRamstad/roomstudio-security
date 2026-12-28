@@ -1,0 +1,4 @@
+[{"sid":"AA01","target":"RoomStudio API","description":"Authentication Abuse/ByPass","severity":"Medium","stride":"S"},
+ {"sid":"AA02","target":"RoomStudio API","description":"Principal Spoof","severity":"Medium","stride":"S"},
+ {"sid":"DS01","target":"RoomStudio API","description":"Denial","severity":"High","stride":"D"},
+ {"sid":"DS01","target":"SwarmUI","description":"Denial","severity":"High","stride":"D"}]

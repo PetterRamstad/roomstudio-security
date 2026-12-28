@@ -1,0 +1,4 @@
+[{"finding":"RS-001","nodeid":"tests/a.py::t1","outcome":"xfailed"},
+ {"finding":"RS-001","nodeid":"tests/a.py::t2","outcome":"passed"},
+ {"finding":"RS-002","nodeid":"tests/secret.py::leak","outcome":"failed"},
+ {"finding":"RS-999","nodeid":"tests/nope.py::x","outcome":"passed"}]

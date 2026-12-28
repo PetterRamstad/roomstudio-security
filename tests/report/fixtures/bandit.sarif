@@ -1,0 +1,5 @@
+{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"Bandit"}},"results":[
+ {"ruleId":"B101","level":"note","message":{"text":"assert"}},
+ {"ruleId":"B101","level":"note","message":{"text":"assert"}},
+ {"ruleId":"B105","level":"warning","message":{"text":"pw"}},
+ {"ruleId":"B602","level":"error","message":{"text":"shell"}}]}]}

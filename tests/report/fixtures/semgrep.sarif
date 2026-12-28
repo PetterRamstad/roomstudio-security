@@ -1,0 +1,10 @@
+{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"Semgrep"}},"results":[
+ {"ruleId":"r.a","level":"warning","message":{"text":"x"}},
+ {"ruleId":"r.a","level":"warning","message":{"text":"x"}},
+ {"ruleId":"r.a","level":"warning","message":{"text":"x"}},
+ {"ruleId":"r.b","level":"warning","message":{"text":"x"}},
+ {"ruleId":"r.b","level":"warning","message":{"text":"x"}},
+ {"ruleId":"r.c","message":{"text":"no level means warning"}},
+ {"ruleId":"r.d","level":"note","message":{"text":"x"}},
+ {"ruleId":"r.e","level":"note","message":{"text":"x"}},
+ {"ruleId":"r.f","level":"note","message":{"text":"x"}}]}]}

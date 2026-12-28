@@ -1,4 +1,10 @@
 # Hypothesis register: spec section 4.4 as data. Status moves from untested to confirmed or refuted in phase 3.
+# Status: untested | under-review | confirmed | refuted.
+# Disclosure rule (spec section 9): this file is public. While a hypothesis's finding is withheld,
+# its status is under-review, never confirmed, and nothing here may name or describe that finding
+# (no RS-NNN id, no detail in the title or rationale beyond what the hypothesis already said).
+# Set confirmed only when the finding is published in full. The register has no link field to
+# findings on purpose: a public link would tie the withheld finding to this hypothesis's text.
 # Optional "other" lists mappings outside OWASP API and ASVS (for example the OWASP Agentic Top 10).
 
 - id: H-01

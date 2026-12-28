@@ -67,7 +67,7 @@ The diagram draws five boxes: Internet, Tailnet and Owner PC, and inside Owner P
 - pytm's built-in threat library, which produces most of the entries in `out/findings.json`.
 - Project threats `RS01` to `RS12` in `threats-extra.json`, written for weaknesses specific to RoomStudio that the generic library does not describe.
 
-`tools/hypotheses.py` and the tests in `tests/threat_model/` check that every link points at a threat that exists in the model. Each hypothesis also carries OWASP API Top 10 and ASVS mappings, other mappings where the design names them (OWASP Top 10 for Agentic Applications, OpenSSF Scorecard), and a priority.
+`tools/hypotheses.py` and the tests in `tests/threat_model/` check that every link points at a threat that exists in the model. A hypothesis has one of four statuses: `untested`, `under-review`, `confirmed` or `refuted`. This file is public, so while a hypothesis's finding is withheld (see `SECURITY.md`) its status is `under-review`, never `confirmed`, and the register does not name or describe the finding. It moves to `confirmed` when the finding is published in full. The register has no field that links a hypothesis to a finding, on purpose: a public link would tie a withheld finding to the hypothesis's text. Each hypothesis also carries OWASP API Top 10 and ASVS mappings, other mappings where the design names them (OWASP Top 10 for Agentic Applications, OpenSSF Scorecard), and a priority.
 
 ## Files
 
