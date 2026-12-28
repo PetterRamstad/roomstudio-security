@@ -11,7 +11,7 @@
 # reports a new advisory, triage it first, then add it under RS-001 or open a
 # new finding.
 
-# pillow 11.1.0 (56)
+# pillow 11.1.0 (57)
 CVE-2026-96638
 CVE-2026-96640
 CVE-2026-96778
@@ -68,6 +68,9 @@ PYSEC-2026-4341
 PYSEC-2026-4342
 PYSEC-2026-4343
 PYSEC-2026-4363
+# Added 2026-12-28 (published after the first scan): ImageMath INT32_MIN divided by -1
+# crash, alias GHSA-rr9w-vmjp-9cg9. No fixed Pillow version is published yet.
+CVE-2026-137940
 
 # starlette 0.45.3 (7)
 PYSEC-2026-161
