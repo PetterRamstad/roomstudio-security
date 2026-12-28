@@ -37,6 +37,7 @@ beforeEach(() => {
 afterEach(() => {
   root.remove();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const visible = (id: string) => root.querySelector(`#${id}`)?.classList.contains('is-visible');
@@ -64,6 +65,8 @@ describe('revealOnScroll', () => {
   it('reveals each element when it scrolls into view, including ones added later', async () => {
     stubMatchMedia(false);
     const observers = stubIntersectionObserver();
+    // jsdom has no layout, so place b below the viewport by hand.
+    vi.spyOn(root.querySelector('#b')!, 'getBoundingClientRect').mockReturnValue({ top: 5000 } as DOMRect);
     const stop = revealOnScroll(root);
     expect(root.classList.contains('reveal-armed')).toBe(true);
     const io = observers[0]!;
@@ -85,5 +88,65 @@ describe('revealOnScroll', () => {
     stop();
     expect(io.disconnect).toHaveBeenCalled();
     expect(root.classList.contains('reveal-armed')).toBe(false);
+  });
+  it('reveals an element scrolled past in one jump, which the observer never reports', () => {
+    stubMatchMedia(false);
+    const observers = stubIntersectionObserver();
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', vi.fn((cb: FrameRequestCallback) => frames.push(cb)));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const added = vi.spyOn(window, 'addEventListener');
+    const removed = vi.spyOn(window, 'removeEventListener');
+    const a = root.querySelector('#a')!;
+    const b = root.querySelector('#b')!;
+    const place = (el: Element, top: number) =>
+      vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
+    place(a, 2000); // below the viewport
+    place(b, 3000);
+    const stop = revealOnScroll(root);
+    const io = observers[0]!;
+
+    // A jump to the bottom: a is now above the viewport, b still below; no observer callback.
+    place(a, -500);
+    window.dispatchEvent(new Event('scroll'));
+    expect(visible('a')).toBe(false); // throttled to the next animation frame
+    frames.splice(0).forEach((cb) => cb(0));
+    expect(visible('a')).toBe(true);
+    expect(visible('b')).toBe(false);
+    expect(io.observed.map((el) => el.id)).toEqual(['b']);
+
+    // A scroll listener is only kept while something is still hidden.
+    const onScroll = added.mock.calls.find(([type]) => type === 'scroll')![1];
+    place(b, 100);
+    window.dispatchEvent(new Event('scroll'));
+    frames.splice(0).forEach((cb) => cb(0));
+    expect(visible('b')).toBe(true);
+    expect(io.observed).toEqual([]);
+    expect(removed.mock.calls.some(([type, fn]) => type === 'scroll' && fn === onScroll)).toBe(true);
+    stop();
+  });
+
+  it('also sweeps from the observer callback, and removes its scroll listener on cleanup', () => {
+    stubMatchMedia(false);
+    const observers = stubIntersectionObserver();
+    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const added = vi.spyOn(window, 'addEventListener');
+    const removed = vi.spyOn(window, 'removeEventListener');
+    const a = root.querySelector('#a')!;
+    const b = root.querySelector('#b')!;
+    vi.spyOn(a, 'getBoundingClientRect').mockReturnValue({ top: -800 } as DOMRect);
+    vi.spyOn(b, 'getBoundingClientRect').mockReturnValue({ top: 5000 } as DOMRect);
+    const stop = revealOnScroll(root);
+    const io = observers[0]!;
+    // The observer reports a as not intersecting (it lies above the viewport): it is still shown.
+    io.callback([{ target: a, isIntersecting: false }]);
+    expect(visible('a')).toBe(true);
+    expect(visible('b')).toBe(false);
+
+    const onScroll = added.mock.calls.find(([type]) => type === 'scroll')![1];
+    stop();
+    expect(removed.mock.calls.some(([type, fn]) => type === 'scroll' && fn === onScroll)).toBe(true);
+    expect(io.disconnect).toHaveBeenCalled();
   });
 });

@@ -38,17 +38,14 @@ async function open(page: Page, hash: string) {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 }
 
-/** Scrolls through the page so every scroll-reveal card has faded in before axe looks. */
+/**
+ * Jumps to the bottom of the page so every scroll-reveal card has faded in before axe looks.
+ * One jump is enough: reveal.ts shows every card that has been scrolled to or past.
+ */
 async function revealEverything(page: Page) {
-  await page.evaluate(async () => {
-    const step = Math.max(200, Math.floor(window.innerHeight * 0.6));
-    for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
-      window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 60));
-    }
-    window.scrollTo(0, 0);
-  });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(page.locator('.reveal:not(.is-visible)')).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(700); // the reveal transition is 0.6 s
 }
 
@@ -111,6 +108,16 @@ test('the data-flow diagram zooms and pans with the keyboard', async ({ page }) 
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
+
+for (const hash of ['#/methodology', '#/pipeline', '#/']) {
+  test(`${hash}: cards scrolled past in one jump are revealed, not left hidden`, async ({ page }) => {
+    await open(page, hash);
+    // A jump (End key, scrollTo, an anchor) can carry a card from below the viewport to above it
+    // without it ever intersecting, so the observer alone would never reveal it.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator('.reveal:not(.is-visible)')).toHaveCount(0);
+  });
+}
 
 test('the footer button pauses and plays the moving background (WCAG 2.2.2)', async ({ page }) => {
   // Keep adaptive quality from ever judging the frames: with software WebGL it may otherwise
