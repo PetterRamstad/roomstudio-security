@@ -92,23 +92,25 @@ export function SeverityDonut({ counts, label }: SeverityDonutProps) {
       <figcaption className="chart__caption" aria-hidden="true">
         {label}
       </figcaption>
-      <table className="visually-hidden">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Severity</th>
-            <th scope="col">Findings</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ORDER.map((severity, i) => (
-            <tr key={severity}>
-              <th scope="row">{NAMES[severity]}</th>
-              <td>{values[i]}</td>
+      <div className="visually-hidden">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Severity</th>
+              <th scope="col">Findings</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {ORDER.map((severity, i) => (
+              <tr key={severity}>
+                <th scope="row">{NAMES[severity]}</th>
+                <td>{values[i]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }
