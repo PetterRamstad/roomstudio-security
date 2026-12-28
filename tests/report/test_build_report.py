@@ -61,8 +61,9 @@ def test_summary_counts_from_fixtures():
 def test_python_advisories_count_unique_ids_per_package():
     r = build_report(full_inputs())
     assert r["dependencies"]["python"] == [
-        {"package": "pillow", "version": "11.1.0", "advisories": 3, "fix": "13.0.0"},
-        {"package": "starlette", "version": "0.45.3", "advisories": 1, "fix": "1.3.1"},
+        # PYSEC-2026-2 lists only fixes older than 11.1.0, so no newer version fixes it.
+        {"package": "pillow", "version": "11.1.0", "advisories": 3, "fix": "13.0.0", "no_fix": 1},
+        {"package": "starlette", "version": "0.45.3", "advisories": 1, "fix": "1.3.1", "no_fix": 0},
     ]
     assert r["dependencies"]["npm"] == {
         "by_severity": {"info": 0, "low": 0, "moderate": 1, "high": 2, "critical": 0}
@@ -384,3 +385,20 @@ def test_under_review_hypotheses_are_counted_and_kept(tmp_path):
     r = build_report(full_inputs(hypotheses=path))
     assert r["summary"]["hypotheses"] == {"total": 3, "untested": 1, "under_review": 1, "confirmed": 0, "refuted": 1}
     assert [h["status"] for h in r["hypotheses"]].count("under-review") == 1
+
+
+def test_advisories_without_a_fix_are_counted_not_hidden(tmp_path):
+    """RS-001: a Pillow advisory with no fixed version must not read as fixed by 13.0.0."""
+    audit = {"dependencies": [{"name": "pillow", "version": "11.1.0", "vulns": [
+        {"id": "A-1", "fix_versions": ["13.0.0"], "aliases": []},
+        {"id": "A-2", "fix_versions": [], "aliases": ["GHSA-x"]},
+        {"id": "A-2", "fix_versions": [], "aliases": []},  # pip-audit can repeat an entry
+        {"id": "A-3", "aliases": []},
+    ]}, {"name": "nofix", "version": "1.0", "vulns": [{"id": "B-1", "fix_versions": []}]}]}
+    path = tmp_path / "pip-audit.json"
+    path.write_text(json.dumps(audit), encoding="utf-8")
+    rows = build_report(full_inputs(pip_audit=path))["dependencies"]["python"]
+    assert rows == [
+        {"package": "pillow", "version": "11.1.0", "advisories": 3, "fix": "13.0.0", "no_fix": 2},
+        {"package": "nofix", "version": "1.0", "advisories": 1, "fix": None, "no_fix": 1},
+    ]

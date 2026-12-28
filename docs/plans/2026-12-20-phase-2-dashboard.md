@@ -52,7 +52,7 @@
     {"id": "pytest", "name": "Security and regression tests", "category": "tests", "status": "pass|fail|info|unavailable",
      "summary": "short plain-English line", "counts": {}, "gate": "blocking|report-only", "details_url": "..."}
   ],
-  "dependencies": {"python": [{"package": "pillow", "version": "11.1.0", "advisories": 56, "fix": "13.0.0"}], "npm": {"by_severity": {}}, "status": "ok|unavailable"},
+  "dependencies": {"python": [{"package": "pillow", "version": "11.1.0", "advisories": 57, "fix": "13.0.0", "no_fix": 1}], "npm": {"by_severity": {}}, "status": "ok|unavailable"},
   "scorecard": {"status": "ok|unavailable", "score": 0.0, "checks": [{"name": "...", "score": 0}]},
   "timeline": [{"date": "YYYY-MM-DD", "event": "found|fixed|disclosed", "finding": "RS-001"}]
 }
@@ -136,7 +136,7 @@ site/e2e/*.spec.ts, site/playwright.config.ts, site/lighthouserc.json   Tasks 5 
 - **Overview:** hero line ("RoomStudio Security: threat-modeled, attacked and hardened, with evidence"); stat tiles (findings open/fixed, tests passing, hypotheses tested of 20, threats modelled); severity donut; findings-over-time area chart from `timeline`; "featured finding" card (highest severity non-withheld, else RS-001); pipeline strip with one status chip per tool; "verified controls" count placeholder only if data exists (no invented numbers).
 - **Findings:** filterable table (severity, status) with SeverityBadge; withheld rows per Global Constraints.
 - **Finding detail:** header (ID, title, severity, status, CWE, ASVS, OWASP API), body rendered with react-markdown (no `rehype-raw`), linked tests with outcomes and the explanation that an expected failure means the vulnerability is still present, timeline.
-- **Pipeline:** one glass card per tool: what it checks (one sentence), gate (blocking or report-only), status, counts, top rules for SARIF tools; dependency bar chart (advisories per Python package) with fix versions.
+- **Pipeline:** one glass card per tool: what it checks (one sentence), gate (blocking or report-only), status, counts, top rules for SARIF tools; dependency bar chart (advisories per Python package) with fix versions; `no_fix` counts advisories that no newer version fixes, and the table never presents `fix` as covering those.
 - **Threat model:** the DFD (`threat-model/out/dfd.svg` copied into `site/public/threat-model/` by the build, shown in a zoomable, keyboard-scrollable container with alt text), counts, and the hypothesis table (ID, title, priority, STRIDE, status, linked threats).
 - **Methodology:** rules of engagement summary, disclosure policy (spec 9), how severity is scored (CVSS v4.0, CWE, ASVS 5.0, OWASP API 2023, Agentic Top 10 2026), known limitations (frame-ancestors on Pages, hypotheses untested until phase 3, Scorecard and CodeQL status sourced from CI).
 

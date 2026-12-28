@@ -406,8 +406,27 @@ describe('Pipeline', () => {
     wrap(<Pipeline report={loaded()} />);
     expect(screen.getByRole('img', { name: /pillow 56, starlette 7, idna 0/ })).toBeTruthy();
     const deps = screen.getByRole('region', { name: 'Python dependency advisories' });
-    expect(within(deps).getByText('13.0.0')).toBeTruthy();
+    expect(within(deps).getByText('1.3.1')).toBeTruthy();
     expect(within(deps).getByText('No fix listed')).toBeTruthy();
+  });
+
+  it('never presents a version as fixing advisories that have no fix yet (RS-001)', () => {
+    const { container } = wrap(
+      <Pipeline
+        report={loaded((r) => {
+          r.dependencies.python!.push({ package: 'nofix', version: '1.0', advisories: 2, fix: null, no_fix: 2 });
+        })}
+      />,
+    );
+    const deps = screen.getByRole('region', { name: 'Python dependency advisories' });
+    const table = within(deps).getByRole('table', { name: /lowest version/ });
+    const row = (name: string) => within(table).getByRole('rowheader', { name }).closest('tr')!;
+    expect(row('pillow').textContent).toContain('13.0.0 (1 advisory has no fix yet)');
+    const nofix = row('nofix');
+    expect(nofix.textContent).toContain('No fix published yet for 2 advisories');
+    const caption = table.querySelector('caption')!.textContent!;
+    expect(container.textContent).not.toMatch(/the version that fixes them/);
+    expect(caption).toContain('advisories with a published fix');
   });
 
   it('says honestly when dependency data is not available', () => {

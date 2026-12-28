@@ -110,7 +110,10 @@ export interface PythonDependency {
   package: string;
   version: string;
   advisories: number;
+  /** Lowest version that fixes every advisory with a published fix; null when none has one. */
   fix: string | null;
+  /** Advisories that no version newer than the installed one fixes; `fix` does not cover them. */
+  no_fix: number;
 }
 
 export interface Dependencies {

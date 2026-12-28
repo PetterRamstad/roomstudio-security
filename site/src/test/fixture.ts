@@ -199,9 +199,9 @@ export function fixtureReport(): Report {
     ],
     dependencies: {
       python: [
-        { package: 'pillow', version: '11.1.0', advisories: 56, fix: '13.0.0' },
-        { package: 'starlette', version: '0.45.3', advisories: 7, fix: '1.3.1' },
-        { package: 'idna', version: '3.10', advisories: 0, fix: null },
+        { package: 'pillow', version: '11.1.0', advisories: 56, fix: '13.0.0', no_fix: 1 },
+        { package: 'starlette', version: '0.45.3', advisories: 7, fix: '1.3.1', no_fix: 0 },
+        { package: 'idna', version: '3.10', advisories: 0, fix: null, no_fix: 0 },
       ],
       npm: { by_severity: { info: 0, low: 0, moderate: 1, high: 0, critical: 0 } },
       status: 'ok',

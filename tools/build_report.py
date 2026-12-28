@@ -125,6 +125,9 @@ def _read_pip_audit(path):
                 "version": version,
                 "advisories": len(ids),
                 "fix": _minimum_patched(version, vulns),
+                # Advisories that no version newer than the installed one fixes: "fix" says
+                # nothing about these, so the dashboard must not present it as a full fix.
+                "no_fix": _without_fix(version, vulns),
             }
         )
     rows.sort(key=lambda r: (-r["advisories"], r["package"]))
@@ -147,22 +150,48 @@ def _read_ignore_ids(path) -> set[str] | None:
     return ids
 
 
+def _newer_fixes(current: Version, vuln: dict) -> list[Version]:
+    out = []
+    for raw in vuln.get("fix_versions") or []:
+        try:
+            v = Version(raw)
+        except (InvalidVersion, TypeError):
+            continue
+        if v > current:
+            out.append(v)
+    return out
+
+
+def _without_fix(installed: str, vulns: list) -> int:
+    """Unique advisory IDs with no fix version newer than the installed one."""
+    try:
+        current = Version(installed)
+    except InvalidVersion:
+        current = None
+    fixed, all_ids = set(), set()
+    for vuln in vulns:
+        if not isinstance(vuln, dict) or not isinstance(vuln.get("id"), str):
+            continue
+        all_ids.add(vuln["id"])
+        if current is not None and _newer_fixes(current, vuln):
+            fixed.add(vuln["id"])
+    return len(all_ids - fixed)
+
+
 def _minimum_patched(installed: str, vulns: list) -> str | None:
-    """Highest of each advisory's lowest fix version that is newer than the installed one."""
+    """Highest of each advisory's lowest fix version that is newer than the installed one.
+
+    Advisories with no such version are left out here and counted by _without_fix.
+    """
     try:
         current = Version(installed)
     except InvalidVersion:
         return None
     best: Version | None = None
     for vuln in vulns:
-        candidates = []
-        for raw in vuln.get("fix_versions") or []:
-            try:
-                v = Version(raw)
-            except (InvalidVersion, TypeError):
-                continue
-            if v > current:
-                candidates.append(v)
+        if not isinstance(vuln, dict):
+            continue
+        candidates = _newer_fixes(current, vuln)
         if candidates and (best is None or min(candidates) > best):
             best = min(candidates)
     return str(best) if best is not None else None

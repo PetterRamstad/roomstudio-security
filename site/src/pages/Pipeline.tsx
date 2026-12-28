@@ -1,5 +1,5 @@
 import { BarChart, Panel, ScrollRegion } from '../components';
-import type { PipelineEntry, Report, SarifCounts } from '../data';
+import type { PipelineEntry, PythonDependency, Report, SarifCounts } from '../data';
 import { safeRepoUrl } from '../format';
 import { ExternalLink, PageHeader, SectionHeading, StatusChip, Unavailable } from './parts';
 
@@ -119,6 +119,16 @@ function ToolCard({ entry }: { entry: PipelineEntry }) {
   );
 }
 
+const advisories = (n: number) => (n === 1 ? '1 advisory' : `${n} advisories`);
+
+/** The fix column never claims a version fixes advisories that have no fix yet (RS-001). */
+function fixText(d: PythonDependency): string {
+  const open = d.no_fix ?? 0;
+  if (d.fix === null) return open > 0 ? `No fix published yet for ${advisories(open)}` : 'No fix listed';
+  if (open === 0) return d.fix;
+  return `${d.fix} (${open === 1 ? '1 advisory has' : `${open} advisories have`} no fix yet)`;
+}
+
 export function Pipeline({ report }: { report: Report }) {
   const deps = report.dependencies;
   const python = deps.status === 'ok' ? deps.python : null;
@@ -152,13 +162,15 @@ export function Pipeline({ report }: { report: Report }) {
             />
             <ScrollRegion label="Python packages and fix versions, scrolls sideways on small screens">
               <table className="data-table">
-                <caption className="visually-hidden">Python packages with advisories and the version that fixes them</caption>
+                <caption className="visually-hidden">
+                  Python packages with advisories, and the lowest version that fixes the advisories with a published fix
+                </caption>
                 <thead>
                   <tr>
                     <th scope="col">Package</th>
                     <th scope="col">Installed</th>
                     <th scope="col">Advisories</th>
-                    <th scope="col">Fixed in</th>
+                    <th scope="col">Fix</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -169,7 +181,7 @@ export function Pipeline({ report }: { report: Report }) {
                       </th>
                       <td className="mono">{d.version}</td>
                       <td className="num">{d.advisories}</td>
-                      <td className="mono">{d.fix ?? 'No fix listed'}</td>
+                      <td className="mono">{fixText(d)}</td>
                     </tr>
                   ))}
                 </tbody>
