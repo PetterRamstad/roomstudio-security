@@ -6,6 +6,8 @@ import { normalizeReport } from '../data';
 import { fixtureReport } from '../test/fixture';
 import { FindingDetail } from './FindingDetail';
 import { Findings } from './Findings';
+import { THREATS } from '../currentThreats';
+import { CurrentThreats } from './CurrentThreats';
 import { Methodology } from './Methodology';
 import { Overview, pickFeatured, unfixedOverTime } from './Overview';
 import { Pipeline } from './Pipeline';
@@ -520,6 +522,34 @@ describe('ThreatModel', () => {
       />,
     );
     expect(screen.getAllByText('Not available in this build').length).toBeGreaterThan(0);
+  });
+});
+
+describe('CurrentThreats', () => {
+  it('shows every threat with proof, plans and sources', () => {
+    const { container } = wrap(<CurrentThreats />);
+    for (const threat of THREATS) {
+      const panel = within(screen.getByRole('region', { name: threat.title }));
+      for (const action of threat.inPlace) {
+        expect(panel.getByRole('link', { name: action.evidence }).getAttribute('href')).toBe(
+          `https://github.com/PetterRamstad/roomstudio-security/blob/main/${action.evidence}`,
+        );
+      }
+      for (const plan of threat.planned) expect(panel.getByText(`${plan.text} (phase ${plan.phase})`)).toBeTruthy();
+      for (const source of threat.sources) {
+        const link = panel.getByRole('link', { name: source.label });
+        expect(link.getAttribute('href')).toBe(source.href);
+        expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+      }
+    }
+    expect(container.querySelector('time')?.textContent).toBe('28 December 2026');
+  });
+
+  it('gives every threat at least one source and only uses https links', () => {
+    for (const threat of THREATS) {
+      expect(threat.sources.length).toBeGreaterThan(0);
+      for (const source of threat.sources) expect(source.href).toMatch(/^https:\/\//);
+    }
   });
 });
 

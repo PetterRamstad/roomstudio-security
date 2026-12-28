@@ -918,6 +918,42 @@ abbr[title] {
   }
 }
 
+/* Current threats */
+.threat__context {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-bottom: var(--space-4);
+}
+
+.threat h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-m);
+}
+
+.threat p,
+.threat .prose-list {
+  margin-top: 0;
+  color: var(--text-2);
+}
+
+.threat a {
+  overflow-wrap: anywhere;
+}
+
+.threat__sources,
+.page-note {
+  color: var(--text-2);
+  font-size: var(--text-s);
+}
+
+@media (max-width: 760px) {
+  .threat__context {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
+
 @media (max-width: 600px) {
   .main {
     padding: var(--space-6) var(--space-4);

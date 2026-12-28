@@ -9,6 +9,7 @@ describe('parseHash', () => {
     ['#/findings', 'findings'],
     ['#/pipeline', 'pipeline'],
     ['#/threat-model', 'threat-model'],
+    ['#/current-threats', 'current-threats'],
     ['#/methodology', 'methodology'],
   ])('maps %j to page %s', (hash, page) => {
     expect(parseHash(hash)).toEqual({ page, params: {} });

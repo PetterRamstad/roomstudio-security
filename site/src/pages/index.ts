@@ -1,3 +1,4 @@
+export { CurrentThreats } from './CurrentThreats';
 export { FindingDetail } from './FindingDetail';
 export { Findings } from './Findings';
 export { Methodology } from './Methodology';
