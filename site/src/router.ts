@@ -6,6 +6,7 @@ export type Page =
   | 'finding'
   | 'pipeline'
   | 'threat-model'
+  | 'current-threats'
   | 'methodology'
   | 'not-found';
 
@@ -20,6 +21,7 @@ export const NAV: { page: Exclude<Page, 'finding' | 'not-found'>; href: string; 
   { page: 'findings', href: '#/findings', label: 'Findings' },
   { page: 'pipeline', href: '#/pipeline', label: 'Pipeline' },
   { page: 'threat-model', href: '#/threat-model', label: 'Threat model' },
+  { page: 'current-threats', href: '#/current-threats', label: 'Current threats' },
   { page: 'methodology', href: '#/methodology', label: 'Methodology' },
 ];
 
@@ -36,7 +38,7 @@ export function parseHash(hash: string): Route {
       return { page: 'finding', params: { id: second } };
     }
     if (second === undefined) {
-      if (first === 'pipeline' || first === 'threat-model' || first === 'methodology') {
+      if (first === 'pipeline' || first === 'threat-model' || first === 'current-threats' || first === 'methodology') {
         return { page: first, params: {} };
       }
     }

@@ -8,6 +8,7 @@ const ROUTES = [
   { hash: '#/findings/RS-001', title: 'RS-001 | RoomStudio Security' },
   { hash: '#/pipeline', title: 'Pipeline | RoomStudio Security' },
   { hash: '#/threat-model', title: 'Threat model | RoomStudio Security' },
+  { hash: '#/current-threats', title: 'Current threats | RoomStudio Security' },
   { hash: '#/methodology', title: 'Methodology | RoomStudio Security' },
   { hash: '#/no-such-page', title: 'Page not found | RoomStudio Security' },
 ];

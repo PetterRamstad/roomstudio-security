@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { loadReport, type Report, ReportError } from './data';
 import { revealOnScroll } from './effects/reveal';
 import { formatUtc } from './format';
-import { FindingDetail, Findings, Methodology, NotFound, Overview, PageBoundary, Pipeline, ThreatModel } from './pages';
+import { CurrentThreats, FindingDetail, Findings, Methodology, NotFound, Overview, PageBoundary, Pipeline, ThreatModel } from './pages';
 import { NAV, type Page, type Route, useRoute } from './router';
 import type { BackgroundHandle } from './effects/background';
 
@@ -17,6 +17,7 @@ const PAGE_TITLES: Record<Page, string> = {
   finding: 'Finding',
   pipeline: 'Pipeline',
   'threat-model': 'Threat model',
+  'current-threats': 'Current threats',
   methodology: 'Methodology',
   'not-found': 'Page not found',
 };
@@ -202,6 +203,8 @@ function PageView({ route, report }: { route: Route; report: Report }) {
       return <Pipeline report={report} />;
     case 'threat-model':
       return <ThreatModel report={report} />;
+    case 'current-threats':
+      return <CurrentThreats />;
     case 'methodology':
       return <Methodology />;
     default:

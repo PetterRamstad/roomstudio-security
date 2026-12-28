@@ -10,6 +10,7 @@
         "http://localhost:4174/roomstudio-security/#/findings/RS-001",
         "http://localhost:4174/roomstudio-security/#/pipeline",
         "http://localhost:4174/roomstudio-security/#/threat-model",
+        "http://localhost:4174/roomstudio-security/#/current-threats",
         "http://localhost:4174/roomstudio-security/#/methodology"
       ],
       "numberOfRuns": 5,

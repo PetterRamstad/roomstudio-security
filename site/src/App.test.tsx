@@ -24,7 +24,7 @@ describe('App shell', () => {
     expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveProperty('hash', '#main');
     expect(screen.getByRole('main')).toBeTruthy();
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(5);
+    expect(within(nav).getAllByRole('link')).toHaveLength(6);
     expect(within(nav).getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe('page');
     expect(within(nav).getByRole('link', { name: 'Findings' }).getAttribute('aria-current')).toBeNull();
   });
@@ -83,6 +83,7 @@ describe('App shell', () => {
     ['#/findings/RS-001', 'RS-001 | RoomStudio Security'],
     ['#/pipeline', 'Pipeline | RoomStudio Security'],
     ['#/threat-model', 'Threat model | RoomStudio Security'],
+    ['#/current-threats', 'Current threats | RoomStudio Security'],
     ['#/methodology', 'Methodology | RoomStudio Security'],
     ['#/nowhere', 'Page not found | RoomStudio Security'],
   ])('sets the document title for %s', async (hash, title) => {
