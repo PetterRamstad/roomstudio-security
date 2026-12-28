@@ -15,7 +15,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
     // Playwright owns e2e/; Vitest must never pick those files up.
     exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
   },
