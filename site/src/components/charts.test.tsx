@@ -22,7 +22,7 @@ describe('AreaChart', () => {
     expect(name).toContain('2026-12-01 (2)');
     expect(name).toContain('2026-12-03 (3)');
     expect(name).toContain('maximum 5');
-    const rows = container.querySelectorAll('table.visually-hidden tbody tr');
+    const rows = container.querySelectorAll('.visually-hidden table tbody tr');
     expect(rows).toHaveLength(3);
     expect(rows[1]!.textContent).toBe('2026-12-025');
   });
@@ -89,7 +89,7 @@ describe('BarChart', () => {
     expect(
       screen.getByRole('img', { name: 'Findings by severity: Critical 1, High 4, Low 0' }),
     ).toBeTruthy();
-    const rows = container.querySelectorAll('table.visually-hidden tbody tr');
+    const rows = container.querySelectorAll('.visually-hidden table tbody tr');
     expect([...rows].map((r) => r.textContent)).toEqual(['Critical1', 'High4', 'Low0']);
   });
 
@@ -114,7 +114,7 @@ describe('SeverityDonut', () => {
     expect(
       screen.getByRole('img', { name: 'Findings by severity: 1 critical, 2 high, 0 medium, 1 low, 0 info (4 in total)' }),
     ).toBeTruthy();
-    const rows = container.querySelectorAll('table.visually-hidden tbody tr');
+    const rows = container.querySelectorAll('.visually-hidden table tbody tr');
     expect([...rows].map((r) => r.textContent)).toEqual(['Critical1', 'High2', 'Medium0', 'Low1', 'Info0']);
   });
 

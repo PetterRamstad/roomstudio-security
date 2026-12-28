@@ -49,6 +49,20 @@ async function revealEverything(page: Page) {
   await page.waitForTimeout(700); // the reveal transition is 0.6 s
 }
 
+for (const width of [1024, 390]) {
+  for (const route of ROUTES) {
+    test(`${route.hash} has no horizontal overflow at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, route.hash);
+      await revealEverything(page);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+}
+
 for (const route of ROUTES) {
   test(`${route.hash} loads cleanly and has no axe violations`, async ({ page }) => {
     const problems = watchForProblems(page);

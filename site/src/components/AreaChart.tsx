@@ -103,23 +103,25 @@ export function AreaChart({ series, label }: AreaChartProps) {
       <figcaption className="chart__caption" aria-hidden="true">
         {label}
       </figcaption>
-      <table className="visually-hidden">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Value</th>
-          </tr>
-        </thead>
-        <tbody>
-          {series.map((p, i) => (
-            <tr key={`${p.date}-${i}`}>
-              <th scope="row">{p.date}</th>
-              <td>{formatNumber(values[i]!)}</td>
+      <div className="visually-hidden">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Value</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {series.map((p, i) => (
+              <tr key={`${p.date}-${i}`}>
+                <th scope="row">{p.date}</th>
+                <td>{formatNumber(values[i]!)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }
