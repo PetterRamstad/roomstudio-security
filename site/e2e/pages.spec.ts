@@ -125,8 +125,9 @@ test('the footer button pauses and plays the moving background (WCAG 2.2.2)', as
   await page.addInitScript(() => {
     window.requestIdleCallback = () => 0;
     const raf = window.requestAnimationFrame.bind(window);
-    const w = window as unknown as { __frames: number };
+    const w = window as unknown as { __frames: number; __raf: typeof requestAnimationFrame };
     w.__frames = 0;
+    w.__raf = raf; // uncounted, for the test's own waits
     window.requestAnimationFrame = (cb) => {
       w.__frames += 1;
       return raf(cb);
@@ -138,14 +139,25 @@ test('the footer button pauses and plays the moving background (WCAG 2.2.2)', as
   const button = page.getByRole('contentinfo').getByRole('button', { name: 'Pause background' });
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   const frames = () => page.evaluate(() => (window as unknown as { __frames: number }).__frames);
+  // Two animation frames, without counting them: anything scheduled before the sample has run.
+  const settle = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const raf = (window as unknown as { __raf: typeof requestAnimationFrame }).__raf;
+          raf(() => raf(() => resolve()));
+        }),
+    );
+  // Reveal the cards first: their scroll handling also uses animation frames.
+  await revealEverything(page);
 
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await settle();
   const paused = await frames();
   await page.waitForTimeout(500);
   expect(await frames()).toBe(paused);
 
-  await revealEverything(page);
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
 

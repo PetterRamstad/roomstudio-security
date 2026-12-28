@@ -137,6 +137,26 @@ describe('startBackground', () => {
     expect(frames.pending()).toBe(0);
   });
 
+  it('a frame callback that still runs after pausing draws nothing and schedules nothing', () => {
+    stubMatchMedia(false);
+    const renderer = stubRenderer();
+    let queued: FrameRequestCallback | undefined;
+    const raf = vi.fn((cb: FrameRequestCallback) => {
+      queued = cb;
+      return 1;
+    });
+    vi.stubGlobal('requestAnimationFrame', raf);
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const handle = startBackground(canvas, { createRenderer: () => renderer });
+    const stale = queued!;
+    handle.setPaused(true);
+    // The browser may already have picked this callback for the current frame.
+    stale(performance.now());
+    expect(renderer.render).not.toHaveBeenCalled();
+    expect(raf).toHaveBeenCalledTimes(1);
+    handle.stop();
+  });
+
   it('reports nothing to pause with reduced motion or without WebGL', () => {
     stubMatchMedia(true);
     stubAnimationFrames();

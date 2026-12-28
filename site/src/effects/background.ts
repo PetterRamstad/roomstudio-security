@@ -483,6 +483,9 @@ export function startBackground(canvas: HTMLCanvasElement, opts: BackgroundOptio
 
   const tick = () => {
     frame = 0;
+    // setPaused and stop cancel the pending frame, but a callback the browser has already
+    // picked for this frame may still run: it must neither draw nor schedule another.
+    if (userPaused || stopped) return;
     const now = performance.now();
     if (sampling()) gaps.push(now - lastCallback);
     lastCallback = now;
