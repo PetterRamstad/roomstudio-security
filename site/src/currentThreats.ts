@@ -134,7 +134,7 @@ export const THREATS: Threat[] = [
     relevance:
       'Open source that is not monetized falls outside the Act, so it is not expected to apply to RoomStudio. The project follows some of the same practices by choice and claims no compliance.',
     hypotheses: [],
-    inPlace: [{ text: 'A security policy with a private reporting route and a disclosure process.', evidence: 'SECURITY.md' }],
+    inPlace: [{ text: 'A security policy and a written process for disclosing findings.', evidence: 'SECURITY.md' }],
     planned: [{ text: 'Publish a software bill of materials (SBOM) for RoomStudio with each report.', phase: 4 }],
     sources: [
       { label: 'NCSC Ireland, September 2026', href: 'https://ncsc.gov.ie/cra/' },
