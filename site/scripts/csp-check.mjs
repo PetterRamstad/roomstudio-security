@@ -3,9 +3,12 @@
 // check-dist.test.mjs.
 //
 // A small tolerant tokenizer, not one big regular expression: it walks the opening tags and
-// reads their attributes, so it does not depend on how an end tag is spelled. A <script>'s
-// text runs to the next "</script" in any case, followed by whitespace, "/" or ">" (as the
-// HTML parser ends it), or to the end of the file.
+// reads their attributes, so it does not depend on how an end tag is spelled. Elements whose
+// content the HTML parser reads as text (script, style, title, textarea and the like) are
+// skipped to the next "</name" in any case, followed by whitespace, "/" or ">" (as the parser
+// ends them), or to the end of the file, so markup or a comment opener inside them hides
+// nothing. A <noscript> is checked both ways: as text, as a browser running scripts reads it,
+// and as markup.
 
 const NAME = /[A-Za-z][^\s/>]*/y;
 const SPACE = /[\s/]*/y;
@@ -72,12 +75,46 @@ function commentEnd(html, start) {
 }
 
 const EXTERNAL = /^\s*(?:[a-z][a-z0-9+.-]*:)?\/\//i;
+// URL schemes that run code or smuggle a document in. The built page needs none of them.
+// Browsers drop tabs and newlines anywhere in a URL, and leading C0 controls and spaces.
+const UNSAFE_SCHEME = /^(javascript|vbscript|data):/i;
+const unsafeScheme = (value) =>
+  UNSAFE_SCHEME.exec(value.replace(/[\t\n\r]/g, '').replace(/^[\u0000-\u0020]+/, ''))?.[1].toLowerCase();
+const URL_FUNCTION = /url\(\s*(['"]?)([^'")\s]*)\1\s*\)/gi;
+// Elements whose content is text, never markup, to the parser (RAWTEXT, RCDATA, script data).
+const TEXT_ELEMENTS = new Set(['script', 'style', 'title', 'textarea', 'xmp', 'iframe', 'noembed', 'noframes']);
+
+/** Every URL an attribute value can make the browser load or follow. */
+function urlsIn(tag, name, value) {
+  const urls = [];
+  if (name === 'srcset' || name === 'imagesrcset') {
+    for (const candidate of value.split(',')) {
+      const url = candidate.trim().split(/\s+/)[0];
+      if (url) urls.push(url);
+    }
+  } else {
+    urls.push(value);
+  }
+  for (const m of value.matchAll(URL_FUNCTION)) urls.push(m[2]);
+  if (tag.name === 'meta' && name === 'content') {
+    // Only a refresh target is a URL; the CSP and other meta content are data.
+    const equiv = tag.attrs.find((a) => a.name === 'http-equiv')?.value.trim().toLowerCase();
+    const target = /\burl\s*=\s*['"]?([^'"\s]+)/i.exec(value);
+    return equiv === 'refresh' && target ? [target[1]] : [];
+  }
+  return urls;
+}
 // Namespace URIs are identifiers, never fetched.
 const NAMESPACE_ATTR = /^xmlns(?::|$)/;
 
 /** Returns a list of problems; an empty list means the page is clean. */
 export function cspProblems(html) {
   const problems = new Set();
+  scan(html, problems);
+  return [...problems];
+}
+
+function scan(html, problems) {
   let i = 0;
   while (i < html.length) {
     const lt = html.indexOf('<', i);
@@ -101,21 +138,29 @@ export function cspProblems(html) {
     for (const { name, value } of tag.attrs) {
       if (name.startsWith('on')) problems.add('inline event handler');
       if (name === 'style') problems.add('inline style attribute');
-      // A meta tag's content is data (the CSP itself), not a URL the page loads.
-      if (tag.name === 'meta' && name === 'content') continue;
-      if (!NAMESPACE_ATTR.test(name) && EXTERNAL.test(value)) problems.add('absolute external URL');
+      if (NAMESPACE_ATTR.test(name)) continue; // namespace URIs are identifiers
+      const scheme = tag.name === 'meta' && name === 'content' ? undefined : unsafeScheme(value);
+      if (scheme) problems.add(`${scheme}: URL`);
+      if (urlsIn(tag, name, value).some((url) => EXTERNAL.test(url))) problems.add('absolute external URL');
     }
 
-    if (tag.name === 'style') {
-      problems.add('<style> block');
-      i = rawTextEnd(html, i, 'style');
-    } else if (tag.name === 'script') {
+    if (tag.name === 'script') {
       const src = tag.attrs.find((a) => a.name === 'src');
       if (!src || !src.value.trim()) problems.add('<script> without src');
       const end = rawTextEnd(html, i, 'script');
       if (html.slice(i, end).trim()) problems.add('inline <script> content');
       i = end;
+    } else if (tag.name === 'plaintext') {
+      return; // everything after it is text
+    } else if (TEXT_ELEMENTS.has(tag.name)) {
+      if (tag.name === 'style') problems.add('<style> block');
+      i = rawTextEnd(html, i, tag.name);
+    } else if (tag.name === 'noscript') {
+      // Check the content as markup, then carry on after </noscript as a browser running
+      // scripts does, so both readings are covered.
+      const end = rawTextEnd(html, i, 'noscript');
+      scan(html.slice(i, end), problems);
+      i = end;
     }
   }
-  return [...problems];
 }
